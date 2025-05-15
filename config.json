@@ -1,0 +1,13 @@
+{
+  "data_dir": "data",
+  "incoming_dir": "data\\incoming",
+  "outgoing_dir": "data\\outgoing",
+  "server_port": "8080",
+  "camera_address": "127.0.0.1:2001",
+  "camera_scan_command": " ",
+  "plc_address": "127.0.0.1:502",
+  "sensor_address": 0,
+  "rejector_address": 0,
+  "scan_delay": 45,
+  "rejection_duration": 100
+}

@@ -1,0 +1,147 @@
+// templates/active_task.templ
+package templates
+
+import "filemarker/internal/models"
+import "fmt"
+
+templ ActiveTask(task *models.Task, scannedCount int) {
+	@Base("Активное задание") {
+		if task != nil {
+			<div class="bg-white shadow-md rounded-lg p-6">
+				<h1 class="text-2xl font-bold mb-4">Активное задание</h1>
+
+				<div class="grid md:grid-cols-2 gap-6 mb-6">
+					<div>
+						<p class="text-sm font-bold text-gray-500">ID документа</p>
+						<p class="font-mono">{task.ID}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">GTIN</p>
+						<p>{task.GTIN}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">Дата</p>
+						<p>{task.Date}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">Партия</p>
+						<p>{task.BatchNumber}</p>
+					</div>
+				</div>
+
+				<!-- Прогресс сканирования -->
+				<div class="mb-6">
+					<h2 class="text-lg font-bold mb-2">Прогресс сканирования</h2>
+					<div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+						<div
+							class="bg-blue-600 h-4 rounded-full transition-all duration-300 ease-in-out"
+							style={fmt.Sprintf("width: %d%%", scannedCount * 100 / task.TotalCodes)}
+						></div>
+					</div>
+					<div class="flex justify-between text-sm text-gray-600">
+						<span>Отсканировано: {fmt.Sprintf("%d из %d", scannedCount, task.TotalCodes)}</span>
+						<span>{fmt.Sprintf("%d%%", scannedCount * 100 / task.TotalCodes)}</span>
+					</div>
+				</div>
+
+				<!-- Сканирование -->
+				<div class="mb-6">
+					<h2 class="text-lg font-bold mb-2">Сканирование</h2>
+					<div
+						id="scanner-status"
+						class="p-4 mb-4 bg-green-100 text-green-800 rounded-md"
+						hx-get="/active/status"
+						hx-trigger="load, every 2s"
+						hx-swap="innerHTML"
+					>
+						Загрузка статуса сканера...
+					</div>
+
+					<div class="flex space-x-4">
+						<form hx-post="/active/scan/start" hx-swap="outerHTML" class="inline-block">
+<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+								Запустить сканирование
+							</button>
+						</form>
+						<form hx-post="/active/scan/stop" hx-swap="outerHTML" class="inline-block">
+							<button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+								Остановить сканирование
+							</button>
+						</form>
+					</div>
+				</div>
+
+				<!-- Последнее сканирование -->
+				<div class="mb-6" id="last-scan" hx-get="/active/last-scan" hx-trigger="load, every 2s" hx-swap="innerHTML">
+					<h2 class="text-lg font-bold mb-2">Последнее сканирование</h2>
+					<div class="p-4 bg-gray-100 rounded-md">
+						Ожидание данных...
+					</div>
+				</div>
+
+				<!-- Кнопка завершения задания -->
+				<div class="mt-8">
+					<form method="post" action="/active/complete" onsubmit="return confirm('Вы уверены, что хотите завершить задание?');">
+						<button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900">
+							Завершить задание
+						</button>
+					</form>
+				</div>
+			</div>
+		} else {
+			<div class="bg-white shadow-md rounded-lg p-6">
+				<h1 class="text-2xl font-bold mb-4">Нет активного задания</h1>
+				<p class="mb-4">На данный момент нет активного задания. Перейдите к списку заданий, чтобы запустить новое.</p>
+				<a href="/tasks" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+					Перейти к заданиям
+				</a>
+			</div>
+		}
+	}
+}
+
+// Компонент для обновления статуса сканера
+templ ScannerStatus(isRunning bool) {
+	if isRunning {
+		<div class="flex items-center">
+			<div class="w-3 h-3 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+			<span>Сканер активен и ожидает продукты</span>
+		</div>
+	} else {
+		<div class="flex items-center">
+			<div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+			<span>Сканер остановлен</span>
+		</div>
+	}
+}
+
+// Компонент для отображения последнего сканирования
+templ LastScan(code string, status string, timestamp string) {
+	<h2 class="text-lg font-bold mb-2">Последнее сканирование</h2>
+	if code != "" {
+		<div class="p-4 rounded-md">
+			<div class="flex items-start mb-2">
+				<span class="text-sm font-bold text-gray-500 w-32">Код:</span>
+				<span class="font-mono">{code}</span>
+			</div>
+			<div class="flex items-start mb-2">
+				<span class="text-sm font-bold text-gray-500 w-32">Статус:</span>
+				if status == models.CodeStatusScanned {
+					<span class="text-green-600">{status}</span>
+				} else if status == models.CodeStatusRejected {
+					<span class="text-red-600">{status}</span>
+				} else {
+					<span>{status}</span>
+				}
+			</div>
+			<div class="flex items-start">
+				<span class="text-sm font-bold text-gray-500 w-32">Время:</span>
+				<span>{timestamp}</span>
+			</div>
+		</div>
+	} else {
+		<div class="p-4 bg-gray-100 rounded-md">
+			Ожидание сканирования...
+		</div>
+	}
+}

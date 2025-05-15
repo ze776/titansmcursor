@@ -1,0 +1,86 @@
+// templates/task_details.templ
+package templates
+
+import "filemarker/internal/models"
+import "fmt"
+
+templ TaskDetails(task *models.Task, codes []*models.Code) {
+	@Base("Детали задания") {
+		<div class="bg-white shadow-md rounded-lg p-6">
+			<h1 class="text-2xl font-bold mb-4">Детали задания</h1>
+
+			<div class="grid md:grid-cols-2 gap-6 mb-6">
+				<div>
+					<p class="text-sm font-bold text-gray-500">ID документа</p>
+					<p class="font-mono">{task.ID}</p>
+				</div>
+				<div>
+					<p class="text-sm font-bold text-gray-500">GTIN</p>
+					<p>{task.GTIN}</p>
+				</div>
+				<div>
+					<p class="text-sm font-bold text-gray-500">Дата</p>
+					<p>{task.Date}</p>
+				</div>
+				<div>
+					<p class="text-sm font-bold text-gray-500">Партия</p>
+					<p>{task.BatchNumber}</p>
+				</div>
+				<div>
+					<p class="text-sm font-bold text-gray-500">Всего кодов</p>
+					<p>{fmt.Sprintf("%d", task.TotalCodes)}</p>
+				</div>
+				<div>
+					<p class="text-sm font-bold text-gray-500">Статус</p>
+					<p>{task.Status}</p>
+				</div>
+			</div>
+
+			<div class="flex space-x-4 mb-8">
+				if task.Status == models.StatusNew {
+					<form method="post" action={templ.SafeURL("/tasks/" + task.ID + "/start")}>
+						<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+							Запустить задание
+						</button>
+					</form>
+				}
+				<a href="/tasks" class="border border-gray-300 px-4 py-2 rounded hover:bg-gray-100">
+					Назад к списку
+				</a>
+			</div>
+
+			<h2 class="text-xl font-bold mb-4">Коды маркировки</h2>
+			<div class="overflow-x-auto">
+				<table class="min-w-full text-sm">
+					<thead>
+						<tr class="bg-gray-100">
+							<th class="py-2 px-3 text-left">Код</th>
+							<th class="py-2 px-3 text-left">Статус</th>
+							<th class="py-2 px-3 text-left">Время сканирования</th>
+						</tr>
+					</thead>
+					<tbody>
+						for i, code := range codes {
+							if i < 10 {  
+								<tr class="border-t hover:bg-gray-50">
+									<td class="py-2 px-3 font-mono">{code.Value}</td>
+									<td class="py-2 px-3">{code.Status}</td>
+									<td class="py-2 px-3">
+										if !code.ScannedAt.IsZero() {
+											{code.ScannedAt.Format("2006-01-02 15:04:05")}
+										} else {
+											—
+										}
+									</td>
+								</tr>
+							}
+						}
+					</tbody>
+				</table>
+				if len(codes) > 10 {
+					<p class="mt-4 text-sm text-gray-500">Показаны первые 10 из {fmt.Sprintf("%d", len(codes))} кодов</p>
+				}
+			</div>
+		</div>
+	}
+}
