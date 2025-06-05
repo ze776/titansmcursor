@@ -21,10 +21,10 @@ const (
 	// ModbusCoilOff значение выключения выхода Modbus (0x0000)
 	ModbusCoilOff = uint16(0x0000)
 
-	// RejectorActivate значение для активации отбраковщика
+	// Deprecated: используйте ModbusCoilOn
 	RejectorActivate = uint16(0xFF00)
 
-	// RejectorDeactivate значение для деактивации отбраковщика
+	// Deprecated: используйте ModbusCoilOff
 	RejectorDeactivate = uint16(0x0000)
 
 	// SensorBitMask маска для чтения состояния датчика
@@ -40,7 +40,7 @@ const (
 // PLC представляет Modbus TCP клиент для ПЛК
 type PLC struct {
 	address string
-	client  ModbusClient
+	client  modbus.Client
 	handler *modbus.TCPClientHandler
 }
 
@@ -75,57 +75,71 @@ func (p *PLC) Disconnect() error {
 	return nil
 }
 
-// ReadSensor читает состояние датчика продукта
-func (p *PLC) ReadSensor(address uint16) (bool, error) {
+// WriteCoil записывает значение в coil (универсальный метод)
+func (p *PLC) WriteCoil(address uint16, value bool) error {
+	if p.client == nil {
+		return fmt.Errorf("нет соединения с ПЛК")
+	}
+
+	var coilValue uint16
+	if value {
+		coilValue = ModbusCoilOn
+	} else {
+		coilValue = ModbusCoilOff
+	}
+
+	_, err := p.client.WriteSingleCoil(address, coilValue)
+	if err != nil {
+		return fmt.Errorf("ошибка записи в coil %d: %w", address, err)
+	}
+
+	return nil
+}
+
+// ReadCoil читает значение coil (универсальный метод)
+func (p *PLC) ReadCoil(address uint16) (bool, error) {
 	if p.client == nil {
 		return false, fmt.Errorf("нет соединения с ПЛК")
 	}
 
-	// Читаем катушки (coils) вместо discrete inputs
-	// так как датчик после фильтра времени записывается в coil
 	results, err := p.client.ReadCoils(address, QuantityOneRegister)
 	if err != nil {
-		return false, fmt.Errorf("ошибка чтения датчика: %w", err)
+		return false, fmt.Errorf("ошибка чтения coil %d: %w", address, err)
 	}
 
-	// Проверяем, что получили хотя бы 1 байт
 	if len(results) < 1 {
 		return false, fmt.Errorf("неверный формат ответа от ПЛК")
 	}
 
-	// Проверяем состояние бита
 	return results[0]&SensorBitMask == SensorBitMask, nil
 }
 
+// ActivateDevice активирует устройство по адресу (удобная обертка)
+func (p *PLC) ActivateDevice(address uint16) error {
+	return p.WriteCoil(address, true)
+}
+
+// DeactivateDevice деактивирует устройство по адресу (удобная обертка)
+func (p *PLC) DeactivateDevice(address uint16) error {
+	return p.WriteCoil(address, false)
+}
+
+// ReadSensor читает состояние датчика продукта
+func (p *PLC) ReadSensor(address uint16) (bool, error) {
+	// Используем новый универсальный метод
+	return p.ReadCoil(address)
+}
+
 // ActivateRejector активирует отбраковщик
+// Deprecated: используйте ActivateDevice(address)
 func (p *PLC) ActivateRejector(address uint16) error {
-
-	if p.client == nil {
-		return fmt.Errorf("нет соединения с ПЛК")
-	}
-
-	// Записываем в coil значение активации (импульсное управление)
-	_, err := p.client.WriteSingleCoil(address, RejectorActivate)
-	if err != nil {
-		return fmt.Errorf("ошибка активации отбраковщика: %w", err)
-	}
-
-	return nil
+	return p.ActivateDevice(address)
 }
 
 // DeactivateRejector деактивирует отбраковщик
+// Deprecated: используйте DeactivateDevice(address)
 func (p *PLC) DeactivateRejector(address uint16) error {
-	if p.client == nil {
-		return fmt.Errorf("нет соединения с ПЛК")
-	}
-
-	// Записываем в coil значение деактивации (импульсное управление)
-	_, err := p.client.WriteSingleCoil(address, RejectorDeactivate)
-	if err != nil {
-		return fmt.Errorf("ошибка деактивации отбраковщика: %w", err)
-	}
-
-	return nil
+	return p.DeactivateDevice(address)
 }
 
 // MonitorSensor запускает асинхронный мониторинг датчика
@@ -146,8 +160,8 @@ func (p *PLC) MonitorSensor(ctx context.Context, address uint16, interval time.D
 				log.Println("Мониторинг датчика остановлен")
 				return
 			case <-ticker.C:
-				// Читаем состояние датчика из coils
-				results, err := p.client.ReadCoils(address, QuantityOneRegister)
+				// Используем новый универсальный метод ReadCoil
+				currentState, err := p.ReadCoil(address)
 				if err != nil {
 					log.Printf("Ошибка чтения датчика: %v", err)
 
@@ -164,15 +178,6 @@ func (p *PLC) MonitorSensor(ctx context.Context, address uint16, interval time.D
 					time.Sleep(ReconnectDelay)
 					continue
 				}
-
-				// Проверяем, что получили хотя бы 1 байт
-				if len(results) < 1 {
-					log.Printf("Неверный формат ответа от ПЛК")
-					continue
-				}
-
-				// Определяем текущее состояние
-				currentState := results[0]&SensorBitMask == SensorBitMask
 
 				// Отправляем событие только при переднем фронте
 				if !prevState && currentState {
