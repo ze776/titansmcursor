@@ -61,6 +61,8 @@ func main() {
 		cfg.PLCAddress,
 		cfg.SensorAddress,
 		cfg.RejectorAddress,
+		cfg.GreenLampAddress,
+		cfg.RedLampAddress,
 		settingsManager,
 		log,
 	)

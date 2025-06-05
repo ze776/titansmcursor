@@ -43,6 +43,8 @@ type ScannerManager struct {
 	noReadValue       string
 	sensorAddress     uint16
 	rejectorAddress   uint16
+	greenLampAddress  uint16
+	redLampAddress    uint16
 	scanDelay         time.Duration
 	rejectionDuration time.Duration
 	rejectorDelay     time.Duration
@@ -60,6 +62,8 @@ func NewScannerManager(
 	plcAddress string,
 	sensorAddress uint16,
 	rejectorAddress uint16,
+	greenLampAddress uint16,
+	redLampAddress uint16,
 	settingsMgr *SettingsManager,
 	log logger.Logger,
 ) *ScannerManager {
@@ -77,6 +81,8 @@ func NewScannerManager(
 		noReadValue:       cameraAnswerNoRead,
 		sensorAddress:     sensorAddress,
 		rejectorAddress:   rejectorAddress,
+		greenLampAddress:  greenLampAddress,
+		redLampAddress:    redLampAddress,
 		scanDelay:         time.Duration(currentSettings.ScanInterval) * time.Millisecond,
 		rejectorDelay:     time.Duration(currentSettings.DelayBeforeReject) * time.Millisecond,
 		rejectionDuration: time.Duration(currentSettings.RejectDuration) * time.Millisecond,
@@ -389,6 +395,11 @@ func (m *ScannerManager) processSensorEvent(taskID string, rejectionChan chan<- 
 	})
 
 	m.logger.Infof("Успешно отсканирован код: %s", product.Code)
+	go func() {
+		m.plc.ActivateCoil(m.greenLampAddress)
+		time.Sleep(200 * time.Millisecond)
+		m.plc.DeactivateCoil(m.greenLampAddress)
+	}()
 	// Успешные коды не отправляем на отбраковку
 }
 
@@ -403,6 +414,11 @@ func (m *ScannerManager) rejectionLoop(ctx context.Context, rejectionChan <-chan
 			m.logger.Info("Процесс отбраковки остановлен")
 			return
 		case product := <-rejectionChan:
+			go func() {
+				m.plc.ActivateCoil(m.redLampAddress)
+				time.Sleep(200 * time.Millisecond)
+				m.plc.DeactivateCoil(m.redLampAddress)
+			}()
 			// Вычисляем время отбраковки
 			currentRejectorDelay := m.getRejectorDelay()
 			rejectionTime := product.ScannedAt.Add(currentRejectorDelay)
