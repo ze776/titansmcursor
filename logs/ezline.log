@@ -1,0 +1,49 @@
+[36mINFO[0m[2025-05-30 13:19:01] Запуск EZLine...                             
+[36mINFO[0m[2025-05-30 13:19:01] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-05-30 13:19:01] Подключение к базе данных...                 
+[36mINFO[0m[2025-05-30 13:19:01] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-30 13:19:01] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-30 13:19:01] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-30 13:19:44] Запуск EZLine...                             
+[36mINFO[0m[2025-05-30 13:19:44] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-05-30 13:19:44] Подключение к базе данных...                 
+[36mINFO[0m[2025-05-30 13:19:44] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-30 13:19:44] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-30 13:19:44] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-30 13:20:32] Запуск EZLine...                             
+[36mINFO[0m[2025-05-30 13:20:33] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-05-30 13:20:33] Подключение к базе данных...                 
+[36mINFO[0m[2025-05-30 13:20:33] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-30 13:20:33] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-30 13:20:33] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-30 13:27:30] Запуск EZLine...                             
+[36mINFO[0m[2025-05-30 13:27:30] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-05-30 13:27:30] Подключение к базе данных...                 
+[36mINFO[0m[2025-05-30 13:27:30] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-30 13:27:30] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-30 13:27:30] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-06-02 09:16:00] Запуск EZLine...                             
+[36mINFO[0m[2025-06-02 09:16:00] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-06-02 09:16:00] Подключение к базе данных...                 
+[36mINFO[0m[2025-06-02 09:16:00] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-06-02 09:16:00] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-06-02 09:16:00] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-06-02 09:16:21] Архивирую файл data\incoming\OUT_MARK_test-line-id.xml -> data\archive\OUT_MARK_test-line-id.xml 
+[36mINFO[0m[2025-06-02 09:16:21] Файл успешно перемещен в архив: data\archive\OUT_MARK_test-line-id.xml 
+[36mINFO[0m[2025-06-02 09:20:19] Запуск EZLine...                             
+[36mINFO[0m[2025-06-02 09:20:19] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-06-02 09:20:19] Подключение к базе данных...                 
+[36mINFO[0m[2025-06-02 09:20:19] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-06-02 09:20:19] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-06-02 09:20:19] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-06-02 09:20:25] Архивирую файл data\incoming\OUT_MARK_test-new-approach.xml -> data\archive\OUT_MARK_test-new-approach.xml 
+[36mINFO[0m[2025-06-02 09:20:25] Файл успешно перемещен в архив: data\archive\OUT_MARK_test-new-approach.xml 
+[36mINFO[0m[2025-06-02 10:04:36] Запуск EZLine...                             
+[36mINFO[0m[2025-06-02 10:04:36] Загрузка конфигурации из config.json         
+[36mINFO[0m[2025-06-02 10:04:36] Подключение к базе данных...                 
+[36mINFO[0m[2025-06-02 10:04:36] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-06-02 10:04:36] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-06-02 10:04:36] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[31mERRO[0m[2025-06-02 10:04:41] Ошибка в XML файле data\incoming\OUT_MARK_test-line-id.xml: line_id (698be13a-3ada-11f0-ae19-005056aed1c2) не соответствует конфигурации (698be13a-3ada-11f0-ae19-005056aed1c1). 
+[31mERRO[0m[2025-06-02 10:07:03] Ошибка в XML файле data\incoming\OUT_MARK_test-line-id.xml: gtin отсутствует или пуст. 
+[31mERRO[0m[2025-06-02 10:07:25] Ошибка в XML файле data\incoming\OUT_MARK_test-line-id.xml: document_id отсутствует или пуст. 

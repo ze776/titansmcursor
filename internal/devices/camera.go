@@ -5,6 +5,7 @@ import (
 	"bufio"
 	"errors"
 	"fmt"
+	"log"
 	"net"
 	"strings"
 	"time"
@@ -85,6 +86,7 @@ func (c *Camera) Scan() (string, error) {
 
 	// Убираем символы конца строки
 	response = strings.TrimSpace(response)
+	log.Println("response", response)
 
 	return response, nil
 }

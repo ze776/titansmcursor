@@ -1,47 +1,42 @@
 // templates/active_task.templ
 package templates
 
-import "filemarker/internal/models"
+import "ezline/internal/models"
+import "ezline/internal/types"
 import "fmt"
 
 templ ActiveTask(task *models.Task, scannedCount int) {
-	@Base("Активное задание") {
-		if task != nil {
-			<div class="bg-white shadow-md rounded-lg p-6">
-				<h1 class="text-2xl font-bold mb-4">Активное задание</h1>
+    @Base("Активное задание") {
+        if task != nil {
+            <div class="bg-white shadow-md rounded-lg p-6">
+                <h1 class="text-2xl font-bold mb-4">Активное задание</h1>
 
-				<div class="grid md:grid-cols-2 gap-6 mb-6">
-					<div>
-						<p class="text-sm font-bold text-gray-500">ID документа</p>
-						<p class="font-mono">{task.ID}</p>
-					</div>
-					<div>
-						<p class="text-sm font-bold text-gray-500">GTIN</p>
-						<p>{task.GTIN}</p>
-					</div>
-					<div>
-						<p class="text-sm font-bold text-gray-500">Дата</p>
-						<p>{task.Date}</p>
-					</div>
-					<div>
-						<p class="text-sm font-bold text-gray-500">Партия</p>
-						<p>{task.BatchNumber}</p>
-					</div>
-				</div>
+                <div class="grid md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <p class="text-sm font-bold text-gray-500">ID документа</p>
+                        <p class="font-mono">{task.ID}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-500">GTIN</p>
+                        <p>{task.GTIN}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-500">Название продукта</p>
+                        <p>{task.GTINName}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-500">Дата</p>
+                        <p>{task.Date}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-500">Партия</p>
+                        <p>{task.BatchNumber}</p>
+                    </div>
+                </div>
 
-				<!-- Прогресс сканирования -->
-				<div class="mb-6">
-					<h2 class="text-lg font-bold mb-2">Прогресс сканирования</h2>
-					<div class="w-full bg-gray-200 rounded-full h-4 mb-2">
-						<div
-							class="bg-blue-600 h-4 rounded-full transition-all duration-300 ease-in-out"
-							style={fmt.Sprintf("width: %d%%", scannedCount * 100 / task.TotalCodes)}
-						></div>
-					</div>
-					<div class="flex justify-between text-sm text-gray-600">
-						<span>Отсканировано: {fmt.Sprintf("%d из %d", scannedCount, task.TotalCodes)}</span>
-						<span>{fmt.Sprintf("%d%%", scannedCount * 100 / task.TotalCodes)}</span>
-					</div>
+				<!-- Прогресс сканирования с автообновлением -->
+				<div class="mb-6" id="progress-bar" hx-get="/active/progress" hx-trigger="load, every 2s" hx-swap="innerHTML">
+					@ProgressBar(task.TotalCodes, scannedCount)
 				</div>
 
 				<!-- Сканирование -->
@@ -57,17 +52,13 @@ templ ActiveTask(task *models.Task, scannedCount int) {
 						Загрузка статуса сканера...
 					</div>
 
-					<div class="flex space-x-4">
-						<form hx-post="/active/scan/start" hx-swap="outerHTML" class="inline-block">
-<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-								Запустить сканирование
-							</button>
-						</form>
-						<form hx-post="/active/scan/stop" hx-swap="outerHTML" class="inline-block">
-							<button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
-								Остановить сканирование
-							</button>
-						</form>
+					<div 
+						id="scanner-button" 
+						hx-get="/active/scan/button" 
+						hx-trigger="load, every 2s" 
+						hx-swap="innerHTML"
+					>
+						Загрузка кнопки...
 					</div>
 				</div>
 
@@ -76,6 +67,14 @@ templ ActiveTask(task *models.Task, scannedCount int) {
 					<h2 class="text-lg font-bold mb-2">Последнее сканирование</h2>
 					<div class="p-4 bg-gray-100 rounded-md">
 						Ожидание данных...
+					</div>
+				</div>
+
+				<!-- Проблемные коды -->
+				<div class="mb-6" id="rejected-codes" hx-get="/active/rejected-codes" hx-trigger="load, every 5s" hx-swap="innerHTML">
+					<h2 class="text-lg font-bold mb-2">Проблемные коды</h2>
+					<div class="p-4 bg-gray-100 rounded-md">
+						Загрузка данных...
 					</div>
 				</div>
 
@@ -98,6 +97,32 @@ templ ActiveTask(task *models.Task, scannedCount int) {
 			</div>
 		}
 	}
+}
+
+// Отдельный компонент для прогресс-бара
+templ ProgressBar(totalCodes int, scannedCount int) {
+	<h2 class="text-lg font-bold mb-2">Прогресс сканирования</h2>
+	<div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+		if totalCodes > 0 {
+			<div
+				class="bg-blue-600 h-4 rounded-full transition-all duration-300 ease-in-out"
+				style={fmt.Sprintf("width: %d%%", scannedCount * 100 / totalCodes)}
+			></div>
+		} else {
+			<div
+				class="bg-blue-600 h-4 rounded-full transition-all duration-300 ease-in-out"
+				style="width: 0%"
+			></div>
+		}
+	</div>
+	<div class="flex justify-between text-sm text-gray-600">
+		<span>Отсканировано: {fmt.Sprintf("%d из %d", scannedCount, totalCodes)}</span>
+		if totalCodes > 0 {
+			<span>{fmt.Sprintf("%d%%", scannedCount * 100 / totalCodes)}</span>
+		} else {
+			<span>0%</span>
+		}
+	</div>
 }
 
 // Компонент для обновления статуса сканера
@@ -142,6 +167,48 @@ templ LastScan(code string, status string, timestamp string) {
 	} else {
 		<div class="p-4 bg-gray-100 rounded-md">
 			Ожидание сканирования...
+		</div>
+	}
+}
+
+// Компонент для единой кнопки управления сканированием
+templ ScannerButton(isRunning bool) {
+	if isRunning {
+		<form hx-post="/active/scan/stop" hx-swap="innerHTML" hx-target="#scanner-button" class="inline-block">
+			<button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+				Остановить сканирование
+			</button>
+		</form>
+	} else {
+		<form hx-post="/active/scan/start" hx-swap="innerHTML" hx-target="#scanner-button" class="inline-block">
+			<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+				Начать сканирование
+			</button>
+		</form>
+	}
+}
+
+// Компонент для отображения проблемных кодов
+templ RejectedCodes(rejectedCodes []types.RejectedCodeData) {
+	<h2 class="text-lg font-bold mb-2">Проблемные коды</h2>
+	if len(rejectedCodes) > 0 {
+		<div class="space-y-2 max-h-64 overflow-y-auto">
+			for _, rejected := range rejectedCodes {
+				<div class="p-3 bg-red-50 border border-red-200 rounded-md">
+					<div class="flex items-start justify-between mb-1">
+						<span class="font-mono text-sm">{rejected.Code}</span>
+						<span class="text-xs text-gray-500">{rejected.Timestamp}</span>
+					</div>
+					<div class="flex items-center">
+						<span class="text-xs font-medium text-red-600 mr-2">{rejected.Status}</span>
+						<span class="text-xs text-red-700">{rejected.Reason}</span>
+					</div>
+				</div>
+			}
+		</div>
+	} else {
+		<div class="p-4 bg-gray-100 rounded-md">
+			Проблемных кодов пока нет
 		</div>
 	}
 }

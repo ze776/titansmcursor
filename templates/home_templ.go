@@ -43,7 +43,7 @@ func Home() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"bg-white shadow-md rounded-lg p-6\"><h1 class=\"text-2xl font-bold mb-4\">FileMarker</h1><p class=\"mb-4\">Система для обработки кодов маркировки.</p><div class=\"mt-6\"><a href=\"/tasks\" class=\"bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700\">Перейти к заданиям</a></div></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"bg-white shadow-md rounded-lg p-6\"><h1 class=\"text-2xl font-bold mb-4\">EZLine</h1><p class=\"mb-4\">Система для обработки кодов маркировки.</p><div class=\"mt-6\"><a href=\"/tasks\" class=\"bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700\">Перейти к заданиям</a></div></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

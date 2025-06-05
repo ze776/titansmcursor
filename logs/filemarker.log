@@ -1,0 +1,424 @@
+[36mINFO[0m[2025-05-22 22:05:41] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-22 22:05:41] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-22 22:05:41] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-22 22:06:50] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-22 22:06:50] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-22 22:06:50] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-22 22:09:19] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-22 22:09:19] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-22 22:09:19] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-22 22:17:20] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-22 22:17:20] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-22 22:17:20] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-22 22:22:53] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-22 22:22:53] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-22 22:22:53] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:35:01] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:35:01] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:35:01] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:35:58] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:35:58] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:35:58] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:36:17] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:17] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:26] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:27] Отбракован код:                               [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:28] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:30] Отбракован код:                               [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:37] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:36:39] Отбракован код:                               [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:37:02] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:04] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:37:10] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:11] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:12] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:13] Отбракован код:                               [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:37:17] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:37:19] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:19] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:20] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:37:56] Процесс отбраковки остановлен                 [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:44:03] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:44:03] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:44:03] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:44:29] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:44:29] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:44:34] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:44:36] Отбракован код:                               [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:44:37] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:44:39] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:46:58] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:46:58] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:46:58] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:47:02] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:47:02] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:47:06] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:47:07] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:49:38] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:49:38] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:49:38] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:49:45] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:49:45] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:49:48] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:49:50] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:50:40] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:50:40] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:50:40] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:50:53] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:50:53] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:50:57] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:50:58] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:50:59] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:51:00] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:57:15] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 08:57:15] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 08:57:15] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 08:57:30] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:57:30] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 08:57:30] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 08:57:32] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:03:46] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:03:47] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:03:47] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:03:58] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:03:58] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:03:59] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:04:00] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:05:13] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:05:13] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:05:13] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:05:18] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:05:18] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:05:18] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:05:19] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:06:54] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:06:54] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:06:54] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:06:58] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:06:58] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:06:58] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:07:00] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:08:01] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:08:01] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:08:01] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:08:04] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:08:04] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:08:04] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:08:06] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:09:22] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:09:22] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:09:22] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:09:31] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:09:31] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:09:31] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:09:58] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:20:05] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:20:05] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:20:05] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:20:08] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:20:08] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:20:12] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:20:13] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:20:14] Некорректная длина кода: 34                   [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:20:16] Отбракован код: 0104607054762432215NZ+jS/x1d93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:51:39] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:51:39] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:51:39] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:51:49] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:51:49] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:51:49] Код уже был сканирован: 0104607054762432215NZ+jS/x1d93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:51:51] Отбракован код: 0104607054762432215NZ+jS/x1d93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:51:59] Процесс отбраковки остановлен                 [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:57:15] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:57:15] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:57:15] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:57:45] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 09:57:45] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 09:57:45] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 09:58:09] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:58:09] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 09:58:09] Код не найден в базе: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 09:58:10] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:04] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:02:04] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:02:04] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:02:10] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:10] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:10] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:21] Код не распознан                              [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:02:22] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:23] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:24] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:02:27] Процесс отбраковки остановлен                 [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:07:00] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:07:00] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:07:00] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:09:34] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:09:34] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:09:34] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:10:15] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:10:15] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:10:24] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:10:24] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:10:24] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:10:24] Код найден в базе, текущий статус: not_scanned  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:10:24] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:11:12] Процесс отбраковки остановлен                 [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:14:10] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:14:10] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:14:13] Процесс отбраковки остановлен                 [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:12] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:20:12] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:20:12] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:20:17] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:17] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:21] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:21] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:21] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:21] Код найден в базе, текущий статус: not_scanned  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:21] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:22] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:22] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:22] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:22] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:20:22] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:20:23] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:29:44] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:29:44] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:29:44] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:30:01] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:30:01] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:30:01] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:30:10] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:10] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:10] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:10] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:10] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:10] Код найден в базе, текущий статус: not_scanned  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:10] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:14] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:14] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:14] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:16] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:17] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Код найден в базе, текущий статус: rejected   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:23] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:23] Код найден в базе, текущий статус: rejected   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:23] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Код найден в базе, текущий статус: rejected   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:24] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:24] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:25] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код найден в базе, текущий статус: rejected   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:26] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:26] Код найден в базе, текущий статус: rejected   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 10:30:26] Код уже был сканирован: 0104607054762432215NZ+jS93FXbr  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:27] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:28] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:29] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:31] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:32] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:33] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:34] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:35] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:30:36] Отбракован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:37:01] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 10:37:01] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 10:37:01] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:37:01] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:37:14] Настройки успешно обновлены                   [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:37:14] ScannerManager: обнаружено изменение настроек, обновляем параметры...  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:37:14] ScannerManager: параметры обновлены: scanDelay=100ms, rejectorDelay=500ms, rejectionDuration=500ms  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:37:59] Настройки успешно обновлены                   [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:37:59] ScannerManager: обнаружено изменение настроек, обновляем параметры...  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:37:59] ScannerManager: параметры обновлены: scanDelay=100ms, rejectorDelay=100ms, rejectionDuration=500ms  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:04] Настройки успешно обновлены                   [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 10:38:04] ScannerManager: обнаружено изменение настроек, обновляем параметры...  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:04] ScannerManager: параметры обновлены: scanDelay=100ms, rejectorDelay=100ms, rejectionDuration=100ms  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:10] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:10] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:12] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:12] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:12] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:13] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:17] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:17] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:17] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 10:38:17] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:36] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:36] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:36] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:37] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:37] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:37] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:37] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:08:37] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:09:54] Настройки успешно обновлены                   [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 11:09:54] ScannerManager: обнаружено изменение настроек, обновляем параметры...  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:09:54] ScannerManager: параметры обновлены: scanDelay=100ms, rejectorDelay=100ms, rejectionDuration=2s  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:09:56] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:09:56] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:09:56] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:09:58] Отбракован код: NoRead                        [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:31:36] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 11:31:36] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 11:31:36] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:31:36] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 11:32:11] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 11:32:11] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 11:32:11] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:11] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 11:32:46] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:46] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:50] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:50] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:50] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:50] Код найден в базе, текущий статус: not_scanned  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:32:50] Успешно отсканирован код: 0104607054762432215NZ+jS93FXbr  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:33:01] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:33:01] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:33:01] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:33:01] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:33:01] Код уже был сканирован (статус: scanned): 0104607054762432215NZ+jS93FXbr. Повторное сканирование игнорируется.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Код уже был сканирован (статус: scanned): 0104607054762432215NZ+jS93FXbr. Повторное сканирование игнорируется.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:08] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:10] Отбракован код: NoRead (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:11] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:11] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:11] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:34:13] Отбракован код: NoRead (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:36] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 11:36:36] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 11:36:36] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:36] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 11:36:45] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:45] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:45] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:45] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:45] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:47] Отбракован код: NoRead (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[33mWARN[0m[2025-05-27 11:36:53] Повторное сканирование кода (текущий статус в БД: scanned): 0104607054762432215NZ+jS93FXbr. Отправляется на отбраковку.  [33mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:53] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[33mWARN[0m[2025-05-27 11:36:53] Повторное сканирование кода (текущий статус в БД: scanned): 0104607054762432215NZ+jS93FXbr. Отправляется на отбраковку.  [33mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:54] Получен код от камеры: '0104607054762432215NZ+jS93FXbr' (длина: 31)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:54] Код после удаления GS: '0104607054762432215NZ+jS93FXbr' (длина: 30)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:54] Ищем код в базе данных: '0104607054762432215NZ+jS93FXbr'  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:54] Код найден в базе, текущий статус: scanned    [36mcomponent[0m=scanner
+[33mWARN[0m[2025-05-27 11:36:54] Повторное сканирование кода (текущий статус в БД: scanned): 0104607054762432215NZ+jS93FXbr. Отправляется на отбраковку.  [33mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:54] Отбракован код: 0104607054762432215NZ+jS93FXbr (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:55] Отбракован код: 0104607054762432215NZ+jS93FXbr (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 11:36:55] Отбракован код: 0104607054762432215NZ+jS93FXbr (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:08] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 12:15:08] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 12:15:08] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:08] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 12:15:17] Сканирование запущено                         [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:17] Запущен процесс отбраковки                    [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:15:21] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:21] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:15:23] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:24] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:15:25] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:26] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:15:27] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:15:29] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:29] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:15:30] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:26:05] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:26:06] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:26:07] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:26:08] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[31mERRO[0m[2025-05-27 12:26:09] Ошибка при сканировании: ошибка чтения ответа: read tcp 192.168.2.77:51721->192.168.252.121:2001: i/o timeout  [31mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:26:10] Отбракован код:  (статус продукта: invalid)   [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:04] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:04] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:04] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:06] Отбракован код: NoRead (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:53] Получен код от камеры: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:53] Код после удаления GS: 'NoRead' (длина: 6)    [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:53] Код не распознан                              [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:37:54] Отбракован код: NoRead (статус продукта: invalid)  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:40:02] Процесс отбраковки остановлен                 [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:50:03] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 12:50:03] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 12:50:03] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:50:03] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 12:52:41] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-27 12:52:41] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-27 12:52:41] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-27 12:52:41] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-27 12:52:46] Архивирую файл data\incoming\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml -> data\archive\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml 
+[36mINFO[0m[2025-05-27 12:52:46] Файл успешно перемещен в архив: data\archive\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml 
+[36mINFO[0m[2025-05-28 14:48:01] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-28 14:48:01] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-28 14:48:01] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-28 14:48:01] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-29 16:43:36] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-29 16:43:36] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-29 16:43:36] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-29 16:43:36] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-29 16:44:49] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-29 16:44:49] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-29 16:44:49] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-29 16:44:49] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-29 16:44:56] Архивирую файл data\incoming\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml -> data\archive\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml 
+[36mINFO[0m[2025-05-29 16:44:56] Файл успешно перемещен в архив: data\archive\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml 
+[36mINFO[0m[2025-05-30 09:58:30] Запуск FileMarker...                         
+[36mINFO[0m[2025-05-30 09:58:30] Сервер запущен на http://localhost:8080      
+[36mINFO[0m[2025-05-30 09:58:30] ScannerManager: запущено отслеживание изменений настроек.  [36mcomponent[0m=scanner
+[36mINFO[0m[2025-05-30 09:58:30] Запуск HTTP-сервера на :8080                  [36mcomponent[0m=web
+[36mINFO[0m[2025-05-30 09:58:40] Архивирую файл data\incoming\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml -> data\archive\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml 
+[36mINFO[0m[2025-05-30 09:58:40] Файл успешно перемещен в архив: data\archive\OUT_MARK_276cb8b4-dfa2-4d69-8ed3-ed8e8fda9464.xml 

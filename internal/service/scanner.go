@@ -2,10 +2,12 @@ package service
 
 import (
 	"context"
-	"filemarker/internal/db"
-	"filemarker/internal/devices"
-	"filemarker/internal/models"
-	"log"
+	"ezline/internal/db"
+	"ezline/internal/devices"
+	"ezline/internal/logger"
+	"ezline/internal/models"
+	"fmt"
+	"strings"
 	"sync"
 	"time"
 )
@@ -13,6 +15,14 @@ import (
 // ScanResult представляет результат сканирования
 type ScanResult struct {
 	Code      string
+	Status    string
+	Timestamp time.Time
+}
+
+// RejectedCode представляет отклоненный код с причиной
+type RejectedCode struct {
+	Code      string
+	Reason    string
 	Status    string
 	Timestamp time.Time
 }
@@ -27,10 +37,18 @@ type ScannerManager struct {
 	cancelFunc        context.CancelFunc
 	lastScanMu        sync.RWMutex
 	lastScan          *ScanResult
+	rejectedCodesMu   sync.RWMutex
+	rejectedCodes     []*RejectedCode
+	maxRejectedCodes  int
+	noReadValue       string
 	sensorAddress     uint16
 	rejectorAddress   uint16
-	scanDelay         time.Duration // Добавлено это поле
-	rejectionDuration time.Duration // Добавлено это поле
+	scanDelay         time.Duration
+	rejectionDuration time.Duration
+	rejectorDelay     time.Duration
+	logger            logger.Logger
+	settingsManager   *SettingsManager
+	settingsMu        sync.RWMutex
 }
 
 // NewScannerManager создает новый менеджер сканирования
@@ -38,25 +56,76 @@ func NewScannerManager(
 	database *db.Database,
 	cameraAddress string,
 	cameraScanCommand string,
+	cameraAnswerNoRead string,
 	plcAddress string,
 	sensorAddress uint16,
 	rejectorAddress uint16,
-	scanDelay int,
-	rejectionDuration int,
+	settingsMgr *SettingsManager,
+	log logger.Logger,
 ) *ScannerManager {
 	camera := devices.NewCamera(cameraAddress, cameraScanCommand)
 	plc := devices.NewPLC(plcAddress)
+	currentSettings := settingsMgr.Get()
 
-	return &ScannerManager{
+	sm := &ScannerManager{
 		db:                database,
 		camera:            camera,
 		plc:               plc,
 		running:           false,
+		rejectedCodes:     make([]*RejectedCode, 0),
+		maxRejectedCodes:  10,
+		noReadValue:       cameraAnswerNoRead,
 		sensorAddress:     sensorAddress,
 		rejectorAddress:   rejectorAddress,
-		scanDelay:         time.Duration(scanDelay) * time.Millisecond,
-		rejectionDuration: time.Duration(rejectionDuration) * time.Millisecond,
+		scanDelay:         time.Duration(currentSettings.ScanInterval) * time.Millisecond,
+		rejectorDelay:     time.Duration(currentSettings.DelayBeforeReject) * time.Millisecond,
+		rejectionDuration: time.Duration(currentSettings.RejectDuration) * time.Millisecond,
+		settingsManager:   settingsMgr,
+		logger:            log.WithFields(logger.Field{Key: "component", Value: "scanner"}),
 	}
+	go sm.watchSettingsChanges()
+	return sm
+}
+
+// watchSettingsChanges отслеживает изменения настроек и обновляет ScannerManager
+func (m *ScannerManager) watchSettingsChanges() {
+	updateChan := m.settingsManager.Subscribe()
+	m.logger.Info("ScannerManager: запущено отслеживание изменений настроек.")
+	for {
+		<-updateChan
+		m.logger.Info("ScannerManager: обнаружено изменение настроек, обновляем параметры...")
+
+		newSettings := m.settingsManager.Get()
+
+		m.settingsMu.Lock()
+		m.scanDelay = time.Duration(newSettings.ScanInterval) * time.Millisecond
+		m.rejectorDelay = time.Duration(newSettings.DelayBeforeReject) * time.Millisecond
+		m.rejectionDuration = time.Duration(newSettings.RejectDuration) * time.Millisecond
+		m.settingsMu.Unlock()
+
+		m.logger.Infof("ScannerManager: параметры обновлены: scanDelay=%v, rejectorDelay=%v, rejectionDuration=%v", m.scanDelay, m.rejectorDelay, m.rejectionDuration)
+	}
+}
+
+// getScanDelay безопасно возвращает текущую задержку сканирования
+func (m *ScannerManager) getScanDelay() time.Duration {
+	m.settingsMu.RLock()
+	defer m.settingsMu.RUnlock()
+	return m.scanDelay
+}
+
+// getRejectorDelay безопасно возвращает текущую задержку отбраковки
+func (m *ScannerManager) getRejectorDelay() time.Duration {
+	m.settingsMu.RLock()
+	defer m.settingsMu.RUnlock()
+	return m.rejectorDelay
+}
+
+// getRejectionDuration безопасно возвращает текущую длительность отбраковки
+func (m *ScannerManager) getRejectionDuration() time.Duration {
+	m.settingsMu.RLock()
+	defer m.settingsMu.RUnlock()
+	return m.rejectionDuration
 }
 
 // Start запускает процесс сканирования
@@ -94,7 +163,7 @@ func (m *ScannerManager) Start() error {
 
 	// Запускаем процесс сканирования в отдельной горутине
 	go m.scanLoop(ctx, activeTaskID)
-
+	m.logger.Info("Сканирование запущено")
 	m.running = true
 	return nil
 }
@@ -116,11 +185,11 @@ func (m *ScannerManager) Stop() error {
 
 	// Отключаемся от устройств
 	if err := m.camera.Disconnect(); err != nil {
-		log.Printf("Ошибка при отключении от камеры: %v", err)
+		m.logger.Errorf("Ошибка при отключении от камеры: %v", err)
 	}
 
 	if err := m.plc.Disconnect(); err != nil {
-		log.Printf("Ошибка при отключении от ПЛК: %v", err)
+		m.logger.Errorf("Ошибка при отключении от ПЛК: %v", err)
 	}
 
 	m.running = false
@@ -141,6 +210,38 @@ func (m *ScannerManager) GetLastScan() *ScanResult {
 	return m.lastScan
 }
 
+// GetRejectedCodes возвращает список проблемных кодов
+func (m *ScannerManager) GetRejectedCodes() []*RejectedCode {
+	m.rejectedCodesMu.RLock()
+	defer m.rejectedCodesMu.RUnlock()
+
+	// Возвращаем копию слайса
+	result := make([]*RejectedCode, len(m.rejectedCodes))
+	copy(result, m.rejectedCodes)
+	return result
+}
+
+// addRejectedCode добавляет проблемный код в список
+func (m *ScannerManager) addRejectedCode(code, reason, status string) {
+	m.rejectedCodesMu.Lock()
+	defer m.rejectedCodesMu.Unlock()
+
+	rejectedCode := &RejectedCode{
+		Code:      code,
+		Reason:    reason,
+		Status:    status,
+		Timestamp: time.Now(),
+	}
+
+	// Добавляем в начало списка
+	m.rejectedCodes = append([]*RejectedCode{rejectedCode}, m.rejectedCodes...)
+
+	// Ограничиваем размер списка
+	if len(m.rejectedCodes) > m.maxRejectedCodes {
+		m.rejectedCodes = m.rejectedCodes[:m.maxRejectedCodes]
+	}
+}
+
 // setLastScan устанавливает результат последнего сканирования
 func (m *ScannerManager) setLastScan(result *ScanResult) {
 	m.lastScanMu.Lock()
@@ -148,180 +249,212 @@ func (m *ScannerManager) setLastScan(result *ScanResult) {
 	m.lastScan = result
 }
 
-// scanLoop выполняет цикл сканирования
+// scanLoop выполняет основной цикл сканирования
 func (m *ScannerManager) scanLoop(ctx context.Context, taskID string) {
-	log.Println("Запущен процесс сканирования для задания:", taskID)
-
 	// Канал для отбраковки
-	rejectionChan := make(chan string, 10)
+	rejectionChan := make(chan *models.Product, 100)
 
-	// Запускаем обработчик отбраковки
+	// Канал для событий датчика
+	sensorEvents := make(chan bool, 10)
+
+	// Запускаем горутину для отбраковки
 	go m.rejectionLoop(ctx, rejectionChan)
 
-	// Основной цикл сканирования
+	// Запускаем мониторинг датчика
+	if err := m.plc.MonitorSensor(ctx, m.sensorAddress, 5*time.Millisecond, sensorEvents); err != nil {
+		m.logger.Errorf("Ошибка при запуске мониторинга датчика: %v", err)
+		return
+	}
+
+	// Обрабатываем события датчика
 	for {
 		select {
 		case <-ctx.Done():
-			// Контекст отменен, завершаем работу
-			log.Println("Процесс сканирования остановлен")
 			return
-		default:
-			// Проверяем датчик продукта
-			sensorActive, err := m.plc.ReadSensor(m.sensorAddress)
-			if err != nil {
-				log.Printf("Ошибка при чтении датчика: %v", err)
-				time.Sleep(100 * time.Millisecond)
-				continue
-			}
-
-			// Если датчик не активен, пропускаем итерацию
-			if !sensorActive {
-				time.Sleep(100 * time.Millisecond)
-				continue
-			}
-			time.Sleep(45 * time.Millisecond)
-
-			// Сканируем код
-			code, err := m.camera.Scan()
-			if err != nil {
-				log.Printf("Ошибка при сканировании: %v", err)
-				// Отправляем на отбраковку
-				rejectionChan <- ""
-				continue
-			}
-
-			// Проверяем валидность кода
-			if code == "" || code == "NoRead" {
-				log.Println("Код не распознан")
-				// Отправляем на отбраковку
-				rejectionChan <- ""
-				continue
-			}
-
-			// Проверяем длину кода (должна быть 31 символ для DataMatrix)
-			if len(code) != 31 {
-				log.Printf("Некорректная длина кода: %d", len(code))
-				// Отправляем на отбраковку
-				rejectionChan <- code
-				continue
-			}
-
-			// Получаем код из базы данных
-			dbCodes, err := m.db.GetCodesByValue(taskID, code)
-			if err != nil {
-				log.Printf("Ошибка при получении кода из БД: %v", err)
-				// Отправляем на отбраковку
-				rejectionChan <- code
-				continue
-			}
-
-			// Если код не найден в базе
-			if len(dbCodes) == 0 {
-				log.Printf("Код не найден в задании: %s", code)
-				// Отправляем на отбраковку
-				rejectionChan <- code
-
-				// Сохраняем результат сканирования
-				m.setLastScan(&ScanResult{
-					Code:      code,
-					Status:    models.CodeStatusRejected,
-					Timestamp: time.Now(),
-				})
-				continue
-			}
-
-			// Получаем код из базы
-			dbCode := dbCodes[0]
-
-			// Если код уже отсканирован
-			if dbCode.Status == models.CodeStatusScanned {
-				log.Printf("Код уже отсканирован: %s", code)
-				// Отправляем на отбраковку
-				rejectionChan <- code
-
-				// Сохраняем результат сканирования
-				m.setLastScan(&ScanResult{
-					Code:      code,
-					Status:    models.CodeStatusRejected,
-					Timestamp: time.Now(),
-				})
-				continue
-			}
-
-			// Обновляем статус кода в базе данных
-			if err := m.db.UpdateCodeStatus(taskID, code, models.CodeStatusScanned, time.Now()); err != nil {
-				log.Printf("Ошибка при обновлении статуса кода: %v", err)
-				// Отправляем на отбраковку
-				rejectionChan <- code
-				continue
-			}
-
-			// Обновляем счетчик отсканированных кодов в задании
-			if err := m.db.IncrementScannedCount(taskID); err != nil {
-				log.Printf("Ошибка при обновлении счетчика: %v", err)
-			}
-
-			// Сохраняем результат сканирования
-			m.setLastScan(&ScanResult{
-				Code:      code,
-				Status:    models.CodeStatusScanned,
-				Timestamp: time.Now(),
-			})
-
-			log.Printf("Успешно отсканирован код: %s", code)
-
-			// Даем небольшую паузу перед следующим сканированием
-			time.Sleep(50 * time.Millisecond)
+		case <-sensorEvents:
+			// Обрабатываем срабатывание датчика
+			m.processSensorEvent(taskID, rejectionChan)
 		}
 	}
 }
 
+// processSensorEvent обрабатывает событие срабатывания датчика
+func (m *ScannerManager) processSensorEvent(taskID string, rejectionChan chan<- *models.Product) {
+	// Создаем продукт сразу при срабатывании датчика с текущим временем
+	detectionTime := time.Now()
+	product := models.NewProduct("", taskID)
+	product.ScannedAt = detectionTime // Время обнаружения датчиком
+
+	// Даем небольшую задержку для стабилизации
+	time.Sleep(m.getScanDelay())
+
+	// Сканируем код
+	code, err := m.camera.Scan()
+	if err != nil {
+		m.logger.Errorf("Ошибка при сканировании: %v", err)
+		// Добавляем в список проблемных кодов
+		m.addRejectedCode("", "Ошибка сканирования", models.ProductStatusInvalid)
+		// Отправляем на отбраковку (код пустой, время уже установлено)
+		product.MarkAsInvalid()
+		rejectionChan <- product
+		return
+	}
+
+	// Устанавливаем код сразу как получили от камеры
+	product.Code = code
+	m.logger.Infof("Получен код от камеры: '%s' (длина: %d)", code, len(code))
+
+	// Удаляем символ GS (ASCII 29) из отсканированного кода
+	product.Code = strings.ReplaceAll(product.Code, "\x1d", "")
+	m.logger.Infof("Код после удаления GS: '%s' (длина: %d)", product.Code, len(product.Code))
+
+	// Проверяем валидность кода
+	if code == "" || code == m.noReadValue {
+		m.logger.Info("Код не распознан")
+		// Добавляем в список проблемных кодов
+		m.addRejectedCode(product.Code, "Код не распознан", models.ProductStatusInvalid)
+		product.MarkAsInvalid()
+		rejectionChan <- product
+		return
+	}
+
+	// Проверяем длину кода (должна быть 30 символов для DataMatrix без GS)
+	if len(product.Code) != 30 {
+		m.logger.Errorf("Некорректная длина кода: %d", len(product.Code))
+		// Добавляем в список проблемных кодов
+		m.addRejectedCode(product.Code, fmt.Sprintf("Некорректная длина: %d символов", len(product.Code)), models.ProductStatusInvalid)
+		product.MarkAsInvalid()
+		rejectionChan <- product
+		return
+	}
+
+	// Получаем код из базы данных (без нормализации)
+	m.logger.Infof("Ищем код в базе данных: '%s'", product.Code)
+	dbCodes, err := m.db.GetCodesByValue(taskID, product.Code)
+	if err != nil {
+		m.logger.Errorf("Ошибка при получении кода из БД: %v", err)
+		// Добавляем в список проблемных кодов
+		m.addRejectedCode(product.Code, "Ошибка БД", models.ProductStatusInvalid)
+		product.MarkAsInvalid()
+		rejectionChan <- product
+		return
+	}
+
+	// Если код не найден в базе
+	if len(dbCodes) == 0 {
+		m.logger.Errorf("Код не найден в базе: '%s'", product.Code)
+		// Добавляем в список проблемных кодов
+		m.addRejectedCode(product.Code, "Код не найден в базе", models.ProductStatusInvalid)
+		product.MarkAsInvalid()
+		rejectionChan <- product
+		return
+	}
+
+	m.logger.Infof("Код найден в базе, текущий статус: %s", dbCodes[0].Status)
+
+	// Проверяем статус кода
+	dbCode := dbCodes[0]
+	if dbCode.Status != models.CodeStatusNotScanned {
+		m.logger.Warnf("Повторное сканирование кода (текущий статус в БД: %s): %s. Отправляется на отбраковку.", dbCode.Status, product.Code)
+
+		// Помечаем продукт как невалидный для UI и добавляем в проблемные
+		product.MarkAsInvalid()
+		m.addRejectedCode(product.Code, "Код уже сканирован", models.ProductStatusInvalid)
+
+		// Отправляем на физическую отбраковку
+		rejectionChan <- product
+		return
+	}
+
+	// Обновляем статус кода
+	if err := m.db.UpdateCodeStatus(taskID, product.Code, models.CodeStatusScanned, time.Now()); err != nil {
+		m.logger.Errorf("Ошибка при обновлении статуса кода: %v", err)
+		// Добавляем в список проблемных кодов
+		m.addRejectedCode(product.Code, "Ошибка обновления БД", models.ProductStatusInvalid)
+		product.MarkAsInvalid()
+		rejectionChan <- product
+		return
+	}
+
+	// Обновляем счетчик отсканированных кодов
+	if err := m.db.IncrementScannedCount(taskID); err != nil {
+		m.logger.Errorf("Ошибка при обновлении счетчика: %v", err)
+	}
+
+	// Обновляем последний отсканированный код
+	m.setLastScan(&ScanResult{
+		Code:      product.Code,
+		Status:    models.CodeStatusScanned,
+		Timestamp: time.Now(),
+	})
+
+	m.logger.Infof("Успешно отсканирован код: %s", product.Code)
+	// Успешные коды не отправляем на отбраковку
+}
+
 // rejectionLoop обрабатывает отбраковку
-func (m *ScannerManager) rejectionLoop(ctx context.Context, rejectionChan <-chan string) {
-	log.Println("Запущен процесс отбраковки")
+func (m *ScannerManager) rejectionLoop(ctx context.Context, rejectionChan <-chan *models.Product) {
+	m.logger.Info("Запущен процесс отбраковки")
 
 	for {
 		select {
 		case <-ctx.Done():
 			// Контекст отменен, завершаем работу
-			log.Println("Процесс отбраковки остановлен")
+			m.logger.Info("Процесс отбраковки остановлен")
 			return
-		case code := <-rejectionChan:
+		case product := <-rejectionChan:
+			// Вычисляем время отбраковки
+			currentRejectorDelay := m.getRejectorDelay()
+			rejectionTime := product.ScannedAt.Add(currentRejectorDelay)
+			waitDuration := time.Until(rejectionTime)
+
+			// Если нужно ждать, используем таймер
+			if waitDuration > 0 {
+				select {
+				case <-time.After(waitDuration):
+				case <-ctx.Done():
+					return
+				}
+			}
+
 			// Активируем отбраковщик
 			if err := m.plc.ActivateRejector(m.rejectorAddress); err != nil {
-				log.Printf("Ошибка при активации отбраковщика: %v", err)
+				m.logger.Errorf("Ошибка при активации отбраковщика: %v", err)
 				continue
 			}
 
-			// Ждем некоторое время
-			time.Sleep(100 * time.Millisecond)
+			// Держим отбраковщик активным заданное время
+			currentRejectionDuration := m.getRejectionDuration()
+			time.Sleep(currentRejectionDuration)
 
 			// Деактивируем отбраковщик
 			if err := m.plc.DeactivateRejector(m.rejectorAddress); err != nil {
-				log.Printf("Ошибка при деактивации отбраковщика: %v", err)
+				m.logger.Errorf("Ошибка при деактивации отбраковщика: %v", err)
 			}
 
 			// Если код не пустой, обновляем статус кода в базе
-			if code != "" {
+			if product.Code != "" {
 				activeTaskID, err := m.db.GetActiveTask()
 				if err != nil {
-					log.Printf("Ошибка при получении активного задания: %v", err)
+					m.logger.Errorf("Ошибка при получении активного задания: %v", err)
 					continue
 				}
 
 				if activeTaskID != "" {
-					if err := m.db.UpdateCodeStatus(activeTaskID, code, models.CodeStatusRejected, time.Now()); err != nil {
-						log.Printf("Ошибка при обновлении статуса кода: %v", err)
-					}
+					// Закомментировано: не обновляем статус на rejected
+					// if err := m.db.UpdateCodeStatus(activeTaskID, product.Code, models.CodeStatusRejected, time.Now()); err != nil {
+					// 	m.logger.Errorf("Ошибка при обновлении статуса кода: %v", err)
+					// }
 
-					// Обновляем счетчик отбракованных кодов в задании
-					if err := m.db.IncrementRejectedCount(activeTaskID); err != nil {
-						log.Printf("Ошибка при обновлении счетчика: %v", err)
-					}
+					// Закомментировано: не инкрементируем счетчик rejected
+					// // Обновляем счетчик отбракованных кодов в задании
+					// if err := m.db.IncrementRejectedCount(activeTaskID); err != nil {
+					// 	m.logger.Errorf("Ошибка при обновлении счетчика: %v", err)
+					// }
 				}
 			}
 
-			log.Printf("Отбракован код: %s", code)
+			m.logger.Infof("Отбракован код: %s (статус продукта: %s)", product.Code, product.Status)
 		}
 	}
 }

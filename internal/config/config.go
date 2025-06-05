@@ -15,18 +15,25 @@ type Config struct {
 	OutgoingDir string `json:"outgoing_dir"`
 	ArchiveDir  string `json:"archive_dir"` // Добавляем директорию архива
 
+	// Идентификатор линии
+	LineID string `json:"line_id"`
+
 	// Настройки сервера
 	ServerPort string `json:"server_port"`
 
 	// Настройки устройств
-	CameraAddress     string `json:"camera_address"`
-	CameraScanCommand string `json:"camera_scan_command"`
-	PLCAddress        string `json:"plc_address"`
-	SensorAddress     uint16 `json:"sensor_address"`
-	RejectorAddress   uint16 `json:"rejector_address"`
+	CameraAddress      string `json:"camera_address"`
+	CameraScanCommand  string `json:"camera_scan_command"`
+	CameraAnswerNoRead string `json:"camera_answer_noread"`
+	PLCAddress         string `json:"plc_address"`
+	SensorAddress      uint16 `json:"sensor_address"`   // Изменено на uint16
+	RejectorAddress    uint16 `json:"rejector_address"` // Изменено на uint16
+	GreenLampAddress   uint16 `json:"green_lamp_address"`
+	RedLampAddress     uint16 `json:"red_lamp_address"`
 
 	// Настройки сканирования
 	ScanDelay         int `json:"scan_delay"`
+	RejectorDelay     int `json:"rejector_delay"` // Новое поле
 	RejectionDuration int `json:"rejection_duration"`
 }
 
@@ -36,18 +43,23 @@ func LoadConfig(configPath string) (*Config, error) {
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		// Создаем конфигурацию по умолчанию
 		config := &Config{
-			DataDir:           "data",
-			IncomingDir:       filepath.Join("data", "incoming"),
-			OutgoingDir:       filepath.Join("data", "outgoing"),
-			ArchiveDir:        filepath.Join("data", "archive"),
-			ServerPort:        "8080",
-			CameraAddress:     "127.0.0.1:2001",
-			CameraScanCommand: " ",
-			PLCAddress:        "127.0.0.1:502",
-			SensorAddress:     0,
-			RejectorAddress:   0,
-			ScanDelay:         45,
-			RejectionDuration: 100,
+			DataDir:            "data",
+			IncomingDir:        filepath.Join("data", "incoming"),
+			OutgoingDir:        filepath.Join("data", "outgoing"),
+			ArchiveDir:         filepath.Join("data", "archive"),
+			LineID:             "698be13a-3ada-11f0-ae19-005056aed1c1",
+			ServerPort:         "8080",
+			CameraAddress:      "127.0.0.1:2001",
+			CameraScanCommand:  " ",
+			CameraAnswerNoRead: "NoRead",
+			PLCAddress:         "127.0.0.1:502",
+			SensorAddress:      8256, // Значение по умолчанию
+			RejectorAddress:    8194, // Значение по умолчанию
+			GreenLampAddress:   8193, // Значение по умолчанию
+			RedLampAddress:     8194, // Значение по умолчанию
+			ScanDelay:          45,
+			RejectorDelay:      10,
+			RejectionDuration:  100,
 		}
 
 		// Сохраняем конфигурацию

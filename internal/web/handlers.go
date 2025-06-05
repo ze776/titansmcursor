@@ -2,12 +2,13 @@
 package web
 
 import (
-	"filemarker/internal/models"
-	"filemarker/templates"
-	"fmt"
+	"ezline/internal/models"
+	"ezline/internal/types"
+	"ezline/templates"
 	"log"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 )
 
@@ -61,7 +62,6 @@ func (s *Server) handleFilesList(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
-	fmt.Println(1)
 	filePath := r.URL.Query().Get("file")
 	log.Printf("Получен запрос на создание задания из файла: %s", filePath)
 
@@ -78,7 +78,7 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Парсим файл и создаем задание
+	// Парсим файл и создаем задание + коды
 	log.Printf("Начинаем парсинг файла %s", filePath)
 	task, codes, err := s.fileManager.ParseMarkFile(filePath)
 	if err != nil {
@@ -104,23 +104,26 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// MVP: Сразу делаем задание активным
+	if err := s.db.SetActiveTask(task.ID); err != nil {
+		log.Printf("Ошибка при установке активного задания: %v", err)
+		http.Error(w, "Ошибка при установке активного задания: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
 	// Архивируем файл
-	archivePath, err := s.fileManager.ArchiveFile(filePath)
+	_, err = s.fileManager.ArchiveFile(filePath)
 	if err != nil {
 		log.Printf("Предупреждение: не удалось архивировать файл: %v", err)
 		// Продолжаем выполнение, даже если архивация не удалась
 	} else {
-		// Обновляем путь к файлу в задании
-		task.FilePath = archivePath
-		if err := s.db.UpdateTask(task); err != nil {
-			log.Printf("Ошибка при обновлении пути к файлу в задании: %v", err)
-		}
+		log.Printf("Файл успешно архивирован")
 	}
 
-	log.Printf("Задание успешно создано с ID: %s", task.ID)
+	log.Printf("Задание успешно создано и активировано с ID: %s", task.ID)
 
-	// Перенаправляем на страницу задания
-	http.Redirect(w, r, "/tasks/"+task.ID, http.StatusSeeOther)
+	// Перенаправляем на страницу активного задания
+	http.Redirect(w, r, "/active", http.StatusSeeOther)
 }
 
 // handleTasksWithID обрабатывает запросы к конкретному заданию
@@ -148,14 +151,9 @@ func (s *Server) handleTasksWithID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Получаем коды
-	codes, err := s.db.GetCodesByTaskID(taskID)
-	if err != nil {
-		http.Error(w, "Ошибка при получении кодов: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	component := templates.TaskDetails(task, codes)
+	// MVP: Пока не показываем коды, передаем пустой массив
+	// TODO: Заменить на получение products когда будет готово
+	component := templates.TaskDetails(task, []*models.Code{})
 	component.Render(r.Context(), w)
 }
 
@@ -194,21 +192,9 @@ func (s *Server) handleActiveTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Получаем количество отсканированных кодов
-	codes, err := s.db.GetCodesByTaskID(activeTaskID)
-	if err != nil {
-		http.Error(w, "Ошибка при получении кодов: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	scannedCount := 0
-	for _, code := range codes {
-		if code.Status == models.CodeStatusScanned {
-			scannedCount++
-		}
-	}
-
-	component := templates.ActiveTask(task, scannedCount)
+	// Используем уже подсчитанное значение из базы данных
+	// вместо пересчета всех кодов каждый раз
+	component := templates.ActiveTask(task, task.ScannedCodes)
 	component.Render(r.Context(), w)
 }
 
@@ -216,6 +202,41 @@ func (s *Server) handleActiveTask(w http.ResponseWriter, r *http.Request) {
 func (s *Server) handleScannerStatus(w http.ResponseWriter, r *http.Request) {
 	isRunning := s.scannerManager.IsRunning()
 	component := templates.ScannerStatus(isRunning)
+	component.Render(r.Context(), w)
+}
+
+// handleProgressBar обрабатывает запрос на получение прогресс-бара
+func (s *Server) handleProgressBar(w http.ResponseWriter, r *http.Request) {
+	// Получаем ID активного задания
+	activeTaskID, err := s.db.GetActiveTask()
+	if err != nil {
+		http.Error(w, "Ошибка при получении активного задания: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Если нет активного задания
+	if activeTaskID == "" {
+		component := templates.ProgressBar(0, 0)
+		component.Render(r.Context(), w)
+		return
+	}
+
+	// Получаем задание
+	task, err := s.db.GetTaskByID(activeTaskID)
+	if err != nil {
+		http.Error(w, "Ошибка при получении задания: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Используем уже подсчитанное значение из базы данных
+	component := templates.ProgressBar(task.TotalCodes, task.ScannedCodes)
+	component.Render(r.Context(), w)
+}
+
+// handleScannerButton обрабатывает запрос на получение кнопки сканера
+func (s *Server) handleScannerButton(w http.ResponseWriter, r *http.Request) {
+	isRunning := s.scannerManager.IsRunning()
+	component := templates.ScannerButton(isRunning)
 	component.Render(r.Context(), w)
 }
 
@@ -237,6 +258,25 @@ func (s *Server) handleLastScan(w http.ResponseWriter, r *http.Request) {
 	component.Render(r.Context(), w)
 }
 
+// handleRejectedCodes обрабатывает запрос на получение проблемных кодов
+func (s *Server) handleRejectedCodes(w http.ResponseWriter, r *http.Request) {
+	rejectedCodes := s.scannerManager.GetRejectedCodes()
+
+	// Преобразуем в формат для шаблона
+	templateData := make([]types.RejectedCodeData, len(rejectedCodes))
+	for i, rejected := range rejectedCodes {
+		templateData[i] = types.RejectedCodeData{
+			Code:      rejected.Code,
+			Reason:    rejected.Reason,
+			Status:    rejected.Status,
+			Timestamp: rejected.Timestamp.Format("15:04:05"),
+		}
+	}
+
+	component := templates.RejectedCodes(templateData)
+	component.Render(r.Context(), w)
+}
+
 // handleStartScanning обрабатывает запрос на запуск сканирования
 func (s *Server) handleStartScanning(w http.ResponseWriter, r *http.Request) {
 	if err := s.scannerManager.Start(); err != nil {
@@ -244,7 +284,7 @@ func (s *Server) handleStartScanning(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	component := templates.ScannerStatus(true)
+	component := templates.ScannerButton(true)
 	component.Render(r.Context(), w)
 }
 
@@ -255,7 +295,7 @@ func (s *Server) handleStopScanning(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	component := templates.ScannerStatus(false)
+	component := templates.ScannerButton(false)
 	component.Render(r.Context(), w)
 }
 
@@ -323,4 +363,84 @@ func (s *Server) handleCompleteTask(w http.ResponseWriter, r *http.Request) {
 
 	// Перенаправляем на страницу заданий
 	http.Redirect(w, r, "/tasks", http.StatusSeeOther)
+}
+
+// handleSettingsPage обрабатывает запрос на страницу настроек
+func (s *Server) handleSettingsPage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	currentSettings := s.settingsManager.Get()
+	component := templates.Settings(currentSettings) // Используем существующий шаблон Settings
+	err := component.Render(r.Context(), w)
+	if err != nil {
+		s.logger.Errorf("Ошибка при рендеринге шаблона настроек: %v", err)
+		http.Error(w, "Ошибка отображения страницы", http.StatusInternalServerError)
+	}
+}
+
+// handleSettingsUpdate обрабатывает запрос на обновление настроек
+func (s *Server) handleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	if err := r.ParseForm(); err != nil {
+		s.logger.Errorf("Ошибка парсинга формы настроек: %v", err)
+		http.Error(w, "Некорректный запрос", http.StatusBadRequest)
+		return
+	}
+
+	// Получаем текущие настройки, чтобы обновить их, а не создавать новые с нуля
+	// Это важно, так как в форме могут быть не все поля модели Settings (например, ID, UpdatedAt)
+	updatedSettings := s.settingsManager.Get()
+
+	delayStr := r.FormValue("delay_before_reject")
+	durationStr := r.FormValue("reject_duration")
+	intervalStr := r.FormValue("scan_interval")
+
+	// Конвертируем и валидируем значения
+	// DelayBeforeReject
+	if delay, err := strconv.Atoi(delayStr); err == nil {
+		updatedSettings.DelayBeforeReject = delay
+	} else {
+		s.logger.Errorf("Некорректное значение для delay_before_reject: %s", delayStr)
+		http.Error(w, "Некорректное значение для 'Задержка перед отбраковкой'", http.StatusBadRequest)
+		return
+	}
+
+	// RejectDuration
+	if duration, err := strconv.Atoi(durationStr); err == nil {
+		updatedSettings.RejectDuration = duration
+	} else {
+		s.logger.Errorf("Некорректное значение для reject_duration: %s", durationStr)
+		http.Error(w, "Некорректное значение для 'Длительность отбраковки'", http.StatusBadRequest)
+		return
+	}
+
+	// ScanInterval
+	if interval, err := strconv.Atoi(intervalStr); err == nil {
+		updatedSettings.ScanInterval = interval
+	} else {
+		s.logger.Errorf("Некорректное значение для scan_interval: %s", intervalStr)
+		http.Error(w, "Некорректное значение для 'Интервал сканирования'", http.StatusBadRequest)
+		return
+	}
+
+	// ID и UpdatedAt не должны меняться напрямую из формы,
+	// UpdatedAt обновится в settingsManager.Update()
+
+	if err := s.settingsManager.Update(updatedSettings); err != nil {
+		s.logger.Errorf("Ошибка при обновлении настроек: %v", err)
+		http.Error(w, "Ошибка сохранения настроек", http.StatusInternalServerError)
+		return
+	}
+
+	s.logger.Info("Настройки успешно обновлены")
+	// Так как hx-swap="none", просто возвращаем успешный статус.
+	// Клиент сам обновит сообщение через hx-on::after-request
+	w.WriteHeader(http.StatusOK)
 }

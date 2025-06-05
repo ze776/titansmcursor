@@ -1,40 +1,44 @@
 // templates/task_details.templ
 package templates
 
-import "filemarker/internal/models"
+import "ezline/internal/models"
 import "fmt"
 
 templ TaskDetails(task *models.Task, codes []*models.Code) {
-	@Base("Детали задания") {
-		<div class="bg-white shadow-md rounded-lg p-6">
-			<h1 class="text-2xl font-bold mb-4">Детали задания</h1>
+    @Base("Детали задания") {
+        <div class="bg-white shadow-md rounded-lg p-6">
+            <h1 class="text-2xl font-bold mb-4">Детали задания</h1>
 
-			<div class="grid md:grid-cols-2 gap-6 mb-6">
-				<div>
-					<p class="text-sm font-bold text-gray-500">ID документа</p>
-					<p class="font-mono">{task.ID}</p>
-				</div>
-				<div>
-					<p class="text-sm font-bold text-gray-500">GTIN</p>
-					<p>{task.GTIN}</p>
-				</div>
-				<div>
-					<p class="text-sm font-bold text-gray-500">Дата</p>
-					<p>{task.Date}</p>
-				</div>
-				<div>
-					<p class="text-sm font-bold text-gray-500">Партия</p>
-					<p>{task.BatchNumber}</p>
-				</div>
-				<div>
-					<p class="text-sm font-bold text-gray-500">Всего кодов</p>
-					<p>{fmt.Sprintf("%d", task.TotalCodes)}</p>
-				</div>
-				<div>
-					<p class="text-sm font-bold text-gray-500">Статус</p>
-					<p>{task.Status}</p>
-				</div>
-			</div>
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+                <div>
+                    <p class="text-sm font-bold text-gray-500">ID документа</p>
+                    <p class="font-mono">{task.ID}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500">GTIN</p>
+                    <p>{task.GTIN}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500">Название продукта</p>
+                    <p>{task.GTINName}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500">Дата</p>
+                    <p>{task.Date}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500">Партия</p>
+                    <p>{task.BatchNumber}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500">Всего кодов</p>
+                    <p>{fmt.Sprintf("%d", task.TotalCodes)}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-bold text-gray-500">Статус</p>
+                    <p>{task.Status}</p>
+                </div>
+            </div>
 
 			<div class="flex space-x-4 mb-8">
 				if task.Status == models.StatusNew {

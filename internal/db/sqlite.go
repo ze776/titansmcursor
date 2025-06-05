@@ -5,7 +5,8 @@ import (
 	"database/sql"
 	"time"
 
-	"filemarker/internal/models"
+	"ezline/internal/models"
+
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -45,10 +46,11 @@ func (d *Database) createTables() error {
 	CREATE TABLE IF NOT EXISTS tasks (
 		id TEXT PRIMARY KEY,
 		gtin TEXT NOT NULL,
+		gtin_name TEXT,
 		date TEXT NOT NULL,
 		batch_number TEXT NOT NULL,
 		total_codes INTEGER NOT NULL,
-		file_path TEXT NOT NULL,
+		source_type TEXT NOT NULL DEFAULT 'file',
 		status TEXT NOT NULL,
 		created_at TIMESTAMP NOT NULL,
 		started_at TIMESTAMP,
@@ -80,21 +82,58 @@ func (d *Database) createTables() error {
 		task_id TEXT PRIMARY KEY,
 		FOREIGN KEY (task_id) REFERENCES tasks(id)
 	)`)
+	if err != nil {
+		return err
+	}
 
-	return err
+	// Таблица настроек
+	_, err = d.db.Exec(`
+	CREATE TABLE IF NOT EXISTS settings (
+		id INTEGER PRIMARY KEY,
+		delay_before_reject INTEGER NOT NULL,
+		reject_duration INTEGER NOT NULL,
+		scan_interval INTEGER NOT NULL,
+		updated_at TIMESTAMP NOT NULL
+	)`)
+	if err != nil {
+		return err
+	}
+
+	// Вставляем настройки по умолчанию, если таблица пустая
+	var count int
+	err = d.db.QueryRow("SELECT COUNT(*) FROM settings").Scan(&count)
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		_, err = d.db.Exec(`
+		INSERT INTO settings (delay_before_reject, reject_duration, scan_interval, updated_at)
+		VALUES (?, ?, ?, ?)`,
+			models.DefaultDelayBeforeReject,
+			models.DefaultRejectDuration,
+			models.DefaultScanInterval,
+			time.Now())
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // SaveTask сохраняет задание в базе данных
 func (d *Database) SaveTask(task *models.Task) error {
 	_, err := d.db.Exec(`
-	INSERT INTO tasks (
-		id, gtin, date, batch_number, total_codes, file_path, 
-		status, created_at, started_at, completed_at, 
-		scanned_codes, rejected_codes
-	) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		task.ID, task.GTIN, task.Date, task.BatchNumber, task.TotalCodes,
-		task.FilePath, task.Status, task.CreatedAt, task.StartedAt,
+    INSERT INTO tasks (
+        id, gtin, gtin_name, date, batch_number, total_codes, source_type, 
+        status, created_at, started_at, completed_at, 
+        scanned_codes, rejected_codes
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		task.ID, task.GTIN, task.GTINName, task.Date, task.BatchNumber, task.TotalCodes,
+		task.SourceType, task.Status, task.CreatedAt, task.StartedAt,
 		task.CompletedAt, task.ScannedCodes, task.RejectedCodes)
+
 	return err
 }
 
@@ -128,12 +167,12 @@ func (d *Database) SaveCodes(codes []*models.Code) error {
 func (d *Database) GetTaskByID(id string) (*models.Task, error) {
 	task := &models.Task{}
 	err := d.db.QueryRow(`
-	SELECT id, gtin, date, batch_number, total_codes, file_path, 
-	       status, created_at, started_at, completed_at, 
-	       scanned_codes, rejected_codes
-	FROM tasks WHERE id = ?`, id).Scan(
-		&task.ID, &task.GTIN, &task.Date, &task.BatchNumber, &task.TotalCodes,
-		&task.FilePath, &task.Status, &task.CreatedAt, &task.StartedAt,
+    SELECT id, gtin, gtin_name, date, batch_number, total_codes, source_type, 
+           status, created_at, started_at, completed_at, 
+           scanned_codes, rejected_codes
+    FROM tasks WHERE id = ?`, id).Scan(
+		&task.ID, &task.GTIN, &task.GTINName, &task.Date, &task.BatchNumber, &task.TotalCodes,
+		&task.SourceType, &task.Status, &task.CreatedAt, &task.StartedAt,
 		&task.CompletedAt, &task.ScannedCodes, &task.RejectedCodes)
 
 	if err != nil {
@@ -146,10 +185,10 @@ func (d *Database) GetTaskByID(id string) (*models.Task, error) {
 // GetAllTasks получает все задания
 func (d *Database) GetAllTasks() ([]*models.Task, error) {
 	rows, err := d.db.Query(`
-	SELECT id, gtin, date, batch_number, total_codes, file_path, 
-	       status, created_at, started_at, completed_at, 
-	       scanned_codes, rejected_codes
-	FROM tasks ORDER BY created_at DESC`)
+    SELECT id, gtin, gtin_name, date, batch_number, total_codes, source_type, 
+           status, created_at, started_at, completed_at, 
+           scanned_codes, rejected_codes
+    FROM tasks ORDER BY created_at DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -159,8 +198,8 @@ func (d *Database) GetAllTasks() ([]*models.Task, error) {
 	for rows.Next() {
 		task := &models.Task{}
 		err := rows.Scan(
-			&task.ID, &task.GTIN, &task.Date, &task.BatchNumber, &task.TotalCodes,
-			&task.FilePath, &task.Status, &task.CreatedAt, &task.StartedAt,
+			&task.ID, &task.GTIN, &task.GTINName, &task.Date, &task.BatchNumber, &task.TotalCodes,
+			&task.SourceType, &task.Status, &task.CreatedAt, &task.StartedAt,
 			&task.CompletedAt, &task.ScannedCodes, &task.RejectedCodes)
 		if err != nil {
 			return nil, err
@@ -299,10 +338,12 @@ func (d *Database) IncrementRejectedCount(taskID string) error {
 // UpdateTask обновляет задание
 func (d *Database) UpdateTask(task *models.Task) error {
 	_, err := d.db.Exec(`
-	UPDATE tasks SET 
-		status = ?, started_at = ?, completed_at = ?,
-		scanned_codes = ?, rejected_codes = ?
-	WHERE id = ?`,
+    UPDATE tasks SET 
+        gtin = ?, gtin_name = ?, date = ?, batch_number = ?, total_codes = ?, source_type = ?,
+        status = ?, started_at = ?, completed_at = ?,
+        scanned_codes = ?, rejected_codes = ?
+    WHERE id = ?`,
+		task.GTIN, task.GTINName, task.Date, task.BatchNumber, task.TotalCodes, task.SourceType,
 		task.Status, task.StartedAt, task.CompletedAt,
 		task.ScannedCodes, task.RejectedCodes, task.ID)
 	return err
@@ -311,5 +352,44 @@ func (d *Database) UpdateTask(task *models.Task) error {
 // ClearActiveTask удаляет активное задание
 func (d *Database) ClearActiveTask() error {
 	_, err := d.db.Exec("DELETE FROM active_task")
+	return err
+}
+
+// GetSettings получает текущие настройки
+func (d *Database) GetSettings() (*models.Settings, error) {
+	settings := &models.Settings{}
+	err := d.db.QueryRow(`
+	SELECT id, delay_before_reject, reject_duration, scan_interval, updated_at
+	FROM settings ORDER BY id DESC LIMIT 1`).Scan(
+		&settings.ID,
+		&settings.DelayBeforeReject,
+		&settings.RejectDuration,
+		&settings.ScanInterval,
+		&settings.UpdatedAt)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return settings, nil
+}
+
+// UpdateSettings обновляет настройки
+func (d *Database) UpdateSettings(settings *models.Settings) error {
+	settings.UpdatedAt = time.Now()
+
+	_, err := d.db.Exec(`
+	UPDATE settings SET
+		delay_before_reject = ?,
+		reject_duration = ?,
+		scan_interval = ?,
+		updated_at = ?
+	WHERE id = ?`,
+		settings.DelayBeforeReject,
+		settings.RejectDuration,
+		settings.ScanInterval,
+		settings.UpdatedAt,
+		settings.ID)
+
 	return err
 }

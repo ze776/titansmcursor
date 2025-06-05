@@ -2,9 +2,9 @@
 package web
 
 import (
-	"filemarker/internal/db"
-	"filemarker/internal/service"
-	"log"
+	"ezline/internal/db"
+	"ezline/internal/logger"
+	"ezline/internal/service"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -12,19 +12,22 @@ import (
 
 // Server представляет веб-сервер
 type Server struct {
-	db             *db.Database
-	dataDir        string
-	fileManager    *service.FileManager
-	scannerManager *service.ScannerManager
+	db              *db.Database
+	dataDir         string
+	fileManager     *service.FileManager
+	scannerManager  *service.ScannerManager
+	settingsManager *service.SettingsManager
+	logger          logger.Logger
 }
 
-// internal/web/server.go (обновление конструктора)
 // NewServer создает новый веб-сервер
-func NewServer(database *db.Database, fileManager *service.FileManager, scannerManager *service.ScannerManager) *Server {
+func NewServer(database *db.Database, fileManager *service.FileManager, scannerManager *service.ScannerManager, settingsManager *service.SettingsManager, log logger.Logger) *Server {
 	return &Server{
-		db:             database,
-		fileManager:    fileManager,
-		scannerManager: scannerManager,
+		db:              database,
+		fileManager:     fileManager,
+		scannerManager:  scannerManager,
+		settingsManager: settingsManager,
+		logger:          log.WithFields(logger.Field{Key: "component", Value: "web"}),
 	}
 }
 
@@ -38,19 +41,27 @@ func (s *Server) Start(addr string) error {
 	http.HandleFunc("/files/list", s.handleFilesList)
 	http.HandleFunc("/active", s.handleActiveTask)
 	http.HandleFunc("/active/status", s.handleScannerStatus)
+	http.HandleFunc("/active/progress", s.handleProgressBar)
+	http.HandleFunc("/active/scan/button", s.handleScannerButton)
 	http.HandleFunc("/active/last-scan", s.handleLastScan)
+	http.HandleFunc("/active/rejected-codes", s.handleRejectedCodes)
 	http.HandleFunc("/active/scan/start", s.handleStartScanning)
 	http.HandleFunc("/active/scan/stop", s.handleStopScanning)
 	http.HandleFunc("/active/complete", s.handleCompleteTask)
 
+	// Добавляем маршруты для настроек
+	http.HandleFunc("/settings", s.handleSettingsPage)          // Для отображения страницы
+	http.HandleFunc("/settings/update", s.handleSettingsUpdate) // Для обновления настроек
+
 	// Обрабатываем статические файлы
 	staticDir := filepath.Join(s.dataDir, "../static")
 	if _, err := os.Stat(staticDir); os.IsNotExist(err) {
-		log.Printf("Статическая директория %s не существует, создаем...", staticDir)
+		s.logger.Infof("Статическая директория %s не существует, создаем...", staticDir)
 		os.MkdirAll(staticDir, 0755)
 	}
 	http.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir(staticDir))))
 
 	// Запускаем сервер
+	s.logger.Infof("Запуск HTTP-сервера на %s", addr)
 	return http.ListenAndServe(addr, nil)
 }
