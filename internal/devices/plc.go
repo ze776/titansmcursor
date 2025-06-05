@@ -114,36 +114,30 @@ func (p *PLC) ReadCoil(address uint16) (bool, error) {
 	return results[0]&SensorBitMask == SensorBitMask, nil
 }
 
-// ActivateDevice активирует устройство по адресу (удобная обертка)
-func (p *PLC) ActivateDevice(address uint16) error {
+// ActivateCoil активирует coil по адресу (удобная обертка)
+func (p *PLC) ActivateCoil(address uint16) error {
 	return p.WriteCoil(address, true)
 }
 
-// DeactivateDevice деактивирует устройство по адресу (удобная обертка)
-func (p *PLC) DeactivateDevice(address uint16) error {
+// DeactivateCoil деактивирует coil по адресу (удобная обертка)
+func (p *PLC) DeactivateCoil(address uint16) error {
 	return p.WriteCoil(address, false)
 }
 
-// ReadSensor читает состояние датчика продукта
-func (p *PLC) ReadSensor(address uint16) (bool, error) {
-	// Используем новый универсальный метод
-	return p.ReadCoil(address)
-}
-
 // ActivateRejector активирует отбраковщик
-// Deprecated: используйте ActivateDevice(address)
+// Deprecated: используйте ActivateCoil(address)
 func (p *PLC) ActivateRejector(address uint16) error {
-	return p.ActivateDevice(address)
+	return p.ActivateCoil(address)
 }
 
 // DeactivateRejector деактивирует отбраковщик
-// Deprecated: используйте DeactivateDevice(address)
+// Deprecated: используйте DeactivateCoil(address)
 func (p *PLC) DeactivateRejector(address uint16) error {
-	return p.DeactivateDevice(address)
+	return p.DeactivateCoil(address)
 }
 
-// MonitorSensor запускает асинхронный мониторинг датчика
-func (p *PLC) MonitorSensor(ctx context.Context, address uint16, interval time.Duration, events chan bool) error {
+// MonitorCoil запускает асинхронный мониторинг coil
+func (p *PLC) MonitorCoil(ctx context.Context, address uint16, interval time.Duration, events chan bool) error {
 	if p.client == nil {
 		return fmt.Errorf("нет соединения с ПЛК")
 	}
@@ -157,13 +151,13 @@ func (p *PLC) MonitorSensor(ctx context.Context, address uint16, interval time.D
 		for {
 			select {
 			case <-ctx.Done():
-				log.Println("Мониторинг датчика остановлен")
+				log.Println("Мониторинг coil остановлен")
 				return
 			case <-ticker.C:
 				// Используем новый универсальный метод ReadCoil
 				currentState, err := p.ReadCoil(address)
 				if err != nil {
-					log.Printf("Ошибка чтения датчика: %v", err)
+					log.Printf("Ошибка чтения coil: %v", err)
 
 					// При критических ошибках пробуем переподключиться
 					if isNetworkError(err) {

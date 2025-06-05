@@ -97,7 +97,7 @@ func testSensor(config *Config) {
 
 	// Тест чтения датчика
 	fmt.Print("Чтение состояния датчика (coils)... ")
-	sensorState, err := plc.ReadSensor(config.SensorAddress)
+	sensorState, err := plc.ReadCoil(config.SensorAddress)
 	if err != nil {
 		fmt.Printf("ОШИБКА: %v\n", err)
 		return
@@ -118,7 +118,7 @@ func testSensor(config *Config) {
 	defer cancel()
 
 	events := make(chan bool, 10)
-	if err := plc.MonitorSensor(ctx, config.SensorAddress, 100*time.Millisecond, events); err != nil {
+	if err := plc.MonitorCoil(ctx, config.SensorAddress, 100*time.Millisecond, events); err != nil {
 		fmt.Printf("ОШИБКА запуска мониторинга: %v\n", err)
 		return
 	}
@@ -338,7 +338,7 @@ func complexTest(config *Config) {
 	defer cancel()
 
 	events := make(chan bool, 10)
-	if err := plc.MonitorSensor(ctx, config.SensorAddress, 50*time.Millisecond, events); err != nil {
+	if err := plc.MonitorCoil(ctx, config.SensorAddress, 50*time.Millisecond, events); err != nil {
 		fmt.Printf("ОШИБКА запуска мониторинга: %v\n", err)
 		return
 	}

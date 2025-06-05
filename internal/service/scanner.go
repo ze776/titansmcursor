@@ -261,7 +261,7 @@ func (m *ScannerManager) scanLoop(ctx context.Context, taskID string) {
 	go m.rejectionLoop(ctx, rejectionChan)
 
 	// Запускаем мониторинг датчика
-	if err := m.plc.MonitorSensor(ctx, m.sensorAddress, 5*time.Millisecond, sensorEvents); err != nil {
+	if err := m.plc.MonitorCoil(ctx, m.sensorAddress, 5*time.Millisecond, sensorEvents); err != nil {
 		m.logger.Errorf("Ошибка при запуске мониторинга датчика: %v", err)
 		return
 	}
