@@ -75,7 +75,7 @@ templ SettingsForm(settings *models.Settings) {
                         name="scan_interval"
                         value={fmt.Sprintf("%d", settings.ScanInterval)}
                         min="10"
-                        max="1000"
+                        max="3000"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
                     />
                     <p class="text-sm text-gray-500 mt-1">Интервал между сканированиями датчика</p>

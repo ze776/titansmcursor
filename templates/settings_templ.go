@@ -129,7 +129,7 @@ func SettingsForm(settings *models.Settings) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" min=\"10\" max=\"1000\" class=\"mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500\"><p class=\"text-sm text-gray-500 mt-1\">Интервал между сканированиями датчика</p></div></div></div><div class=\"flex justify-between items-center\"><button type=\"submit\" class=\"bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2\">Сохранить настройки</button><div class=\"text-sm text-gray-500\">Последнее обновление: ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "\" min=\"10\" max=\"3000\" class=\"mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500\"><p class=\"text-sm text-gray-500 mt-1\">Интервал между сканированиями датчика</p></div></div></div><div class=\"flex justify-between items-center\"><button type=\"submit\" class=\"bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2\">Сохранить настройки</button><div class=\"text-sm text-gray-500\">Последнее обновление: ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
