@@ -636,3 +636,20 @@ func (d *Database) UpdateAggregationCodeStatus(id, status string) error {
 	WHERE id = ?`, status, usedAt, id)
 	return err
 }
+
+// ClearAggregationData очищает все данные агрегации
+func (d *Database) ClearAggregationData() error {
+	// Удаляем коды агрегации
+	_, err := d.db.Exec("DELETE FROM aggregation_codes")
+	if err != nil {
+		return err
+	}
+
+	// Удаляем задачи агрегации
+	_, err = d.db.Exec("DELETE FROM aggregation_tasks")
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
