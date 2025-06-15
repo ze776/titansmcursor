@@ -20,6 +20,39 @@
   - `box_only` - товары → коробки
   - `full` - товары → коробки → паллеты
 
+### Логика циклического сканирования
+1. **Инициализация**: Файл агрегации → задание в БД → коды в БД
+2. **Циклическое сканирование**: каждые 2 секунды команда сканеру
+3. **Обработка результата**:
+   - Сканер возвращает коды через пробел
+   - Если кодов меньше `l_00_per_01` → игнорируем
+   - Если кодов больше `l_00_per_01` → игнорируем
+   - Если кодов равно `l_00_per_01` → проверяем и агрегируем
+4. **Валидация кодов**:
+   - Коды должны быть в БД для данного задания
+   - Статус кодов должен быть `pending`
+5. **Агрегация L01 (коробка)**:
+   - Меняем статус кодов на `used`
+   - Берем доступный код L01
+   - Привязываем коды к L01
+   - Печатаем этикетку L01 через TCP принтер (TSPL)
+6. **Агрегация L02 (паллета)**:
+   - Когда набирается `l_01_per_02` коробок
+   - Берем доступный код L02
+   - Привязываем коробки к L02
+   - Печатаем этикетку L02 через TCP принтер (TSPL)
+
+### Дополнительные операции
+7. **Разрушение агрегата L01 (коробки)**:
+   - Возможность разобрать коробку обратно на отдельные коды
+   - Изменение статуса кодов L00 с `used` на `pending`
+   - Изменение статуса кода L01 с `used` на `destroyed`
+   - Логирование операции разрушения
+8. **Повторная печать этикеток**:
+   - Печать дубликата этикетки L01 или L02
+   - Без изменения статусов кодов
+   - С отметкой "ДУБЛИКАТ" на этикетке
+
 ## План реализации (обновленный)
 
 ### 1. Парсер файлов агрегации
@@ -165,15 +198,24 @@ type AggregationCode struct {
 }
 ```
 
-### 4. Сервис агрегации
+### 4. Сервис агрегации и циклического сканирования
 **Приоритет: ВЫСОКИЙ**
 
 ```go
 // internal/service/aggregation_service.go
 type AggregationService struct {
-    db     *sql.DB
-    logger *logrus.Logger
+    db      *sql.DB
+    logger  *logrus.Logger
     scanner *ScannerManager
+    printer *TSPLPrinter
+}
+
+type AggregationScanner struct {
+    service *AggregationService
+    taskID  string
+    ticker  *time.Ticker
+    stopCh  chan bool
+    active  bool
 }
 
 func (s *AggregationService) ProcessAggregationFile(filePath string) error {
@@ -190,26 +232,330 @@ func (s *AggregationService) StartAggregation(taskID string) error {
         return err
     }
     
-    switch task.Mode {
-    case "predefined":
-        return s.ProcessPredefinedCodes(task)
-    case "scan_on_fly":
-        return s.ProcessScanOnFly(task)
+    scanner := &AggregationScanner{
+        service: s,
+        taskID:  taskID,
+        ticker:  time.NewTicker(2 * time.Second),
+        stopCh:  make(chan bool),
+        active:  true,
+    }
+    
+    return scanner.StartCyclicalScanning()
+}
+
+func (as *AggregationScanner) StartCyclicalScanning() error {
+    go func() {
+        for {
+            select {
+            case <-as.ticker.C:
+                if as.active {
+                    as.performScanCycle()
+                }
+            case <-as.stopCh:
+                as.ticker.Stop()
+                return
+            }
+        }
+    }()
+    return nil
+}
+
+func (as *AggregationScanner) performScanCycle() {
+    // 1. Отправить команду сканеру
+    codes, err := as.service.scanner.ScanCodes()
+    if err != nil {
+        as.service.logger.Error("Ошибка сканирования:", err)
+        return
+    }
+    
+    // 2. Обработать результат
+    if err := as.service.ProcessScannedCodes(as.taskID, codes); err != nil {
+        as.service.logger.Error("Ошибка обработки кодов:", err)
     }
 }
 
-func (s *AggregationService) ProcessPredefinedCodes(task *AggregationTask) error {
-    // Коды уже в БД, нужно только агрегировать
-    return s.AggregateByBatches(task)
+func (s *AggregationService) ProcessScannedCodes(taskID string, codes []string) error {
+    task, err := s.GetAggregationTask(taskID)
+    if err != nil {
+        return err
+    }
+    
+    // Проверяем количество кодов
+    if len(codes) < task.L00Per01 {
+        return nil // игнорируем - недостаточно кодов
+    }
+    
+    if len(codes) > task.L00Per01 {
+        return nil // игнорируем - слишком много кодов  
+    }
+    
+    // Точное количество - проверяем и агрегируем
+    if len(codes) == task.L00Per01 {
+        return s.AggregateL01(taskID, codes)
+    }
+    
+    return nil
 }
 
-func (s *AggregationService) ProcessScanOnFly(task *AggregationTask) error {
-    // Запустить сканирование + агрегацию в реальном времени
-    return s.StartScanning(task)
+func (s *AggregationService) AggregateL01(taskID string, codes []string) error {
+    // 1. Валидация кодов в БД
+    if err := s.ValidateCodesForTask(taskID, codes); err != nil {
+        return err
+    }
+    
+    // 2. Получить доступный код L01
+    l01Code, err := s.GetAvailableL01Code(taskID)
+    if err != nil {
+        return err
+    }
+    
+    // 3. Привязать коды к L01
+    if err := s.BindCodesToL01(l01Code, codes); err != nil {
+        return err
+    }
+    
+    // 4. Изменить статус кодов на 'used'
+    if err := s.UpdateCodesStatus(codes, "used"); err != nil {
+        return err
+    }
+    
+    // 5. Печать этикетки L01
+    if err := s.printer.PrintL01Label(l01Code); err != nil {
+        return err
+    }
+    
+    // 6. Проверить, нужно ли агрегировать L02
+    return s.CheckAndAggregateL02(taskID)
+}
+
+func (s *AggregationService) CheckAndAggregateL02(taskID string) error {
+    task, err := s.GetAggregationTask(taskID)
+    if err != nil {
+        return err
+    }
+    
+    if task.Level != "full" {
+        return nil // не нужна агрегация L02
+    }
+    
+    // Проверяем, набралось ли достаточно коробок для паллеты
+    readyBoxes, err := s.GetReadyL01CodesCount(taskID)
+    if err != nil {
+        return err
+    }
+    
+    if readyBoxes >= task.L01Per02 {
+        return s.AggregateL02(taskID)
+    }
+    
+    return nil
+}
+
+func (s *AggregationService) AggregateL02(taskID string) error {
+    task, err := s.GetAggregationTask(taskID)
+    if err != nil {
+        return err
+    }
+    
+    // 1. Получить доступный код L02
+    l02Code, err := s.GetAvailableL02Code(taskID)
+    if err != nil {
+        return err
+    }
+    
+    // 2. Получить готовые коробки (L01)
+    l01Codes, err := s.GetReadyL01Codes(taskID, task.L01Per02)
+    if err != nil {
+        return err
+    }
+    
+    // 3. Привязать коробки к паллете
+    if err := s.BindL01CodesToL02(l02Code, l01Codes); err != nil {
+        return err
+    }
+    
+    // 4. Печать этикетки L02
+    return s.printer.PrintL02Label(l02Code)
+}
+
+func (s *AggregationService) DestroyL01Aggregate(l01Code string) error {
+    // 1. Получить все коды L00, связанные с данным L01
+    l00Codes, err := s.GetL00CodesForL01(l01Code)
+    if err != nil {
+        return err
+    }
+    
+    // 2. Проверить, что L01 код не используется в L02 агрегате
+    isUsedInL02, err := s.IsL01UsedInL02(l01Code)
+    if err != nil {
+        return err
+    }
+    if isUsedInL02 {
+        return errors.New("нельзя разрушить L01 - используется в L02 агрегате")
+    }
+    
+    // 3. Изменить статус всех L00 кодов на 'pending'
+    if err := s.UpdateCodesStatus(l00Codes, "pending"); err != nil {
+        return err
+    }
+    
+    // 4. Изменить статус L01 кода на 'destroyed'  
+    if err := s.UpdateL01Status(l01Code, "destroyed"); err != nil {
+        return err
+    }
+    
+    // 5. Удалить связи между L00 и L01 кодами
+    if err := s.RemoveL00ToL01Bindings(l01Code); err != nil {
+        return err
+    }
+    
+    // 6. Логирование
+    s.logger.Infof("Разрушен агрегат L01: %s, освобождено кодов L00: %d", l01Code, len(l00Codes))
+    
+    return nil
+}
+
+func (s *AggregationService) ReprintLabel(code string, level string) error {
+    // Проверить, что код существует и активен
+    exists, err := s.IsCodeActive(code, level)
+    if err != nil {
+        return err
+    }
+    if !exists {
+        return errors.New("код не найден или неактивен")
+    }
+    
+    // Печать с отметкой "ДУБЛИКАТ"
+    switch level {
+    case "l_01":
+        return s.printer.PrintL01LabelDuplicate(code)
+    case "l_02":
+        return s.printer.PrintL02LabelDuplicate(code)
+    default:
+        return errors.New("неподдерживаемый уровень для печати")
+    }
 }
 ```
 
-### 5. Интеграция с файловой системой
+### 5. TCP принтер этикеток (TSPL)
+**Приоритет: ВЫСОКИЙ**
+
+```go
+// internal/service/tspl_printer.go
+type TSPLPrinter struct {
+    host   string
+    port   string
+    conn   net.Conn
+    logger *logrus.Logger
+}
+
+func NewTSPLPrinter(host, port string) *TSPLPrinter {
+    return &TSPLPrinter{
+        host: host,
+        port: port,
+    }
+}
+
+func (p *TSPLPrinter) Connect() error {
+    conn, err := net.Dial("tcp", p.host+":"+p.port)
+    if err != nil {
+        return err
+    }
+    p.conn = conn
+    return nil
+}
+
+func (p *TSPLPrinter) PrintL01Label(code string) error {
+    // Генерация TSPL команд для этикетки коробки
+    tsplCommands := p.generateL01TSPL(code)
+    return p.sendTSPLCommands(tsplCommands)
+}
+
+func (p *TSPLPrinter) PrintL02Label(code string) error {
+    // Генерация TSPL команд для этикетки паллеты
+    tsplCommands := p.generateL02TSPL(code)
+    return p.sendTSPLCommands(tsplCommands)
+}
+
+func (p *TSPLPrinter) PrintL01LabelDuplicate(code string) error {
+    // Генерация TSPL команд для дубликата этикетки коробки
+    tsplCommands := p.generateL01TSPLDuplicate(code)
+    return p.sendTSPLCommands(tsplCommands)
+}
+
+func (p *TSPLPrinter) PrintL02LabelDuplicate(code string) error {
+    // Генерация TSPL команд для дубликата этикетки паллеты
+    tsplCommands := p.generateL02TSPLDuplicate(code)
+    return p.sendTSPLCommands(tsplCommands)
+}
+
+func (p *TSPLPrinter) generateL01TSPL(code string) string {
+    return fmt.Sprintf(`
+SIZE 100 mm, 60 mm
+DIRECTION 1
+CLS
+CODEPAGE 1251
+TEXT 10,10,"4",0,1,1,"КОРОБКА"
+BARCODE 10,50,"128",100,1,0,2,2,"%s"
+TEXT 10,180,"3",0,1,1,"%s"
+PRINT 1,1
+`, code, code)
+}
+
+func (p *TSPLPrinter) generateL02TSPL(code string) string {
+    return fmt.Sprintf(`
+SIZE 100 mm, 60 mm
+DIRECTION 1
+CLS
+CODEPAGE 1251
+TEXT 10,10,"4",0,1,1,"ПАЛЛЕТА"
+BARCODE 10,50,"128",100,1,0,2,2,"%s"
+TEXT 10,180,"3",0,1,1,"%s"
+PRINT 1,1
+`, code, code)
+}
+
+func (p *TSPLPrinter) generateL01TSPLDuplicate(code string) string {
+    return fmt.Sprintf(`
+SIZE 100 mm, 60 mm
+DIRECTION 1
+CLS
+CODEPAGE 1251
+TEXT 10,10,"4",0,1,1,"КОРОБКА"
+TEXT 10,30,"3",0,1,1,"ДУБЛИКАТ"
+BARCODE 10,50,"128",100,1,0,2,2,"%s"
+TEXT 10,180,"3",0,1,1,"%s"
+PRINT 1,1
+`, code, code)
+}
+
+func (p *TSPLPrinter) generateL02TSPLDuplicate(code string) string {
+    return fmt.Sprintf(`
+SIZE 100 mm, 60 mm
+DIRECTION 1
+CLS
+CODEPAGE 1251
+TEXT 10,10,"4",0,1,1,"ПАЛЛЕТА"
+TEXT 10,30,"3",0,1,1,"ДУБЛИКАТ"
+BARCODE 10,50,"128",100,1,0,2,2,"%s"
+TEXT 10,180,"3",0,1,1,"%s"
+PRINT 1,1
+`, code, code)
+}
+
+func (p *TSPLPrinter) sendTSPLCommands(commands string) error {
+    if p.conn == nil {
+        if err := p.Connect(); err != nil {
+            return err
+        }
+    }
+    
+    _, err := p.conn.Write([]byte(commands))
+    return err
+}
+```
+
+### 6. Интеграция с файловой системой
 **Приоритет: СРЕДНИЙ**
 
 - Мониторинг папки `\\[IP]\incoming` для файлов `IN_AGGREGATION_*.xml`
@@ -244,21 +590,40 @@ func GenerateAggregationResult(taskID string) error {
 - [ ] Модели БД для агрегации
 - [ ] Миграции БД
 
-### Этап 2: Логика агрегации (2-3 дня)
-- [ ] Сервис агрегации
-- [ ] Интеграция со сканером
-- [ ] Обработка режима `predefined`
-- [ ] Обработка режима `scan_on_fly`
+### Этап 2: Логика циклического сканирования (2-3 дня)
+- [ ] Сервис агрегации с циклическим сканированием
+- [ ] Интеграция со сканером (команды каждые 2 сек)
+- [ ] Обработка результатов сканирования
+- [ ] Валидация и агрегация кодов L01
+- [ ] Агрегация кодов L02 (для full mode)
 
-### Этап 3: Интеграция и UI (1-2 дня)
+### Этап 3: TCP принтер TSPL (1 день)
+- [ ] Реализация TCP клиента для принтера
+- [ ] Генерация TSPL команд для этикеток
+- [ ] Генерация TSPL команд для дубликатов (с меткой "ДУБЛИКАТ")
+- [ ] Интеграция с процессом агрегации
+- [ ] Тестирование печати
+
+### Этап 4: Дополнительные операции (1 день)
+- [ ] Реализация разрушения агрегата L01
+- [ ] Реализация повторной печати этикеток
+- [ ] Валидация операций (нельзя разрушить L01 если используется в L02)
+- [ ] Логирование операций разрушения
+
+### Этап 5: Интеграция и UI (1-2 дня)
 - [ ] Мониторинг файлов
-- [ ] Веб-интерфейс
+- [ ] Веб-интерфейс с управлением агрегацией
+- [ ] Кнопки разрушения агрегата и повторной печати в UI
 - [ ] Генерация результатов
+- [ ] Логирование процесса
 
-### Этап 4: Тестирование (1 день)
+### Этап 6: Тестирование (1 день)
 - [ ] Утилита `cmd/test-aggregation`
 - [ ] Интеграционные тесты
 - [ ] Тестирование с реальными файлами
+- [ ] Тестирование циклического сканирования
+- [ ] Тестирование разрушения агрегатов
+- [ ] Тестирование повторной печати
 
 ## Файлы для создания
 
@@ -268,9 +633,10 @@ internal/
 │   ├── aggregation_file.go      # Модель файла агрегации
 │   └── aggregation_task.go      # Модели БД
 ├── service/
-│   ├── aggregation_service.go   # Основной сервис
+│   ├── aggregation_service.go   # Основной сервис с циклическим сканированием
 │   ├── aggregation_validator.go # Валидация
-│   └── aggregation_result.go    # Генерация результатов
+│   ├── aggregation_result.go    # Генерация результатов
+│   └── tspl_printer.go          # TCP принтер TSPL
 └── web/
     └── aggregation_handler.go   # HTTP обработчики
 
