@@ -6,16 +6,7 @@
   <data>11.06.2025</data>
   <batch>11062025</batch>
   <pack_content>
-    <pack_code>L01_box_4_test-valid-aggregation-123</pack_code>
-    <cis><![CDATA[046801564109990!(test00019)]]></cis>
-    <cis><![CDATA[046801564109990!(test00020)]]></cis>
-    <cis><![CDATA[046801564109990!(test00021)]]></cis>
-    <cis><![CDATA[046801564109990!(test00022)]]></cis>
-    <cis><![CDATA[046801564109990!(test00023)]]></cis>
-    <cis><![CDATA[046801564109990!(test00024)]]></cis>
-  </pack_content>
-  <pack_content>
-    <pack_code>L01_box_1_test-valid-aggregation-123</pack_code>
+    <pack_code><![CDATA[L01_box_1_test-valid-aggregation-123]]></pack_code>
     <cis><![CDATA[046801564109990!(test00001)]]></cis>
     <cis><![CDATA[046801564109990!(test00002)]]></cis>
     <cis><![CDATA[046801564109990!(test00003)]]></cis>
@@ -24,7 +15,7 @@
     <cis><![CDATA[046801564109990!(test00006)]]></cis>
   </pack_content>
   <pack_content>
-    <pack_code>L01_box_2_test-valid-aggregation-123</pack_code>
+    <pack_code><![CDATA[L01_box_2_test-valid-aggregation-123]]></pack_code>
     <cis><![CDATA[046801564109990!(test00007)]]></cis>
     <cis><![CDATA[046801564109990!(test00008)]]></cis>
     <cis><![CDATA[046801564109990!(test00009)]]></cis>
@@ -33,12 +24,21 @@
     <cis><![CDATA[046801564109990!(test00012)]]></cis>
   </pack_content>
   <pack_content>
-    <pack_code>L01_box_3_test-valid-aggregation-123</pack_code>
+    <pack_code><![CDATA[L01_box_3_test-valid-aggregation-123]]></pack_code>
     <cis><![CDATA[046801564109990!(test00013)]]></cis>
     <cis><![CDATA[046801564109990!(test00014)]]></cis>
     <cis><![CDATA[046801564109990!(test00015)]]></cis>
     <cis><![CDATA[046801564109990!(test00016)]]></cis>
     <cis><![CDATA[046801564109990!(test00017)]]></cis>
     <cis><![CDATA[046801564109990!(test00018)]]></cis>
+  </pack_content>
+  <pack_content>
+    <pack_code><![CDATA[L01_box_4_test-valid-aggregation-123]]></pack_code>
+    <cis><![CDATA[046801564109990!(test00019)]]></cis>
+    <cis><![CDATA[046801564109990!(test00020)]]></cis>
+    <cis><![CDATA[046801564109990!(test00021)]]></cis>
+    <cis><![CDATA[046801564109990!(test00022)]]></cis>
+    <cis><![CDATA[046801564109990!(test00023)]]></cis>
+    <cis><![CDATA[046801564109990!(test00024)]]></cis>
   </pack_content>
 </Document>

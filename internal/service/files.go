@@ -52,8 +52,10 @@ type AggregationLvl1File struct {
 	Batch      string   `xml:"batch"`
 
 	PackContents []struct {
-		PackCode string `xml:"pack_code"`
-		CIS      []struct {
+		PackCode struct {
+			Value string `xml:",cdata"`
+		} `xml:"pack_code"`
+		CIS []struct {
 			Value string `xml:",cdata"`
 		} `xml:"cis"`
 	} `xml:"pack_content"`
@@ -69,8 +71,10 @@ type AggregationLvl2File struct {
 	Batch      string   `xml:"batch"`
 
 	PackContents []struct {
-		PackCode string `xml:"pack_code"`
-		CIS      []struct {
+		PackCode struct {
+			Value string `xml:",cdata"`
+		} `xml:"pack_code"`
+		CIS []struct {
 			Value string `xml:",cdata"`
 		} `xml:"cis"`
 	} `xml:"pack_content"`
@@ -400,12 +404,16 @@ func (m *FileManager) GenerateAggregationLvl1File(task *models.AggregationTask, 
 	// Заполняем агрегаты L01 (коробки с товарами)
 	for l01Code, l00Codes := range l01Aggregates {
 		packContent := struct {
-			PackCode string `xml:"pack_code"`
-			CIS      []struct {
+			PackCode struct {
+				Value string `xml:",cdata"`
+			} `xml:"pack_code"`
+			CIS []struct {
 				Value string `xml:",cdata"`
 			} `xml:"cis"`
 		}{
-			PackCode: l01Code,
+			PackCode: struct {
+				Value string `xml:",cdata"`
+			}{Value: l01Code},
 		}
 
 		// Добавляем индивидуальные коды (L00) в коробку
@@ -458,12 +466,16 @@ func (m *FileManager) GenerateAggregationLvl2File(task *models.AggregationTask, 
 	// Заполняем агрегаты L02 (паллеты с коробками)
 	for l02Code, l01Codes := range l02Aggregates {
 		packContent := struct {
-			PackCode string `xml:"pack_code"`
-			CIS      []struct {
+			PackCode struct {
+				Value string `xml:",cdata"`
+			} `xml:"pack_code"`
+			CIS []struct {
 				Value string `xml:",cdata"`
 			} `xml:"cis"`
 		}{
-			PackCode: l02Code,
+			PackCode: struct {
+				Value string `xml:",cdata"`
+			}{Value: l02Code},
 		}
 
 		// Добавляем коды коробок (L01) в паллету
