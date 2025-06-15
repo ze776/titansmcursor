@@ -66,12 +66,12 @@ type AggregationTask struct {
 
 // AggregationCode представляет код для агрегации
 type AggregationCode struct {
-	ID           string     `db:"id" json:"id"`
+	ID           int        `db:"id" json:"id"`
 	TaskID       string     `db:"task_id" json:"task_id"`
 	Code         string     `db:"code" json:"code"`
 	Level        string     `db:"level" json:"level"`                   // l_00|l_01|l_02
 	Status       string     `db:"status" json:"status"`                 // pending|used|destroyed
-	ParentCodeID *string    `db:"parent_code_id" json:"parent_code_id"` // Ссылка на родительский код (для простоты MVP)
+	ParentCodeID *int       `db:"parent_code_id" json:"parent_code_id"` // Ссылка на родительский код (для простоты MVP)
 	CreatedAt    time.Time  `db:"created_at" json:"created_at"`
 	UsedAt       *time.Time `db:"used_at" json:"used_at"`
 }

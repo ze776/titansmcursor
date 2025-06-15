@@ -135,12 +135,12 @@ func (d *Database) createTables() error {
 	// Таблица кодов агрегации
 	_, err = d.db.Exec(`
 	CREATE TABLE IF NOT EXISTS aggregation_codes (
-		id TEXT PRIMARY KEY,
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
 		task_id TEXT NOT NULL,
 		code TEXT NOT NULL,
 		level TEXT NOT NULL,
 		status TEXT NOT NULL,
-		parent_code_id TEXT,
+		parent_code_id INTEGER,
 		created_at TIMESTAMP NOT NULL,
 		used_at TIMESTAMP,
 		FOREIGN KEY (task_id) REFERENCES aggregation_tasks(id),
@@ -496,20 +496,16 @@ func (d *Database) SaveAggregationCodes(codes []*models.AggregationCode) error {
 	defer tx.Rollback()
 
 	stmt, err := tx.Prepare(`
-	INSERT INTO aggregation_codes (id, task_id, code, level, status, parent_code_id, created_at, used_at)
-	VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+	INSERT INTO aggregation_codes (task_id, code, level, status, parent_code_id, created_at, used_at)
+	VALUES (?, ?, ?, ?, ?, ?, ?)`)
 	if err != nil {
 		return err
 	}
 	defer stmt.Close()
 
 	for _, code := range codes {
-		// Генерируем ID если он не установлен
-		if code.ID == "" {
-			code.ID = code.TaskID + "_" + code.Level + "_" + code.Code
-		}
-
-		_, err := stmt.Exec(code.ID, code.TaskID, code.Code, code.Level,
+		// ID будет автоматически присвоен базой данных (AUTOINCREMENT)
+		_, err := stmt.Exec(code.TaskID, code.Code, code.Level,
 			code.Status, code.ParentCodeID, code.CreatedAt, code.UsedAt)
 		if err != nil {
 			return err
@@ -624,7 +620,7 @@ func (d *Database) UpdateAggregationTask(task *models.AggregationTask) error {
 }
 
 // UpdateAggregationCodeStatus обновляет статус кода агрегации
-func (d *Database) UpdateAggregationCodeStatus(id, status string) error {
+func (d *Database) UpdateAggregationCodeStatus(id int, status string) error {
 	usedAt := (*time.Time)(nil)
 	if status == models.AggregationCodeStatusUsed {
 		now := time.Now()
@@ -634,6 +630,14 @@ func (d *Database) UpdateAggregationCodeStatus(id, status string) error {
 	_, err := d.db.Exec(`
 	UPDATE aggregation_codes SET status = ?, used_at = ? 
 	WHERE id = ?`, status, usedAt, id)
+	return err
+}
+
+// UpdateAggregationCodeParent обновляет ParentCodeID кода агрегации
+func (d *Database) UpdateAggregationCodeParent(id, parentID int) error {
+	_, err := d.db.Exec(`
+	UPDATE aggregation_codes SET parent_code_id = ? 
+	WHERE id = ?`, parentID, id)
 	return err
 }
 

@@ -25,6 +25,7 @@ type Config struct {
 	CameraAddress      string `json:"camera_address"`
 	CameraScanCommand  string `json:"camera_scan_command"`
 	CameraAnswerNoRead string `json:"camera_answer_noread"`
+	PrinterAddress     string `json:"printer_address"` // Добавляем адрес принтера
 	PLCAddress         string `json:"plc_address"`
 	SensorAddress      uint16 `json:"sensor_address"`   // Изменено на uint16
 	RejectorAddress    uint16 `json:"rejector_address"` // Изменено на uint16
@@ -52,6 +53,7 @@ func LoadConfig(configPath string) (*Config, error) {
 			CameraAddress:      "127.0.0.1:2001",
 			CameraScanCommand:  " ",
 			CameraAnswerNoRead: "NoRead",
+			PrinterAddress:     "127.0.0.1:2002",
 			PLCAddress:         "127.0.0.1:502",
 			SensorAddress:      8256, // Значение по умолчанию
 			RejectorAddress:    8194, // Значение по умолчанию
