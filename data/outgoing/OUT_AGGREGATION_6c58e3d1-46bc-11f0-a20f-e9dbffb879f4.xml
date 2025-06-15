@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AggregationResult>
+  <document_id>6c58e3d1-46bc-11f0-a20f-e9dbffb879f4</document_id>
+  <status>pending</status>
+  <timestamp>2025-06-15T18:51:20</timestamp>
+  <results>
+    <l01_aggregate>
+      <l01_code>L01_example_code_1</l01_code>
+      <l00_codes>
+        <code>
+          <code>L00_code_1</code>
+        </code>
+        <code>
+          <code>L00_code_2</code>
+        </code>
+        <code>
+          <code>L00_code_3</code>
+        </code>
+      </l00_codes>
+    </l01_aggregate>
+    <l02_aggregate>
+      <l02_code>L02_example_code_1</l02_code>
+      <l01_codes>
+        <code>
+          <code>L01_code_1</code>
+        </code>
+        <code>
+          <code>L01_code_2</code>
+        </code>
+      </l01_codes>
+    </l02_aggregate>
+  </results>
+</AggregationResult>

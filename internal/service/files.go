@@ -49,6 +49,7 @@ type FileManager struct {
 	archiveDir   string
 	configLineID string
 	logger       logger.Logger
+	validator    *AggregationValidator // Добавляем валидатор агрегации
 }
 
 func NewFileManager(incomingDir, outgoingDir, archiveDir, configLineID string, logger logger.Logger) *FileManager {
@@ -58,6 +59,7 @@ func NewFileManager(incomingDir, outgoingDir, archiveDir, configLineID string, l
 		archiveDir:   archiveDir,
 		configLineID: configLineID,
 		logger:       logger,
+		validator:    NewAggregationValidator(), // Инициализируем валидатор
 	}
 }
 
@@ -169,7 +171,7 @@ func (m *FileManager) GenerateSerializationFile(task *models.Task, codes []*mode
 	return outPath, nil
 }
 
-// Добавляем функцию для архивации файла
+// ArchiveFile перемещает файл в архивную директорию
 func (m *FileManager) ArchiveFile(filePath string) (string, error) {
 	// Получаем имя файла без пути
 	fileName := filepath.Base(filePath)
@@ -213,4 +215,234 @@ func (m *FileManager) ArchiveFile(filePath string) (string, error) {
 
 	m.logger.Infof("Файл успешно перемещен в архив: %s", archivePath)
 	return archivePath, nil
+}
+
+// ============ МЕТОДЫ ДЛЯ РАБОТЫ С ФАЙЛАМИ АГРЕГАЦИИ ============
+
+// ListAggregationFiles возвращает список доступных файлов агрегации для обработки
+func (m *FileManager) ListAggregationFiles() ([]string, error) {
+	pattern := filepath.Join(m.incomingDir, "IN_AGGREGATION_*.xml")
+	files, err := filepath.Glob(pattern)
+	if err != nil {
+		m.logger.Errorf("Ошибка поиска файлов агрегации по шаблону %s: %v", pattern, err)
+		return nil, fmt.Errorf("ошибка поиска файлов агрегации: %w", err)
+	}
+
+	m.logger.Debugf("Найдено файлов агрегации: %d", len(files))
+	return files, nil
+}
+
+// ParseAggregationFile разбирает файл IN_AGGREGATION_*.xml, валидирует его и создает задание агрегации
+func (m *FileManager) ParseAggregationFile(filePath string) (*models.AggregationTask, []*models.AggregationCode, error) {
+	m.logger.Infof("Начинаю парсинг файла агрегации: %s", filePath)
+
+	// Читаем файл
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		m.logger.Errorf("Не удалось прочитать файл агрегации %s: %v", filePath, err)
+		return nil, nil, fmt.Errorf("не удалось прочитать файл %s: %w", filePath, err)
+	}
+
+	// Логируем информацию о файле
+	logDataLen := 512
+	if len(data) < logDataLen {
+		logDataLen = len(data)
+	}
+	m.logger.Debugf("Размер файла агрегации: %d байт, Содержимое (первые %d байт): %s",
+		len(data), logDataLen, string(data[:logDataLen]))
+
+	// Разбираем XML
+	var aggregationFile models.AggregationFile
+	if err := xml.Unmarshal(data, &aggregationFile); err != nil {
+		m.logger.Errorf("Ошибка анмаршалинга XML из файла агрегации %s: %v", filePath, err)
+		return nil, nil, fmt.Errorf("ошибка разбора XML файла %s: %w", filePath, err)
+	}
+
+	m.logger.Infof("XML файл агрегации успешно загружен. DocumentID: %s, GTIN: %s",
+		aggregationFile.DocumentID, aggregationFile.GTIN)
+
+	// ВАЛИДАЦИЯ файла агрегации
+	if err := m.validator.ValidateForProcessing(&aggregationFile); err != nil {
+		m.logger.Errorf("Ошибка валидации файла агрегации %s: %v", filePath, err)
+		return nil, nil, fmt.Errorf("файл агрегации не прошел валидацию: %w", err)
+	}
+
+	m.logger.Infof("Файл агрегации прошел валидацию успешно")
+
+	// ПРОВЕРКА на соответствие line_id (аналогично ParseMarkFile)
+	if strings.TrimSpace(aggregationFile.LineID) != "" &&
+		strings.TrimSpace(aggregationFile.LineID) != m.configLineID {
+		m.logger.Errorf("Ошибка в файле агрегации %s: line_id (%s) не соответствует конфигурации (%s).",
+			filePath, aggregationFile.LineID, m.configLineID)
+		return nil, nil, fmt.Errorf("line_id (%s) не соответствует линии (%s) в файле %s",
+			aggregationFile.LineID, m.configLineID, filePath)
+	}
+
+	// Создаем задачу агрегации
+	task := models.NewAggregationTask(&aggregationFile)
+	m.logger.Infof("Создана задача агрегации: ID=%s, Режим=%s, Уровень=%s",
+		task.ID, task.Mode, task.Level)
+
+	// Создаем коды агрегации
+	codes, err := m.createAggregationCodes(task.ID, &aggregationFile)
+	if err != nil {
+		m.logger.Errorf("Ошибка создания кодов агрегации для задачи %s: %v", task.ID, err)
+		return nil, nil, fmt.Errorf("ошибка создания кодов агрегации: %w", err)
+	}
+
+	m.logger.Infof("Файл агрегации успешно обработан. Создано кодов: L00=%d, L01=%d, L02=%d",
+		len(m.filterCodesByLevel(codes, models.CodeLevelL00)),
+		len(m.filterCodesByLevel(codes, models.CodeLevelL01)),
+		len(m.filterCodesByLevel(codes, models.CodeLevelL02)))
+
+	return task, codes, nil
+}
+
+// createAggregationCodes создает коды агрегации из файла
+func (m *FileManager) createAggregationCodes(taskID string, af *models.AggregationFile) ([]*models.AggregationCode, error) {
+	var codes []*models.AggregationCode
+
+	// Создаем коды L00 (индивидуальные) - только для режима predefined
+	if af.IsPredefinedMode() {
+		l00Codes := af.GetL00Codes()
+		for _, code := range l00Codes {
+			if strings.TrimSpace(code) != "" {
+				aggregationCode := models.NewAggregationCode(taskID, code, models.CodeLevelL00)
+				codes = append(codes, aggregationCode)
+			}
+		}
+		m.logger.Debugf("Создано кодов L00: %d", len(l00Codes))
+	}
+
+	// Создаем коды L01 (коробки) - всегда обязательны
+	l01Codes := af.GetL01Codes()
+	for _, code := range l01Codes {
+		if strings.TrimSpace(code) != "" {
+			aggregationCode := models.NewAggregationCode(taskID, code, models.CodeLevelL01)
+			codes = append(codes, aggregationCode)
+		}
+	}
+	m.logger.Debugf("Создано кодов L01: %d", len(l01Codes))
+
+	// Создаем коды L02 (паллеты) - только для полной агрегации
+	if af.IsFullAggregation() {
+		l02Codes := af.GetL02Codes()
+		for _, code := range l02Codes {
+			if strings.TrimSpace(code) != "" {
+				aggregationCode := models.NewAggregationCode(taskID, code, models.CodeLevelL02)
+				codes = append(codes, aggregationCode)
+			}
+		}
+		m.logger.Debugf("Создано кодов L02: %d", len(l02Codes))
+	}
+
+	return codes, nil
+}
+
+// filterCodesByLevel фильтрует коды по уровню (вспомогательная функция)
+func (m *FileManager) filterCodesByLevel(codes []*models.AggregationCode, level string) []*models.AggregationCode {
+	var filtered []*models.AggregationCode
+	for _, code := range codes {
+		if code.Level == level {
+			filtered = append(filtered, code)
+		}
+	}
+	return filtered
+}
+
+// GenerateAggregationResultFile создает файл результата агрегации OUT_AGGREGATION_*.xml
+func (m *FileManager) GenerateAggregationResultFile(task *models.AggregationTask, aggregatedCodes map[string][]string) (string, error) {
+	m.logger.Infof("Генерирую файл результата агрегации для задачи: %s", task.ID)
+
+	// Пока создаем простую структуру файла результата
+	// В будущем можно расширить согласно спецификации OUT_AGGREGATION
+	resultFile := struct {
+		XMLName    xml.Name `xml:"AggregationResult"`
+		DocumentID string   `xml:"document_id"`
+		Status     string   `xml:"status"`
+		Timestamp  string   `xml:"timestamp"`
+
+		Results struct {
+			L01Aggregates []struct {
+				L01Code  string `xml:"l01_code"`
+				L00Codes []struct {
+					Code string `xml:"code"`
+				} `xml:"l00_codes>code"`
+			} `xml:"l01_aggregate"`
+
+			L02Aggregates []struct {
+				L02Code  string `xml:"l02_code"`
+				L01Codes []struct {
+					Code string `xml:"code"`
+				} `xml:"l01_codes>code"`
+			} `xml:"l02_aggregate"`
+		} `xml:"results"`
+	}{
+		DocumentID: task.ID,
+		Status:     task.Status,
+		Timestamp:  time.Now().Format("2006-01-02T15:04:05"),
+	}
+
+	// Заполняем результаты агрегации
+	for parentCode, childCodes := range aggregatedCodes {
+		if strings.HasPrefix(parentCode, "L01_") {
+			// L01 агрегат
+			l01Agg := struct {
+				L01Code  string `xml:"l01_code"`
+				L00Codes []struct {
+					Code string `xml:"code"`
+				} `xml:"l00_codes>code"`
+			}{
+				L01Code: parentCode,
+			}
+
+			for _, childCode := range childCodes {
+				l01Agg.L00Codes = append(l01Agg.L00Codes, struct {
+					Code string `xml:"code"`
+				}{Code: childCode})
+			}
+
+			resultFile.Results.L01Aggregates = append(resultFile.Results.L01Aggregates, l01Agg)
+		} else if strings.HasPrefix(parentCode, "L02_") {
+			// L02 агрегат
+			l02Agg := struct {
+				L02Code  string `xml:"l02_code"`
+				L01Codes []struct {
+					Code string `xml:"code"`
+				} `xml:"l01_codes>code"`
+			}{
+				L02Code: parentCode,
+			}
+
+			for _, childCode := range childCodes {
+				l02Agg.L01Codes = append(l02Agg.L01Codes, struct {
+					Code string `xml:"code"`
+				}{Code: childCode})
+			}
+
+			resultFile.Results.L02Aggregates = append(resultFile.Results.L02Aggregates, l02Agg)
+		}
+	}
+
+	// Сериализуем в XML
+	output, err := xml.MarshalIndent(resultFile, "", "  ")
+	if err != nil {
+		m.logger.Errorf("Ошибка сериализации XML результата агрегации: %v", err)
+		return "", fmt.Errorf("ошибка сериализации XML: %w", err)
+	}
+
+	// Добавляем XML-заголовок
+	output = append([]byte(xml.Header), output...)
+
+	// Создаем имя файла
+	outPath := filepath.Join(m.outgoingDir, "OUT_AGGREGATION_"+task.ID+".xml")
+
+	// Записываем файл
+	if err := os.WriteFile(outPath, output, 0644); err != nil {
+		m.logger.Errorf("Ошибка записи файла результата агрегации %s: %v", outPath, err)
+		return "", fmt.Errorf("ошибка записи файла: %w", err)
+	}
+
+	m.logger.Infof("Файл результата агрегации создан: %s", outPath)
+	return outPath, nil
 }
