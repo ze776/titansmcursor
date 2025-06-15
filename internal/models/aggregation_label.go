@@ -1,0 +1,168 @@
+// internal/models/aggregation_label.go
+package models
+
+import (
+	"fmt"
+	"strings"
+)
+
+// AggregationBoxLabelData содержит данные для печати этикетки коробки L01
+type AggregationBoxLabelData struct {
+	Code           string // Код агрегации L01
+	ProductName    string // Название продукта
+	ProductionDate string // Дата производства (например, "30.05.2025")
+}
+
+// NewAggregationBoxLabelData создает новый экземпляр данных для этикетки коробки L01
+func NewAggregationBoxLabelData(code, productName, productionDate string) *AggregationBoxLabelData {
+	return &AggregationBoxLabelData{
+		Code:           code,
+		ProductName:    productName,
+		ProductionDate: productionDate,
+	}
+}
+
+// GenerateBarcode генерирует строку для штрих-кода (используем сам код агрегации)
+func (a *AggregationBoxLabelData) GenerateBarcode() string {
+	// Для агрегации просто возвращаем код как есть (без кавычек в начале/конце)
+	return strings.Trim(a.Code, "\"")
+}
+
+// GenerateBarcodeText генерирует читаемый текст штрих-кода с скобками для идентификаторов
+func (a *AggregationBoxLabelData) GenerateBarcodeText() string {
+	code := strings.Trim(a.Code, "\"")
+
+	// Проверяем, что код начинается с 01 (GTIN)
+	if len(code) > 16 && strings.HasPrefix(code, "01") {
+		// Разбираем GS1 код:
+		// 01 + 14 цифр GTIN + 21 + серийный номер
+		gtin := code[2:16]     // GTIN: 14 цифр после "01"
+		remaining := code[16:] // Остаток после GTIN
+
+		// Проверяем, что после GTIN идет "21" (серийный номер)
+		if strings.HasPrefix(remaining, "21") {
+			serialNumber := remaining[2:] // Серийный номер после "21"
+			return fmt.Sprintf("(01)%s(21)%s", gtin, serialNumber)
+		}
+	}
+
+	// Если не удалось разобрать, возвращаем как есть
+	return code
+}
+
+// FillTemplate заполняет шаблон этикетки данными, заменяя плейсхолдеры на реальные значения
+func (a *AggregationBoxLabelData) FillTemplate(template string) string {
+	result := template
+
+	// Получаем данные
+	productName := a.ProductName
+	productionDate := a.ProductionDate
+	barcodeData := a.GenerateBarcode()
+	barcodeText := a.GenerateBarcodeText()
+
+	// Экранируем кавычки для TSPL: " становится \["]
+	productName = strings.ReplaceAll(productName, `"`, `\["]`)
+	productionDate = strings.ReplaceAll(productionDate, `"`, `\["]`)
+	barcodeData = strings.ReplaceAll(barcodeData, `"`, `\["]`)
+	barcodeText = strings.ReplaceAll(barcodeText, `"`, `\["]`)
+
+	// Заменяем плейсхолдеры на экранированные значения
+	result = strings.ReplaceAll(result, "%%PRODUCT_NAME%%", productName)
+	result = strings.ReplaceAll(result, "%%PRODUCTION_DATE%%", productionDate)
+	result = strings.ReplaceAll(result, "%%BARCODE_DATA%%", barcodeData)
+	result = strings.ReplaceAll(result, "%%BARCODE_TEXT%%", barcodeText)
+
+	return result
+}
+
+// AggregationPalletLabelData содержит данные для печати этикетки паллеты L02
+type AggregationPalletLabelData struct {
+	Code           string // Код агрегации L02
+	ProductName    string // Название продукта
+	ProductionDate string // Дата производства (например, "30.05.2025")
+	BoxCount       int    // Количество коробок в паллете
+}
+
+// NewAggregationPalletLabelData создает новый экземпляр данных для этикетки паллеты L02
+func NewAggregationPalletLabelData(code, productName, productionDate string, boxCount int) *AggregationPalletLabelData {
+	return &AggregationPalletLabelData{
+		Code:           code,
+		ProductName:    productName,
+		ProductionDate: productionDate,
+		BoxCount:       boxCount,
+	}
+}
+
+// GenerateBarcode генерирует строку для штрих-кода (используем сам код агрегации)
+func (a *AggregationPalletLabelData) GenerateBarcode() string {
+	// Для агрегации просто возвращаем код как есть (без кавычек в начале/конце)
+	return strings.Trim(a.Code, "\"")
+}
+
+// GenerateBarcodeText генерирует читаемый текст штрих-кода с скобками для идентификаторов
+func (a *AggregationPalletLabelData) GenerateBarcodeText() string {
+	code := strings.Trim(a.Code, "\"")
+
+	// Проверяем, что код начинается с 01 (GTIN)
+	if len(code) > 16 && strings.HasPrefix(code, "01") {
+		// Разбираем GS1 код:
+		// 01 + 14 цифр GTIN + 21 + серийный номер
+		gtin := code[2:16]     // GTIN: 14 цифр после "01"
+		remaining := code[16:] // Остаток после GTIN
+
+		// Проверяем, что после GTIN идет "21" (серийный номер)
+		if strings.HasPrefix(remaining, "21") {
+			serialNumber := remaining[2:] // Серийный номер после "21"
+			return fmt.Sprintf("(01)%s(21)%s", gtin, serialNumber)
+		}
+	}
+
+	// Если не удалось разобрать, возвращаем как есть
+	return code
+}
+
+// FillTemplate заполняет шаблон этикетки паллеты данными, заменяя плейсхолдеры на реальные значения
+func (a *AggregationPalletLabelData) FillTemplate(template string) string {
+	result := template
+
+	// Получаем данные
+	productName := a.ProductName
+	productionDate := a.ProductionDate
+	barcodeData := a.GenerateBarcode()
+	barcodeText := a.GenerateBarcodeText()
+	boxCount := fmt.Sprintf("%d", a.BoxCount)
+
+	// Экранируем кавычки для TSPL: " становится \["]
+	productName = strings.ReplaceAll(productName, `"`, `\["]`)
+	productionDate = strings.ReplaceAll(productionDate, `"`, `\["]`)
+	barcodeData = strings.ReplaceAll(barcodeData, `"`, `\["]`)
+	barcodeText = strings.ReplaceAll(barcodeText, `"`, `\["]`)
+
+	// Заменяем плейсхолдеры на экранированные значения
+	result = strings.ReplaceAll(result, "%%PRODUCT_NAME%%", productName)
+	result = strings.ReplaceAll(result, "%%PRODUCTION_DATE%%", productionDate)
+	result = strings.ReplaceAll(result, "%%BOX_COUNT%%", boxCount)
+	result = strings.ReplaceAll(result, "%%BARCODE_DATA%%", barcodeData)
+	result = strings.ReplaceAll(result, "%%BARCODE_TEXT%%", barcodeText)
+
+	return result
+}
+
+// NewTestL01LabelData создает тестовые данные для этикетки коробки (L01)
+func NewTestL01LabelData() *AggregationBoxLabelData {
+	return &AggregationBoxLabelData{
+		Code:           "01234567890123456789012",
+		ProductName:    "Рожок Ванильный",
+		ProductionDate: "02.06.2025",
+	}
+}
+
+// NewTestL02LabelData создает тестовые данные для этикетки паллеты (L02)
+func NewTestL02LabelData() *AggregationPalletLabelData {
+	return &AggregationPalletLabelData{
+		Code:           "02345678901234567890123",
+		ProductName:    "Рожок Ванильный",
+		ProductionDate: "02.06.2025",
+		BoxCount:       10,
+	}
+}

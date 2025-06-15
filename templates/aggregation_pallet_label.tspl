@@ -1,0 +1,21 @@
+SIZE 100mm,150mm
+GAP 3 mm,0
+CODEPAGE UTF-8
+DIRECTION 1
+CLS
+
+productName$ = "%%PRODUCT_NAME%%"
+barcodeData$ = "%%BARCODE_DATA%%"
+barcodeText$ = "%%BARCODE_TEXT%%"
+Date$ = "%%PRODUCTION_DATE%%"
+boxCount$ = "%%BOX_COUNT%%"
+
+TEXT 100,50,"ROMAN.TTF",0,0,16,"ПАЛЛЕТА"
+TEXT 100,150,"ROMAN.TTF",0,0,14,productName$
+TEXT 100,250,"ROMAN.TTF",0,0,15,"Дата: " + Date$
+TEXT 100,350,"ROMAN.TTF",0,0,15,"Коробок: " + boxCount$
+
+BARCODE 150,500,"128",350,0,0,3,3,barcodeData$
+TEXT 200,900,"ROMAN.TTF",0,0,12,barcodeText$
+
+PRINT 1,1 

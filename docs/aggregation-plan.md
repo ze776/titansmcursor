@@ -15,6 +15,9 @@
 - ✅ Генерация результатов в формате OUT_AGGREGATION_LVL1/LVL2 с CDATA
 - ✅ Интеграция в FileManager с принципами KISS/DRY
 - ✅ **Комплексное тестирование переноса файлов в БД (протестировано на 2 файлах)**
+- ✅ **Система печати этикеток агрегации L01/L02 (16.06.2025)**
+- ✅ **TSPL шаблоны для коробок и паллет с экранированием кавычек**
+- ✅ **GS1 форматирование штрих-кодов и тестирование печати**
 
 ## Архитектура агрегации
 
@@ -214,6 +217,66 @@ func (m *FileManager) GenerateAggregationResultFiles(task *models.AggregationTas
     // Создает файлы в формате документации с правильным XML
 }
 ```
+
+### 6.1. Система печати этикеток агрегации ✅ ГОТОВО
+**Приоритет: ВЫСОКИЙ** | **Статус: ВЫПОЛНЕНО 16.06.2025**
+
+```go
+// ✅ РЕАЛИЗОВАНО в internal/models/aggregation_label.go
+// Отдельные модели данных для разных уровней агрегации:
+
+// Модель для этикеток коробок L01
+type AggregationBoxLabelData struct {
+    Code           string // Код агрегации L01
+    ProductName    string // Название продукта
+    ProductionDate string // Дата производства
+}
+
+// Модель для этикеток паллет L02
+type AggregationPalletLabelData struct {
+    Code           string // Код агрегации L02
+    ProductName    string // Название продукта
+    ProductionDate string // Дата производства
+    BoxCount       int    // Количество коробок в паллете
+}
+
+// ✅ РЕАЛИЗОВАНО: Методы обработки данных
+func (a *AggregationBoxLabelData) GenerateBarcode() string           // Генерация штрих-кода
+func (a *AggregationBoxLabelData) GenerateBarcodeText() string       // GS1 текст с (01)...(21)...
+func (a *AggregationBoxLabelData) FillTemplate(template string) string // Заполнение TSPL шаблона
+
+// ✅ РЕАЛИЗОВАНО: TSPL шаблоны этикеток
+// templates/aggregation_box_label.tspl    - коробка L01 (100x70 мм)
+// templates/aggregation_pallet_label.tspl - паллета L02 (100x150 мм)
+
+// ✅ РЕАЛИЗОВАНО: Экранирование кавычек для TSPL
+// Автоматическое экранирование " → \["] в функции FillTemplate()
+// Поддержка кодов с кавычками: 0104680156410289215"g?QL:az8Gi5
+
+// ✅ РЕАЛИЗОВАНО: GS1 форматирование штрих-кодов
+// Автоматическое добавление скобок для читаемого текста:
+// 0104680156410289215"g?QL:az8Gi5 → (01)04680156410289(21)5"g?QL:az8Gi5
+```
+
+**✅ ТЕСТИРОВАНИЕ ПЕЧАТИ ЭТИКЕТОК:**
+- **cmd/test-aggregation/main.go** расширен функциями печати:
+  - `testL01LabelPrint()` - печать этикетки коробки L01
+  - `testL02LabelPrint()` - печать этикетки паллеты L02
+  - `testL01LabelTemplate()` - тест шаблона без принтера
+- **Протестировано на реальных данных:**
+  - Продукт: `Вода "Ветлуга" газированная 0,5 л ПЭТ`
+  - Дата: `11.06.2025`
+  - Код L01: `0104680156410289215"g?QL:az8Gi5`
+- **Проверено:**
+  - Подключение к TCP принтеру (192.168.1.179:9100)
+  - Корректное экранирование кавычек
+  - Заполнение TSPL шаблонов
+  - Генерация GS1 штрих-кодов
+
+**✅ АРХИТЕКТУРНЫЕ ПРИНЦИПЫ:**
+- **KISS:** Простые отдельные модели для L01 и L02
+- **DRY:** Переиспользование логики экранирования и GS1
+- **Принцип Single Responsibility:** Каждая модель отвечает за свой уровень
 
 ### 7. Интеграция парсера и валидатора ✅ ГОТОВО 
 **Приоритет: ВЫСОКИЙ** | **Статус: ВЫПОЛНЕНО**
@@ -643,13 +706,17 @@ func GenerateAggregationResult(taskID string) error {
 - ✅ `internal/models/aggregation_file.go` - модель файла агрегации  
 - ✅ `internal/models/aggregation_task.go` - модели БД задач
 - ✅ `internal/models/aggregation_code.go` - модели БД кодов
+- ✅ `internal/models/aggregation_label.go` - модели данных этикеток L01/L02
 - ✅ `internal/db/sqlite.go` - расширен методами агрегации
 - ✅ `internal/service/aggregation_validator.go` - валидатор
 - ✅ `internal/service/aggregation_validator_test.go` - тесты валидатора
 - ✅ `internal/service/files.go` - расширен для агрегации + ProcessAggregationFileToDatabase
+- ✅ `templates/aggregation_box_label.tspl` - TSPL шаблон этикетки коробки L01
+- ✅ `templates/aggregation_pallet_label.tspl` - TSPL шаблон этикетки паллеты L02
 - ✅ `cmd/test-aggregation-validator/main.go` - демо валидатора
 - ✅ `cmd/test-aggregation-parser/main.go` - демо парсера + тест переноса в БД
 - ✅ `cmd/test-aggregation-db/main.go` - тест методов БД
+- ✅ `cmd/test-aggregation/main.go` - расширен тестами печати этикеток
 - ✅ `docs/test_valid_aggregation.xml` - тестовый файл
 
 ### Этап 2: Логика циклического сканирования 🔄 СЛЕДУЮЩИЙ (2-3 дня)

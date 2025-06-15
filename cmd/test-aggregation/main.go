@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"ezline/internal/devices"
+	"ezline/internal/models"
 )
 
 // Config структура для загрузки конфигурации
@@ -276,8 +277,200 @@ func showMenu() {
 	fmt.Println(strings.Repeat("=", 50))
 	fmt.Println("1. Интерактивный тест (с печатью этикеток)")
 	fmt.Println("2. Однократный тест (без печати)")
-	fmt.Println("3. Выход")
-	fmt.Print("Выберите опцию (1-3): ")
+	fmt.Println("3. Тест печати этикетки L01")
+	fmt.Println("4. Тест шаблона этикетки L01 (без принтера)")
+	fmt.Println("5. Тест печати этикетки L02")
+	fmt.Println("6. Выход")
+	fmt.Print("Выберите опцию (1-6): ")
+}
+
+// testL01LabelPrint тестирует печать этикетки L01 агрегации
+func testL01LabelPrint(config *Config) {
+	fmt.Println("\n=== ТЕСТ ПЕЧАТИ ЭТИКЕТКИ L01 ===")
+	fmt.Printf("Адрес принтера: %s\n", config.PrinterAddress)
+
+	// Создание тестовых данных с вашими реальными данными
+	labelData := models.NewAggregationBoxLabelData(
+		`0104680156410289215"g?QL:az8Gi5`,       // код короба
+		`Вода "Ветлуга" газированная 0,5 л ПЭТ`, // название продукта
+		"11.06.2025", // дата производства
+	)
+
+	fmt.Printf("Данные для этикетки:\n")
+	fmt.Printf("  Код: %s\n", labelData.Code)
+	fmt.Printf("  Продукт: %s\n", labelData.ProductName)
+	fmt.Printf("  Дата: %s\n", labelData.ProductionDate)
+	fmt.Printf("  Штрих-код: %s\n", labelData.GenerateBarcode())
+
+	// Настройка принтера
+	printer := devices.NewNetworkPrinter(config.PrinterAddress)
+
+	fmt.Print("Подключение к принтеру... ")
+	if err := printer.Connect(); err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		return
+	}
+	fmt.Println("УСПЕШНО")
+	defer printer.Close()
+
+	// Чтение шаблона этикетки
+	fmt.Print("Чтение шаблона из templates/aggregation_box_label.tspl... ")
+	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	if err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		fmt.Println("Убедитесь, что файл templates/aggregation_box_label.tspl существует")
+		return
+	}
+	fmt.Println("УСПЕШНО")
+
+	template := string(templateData)
+	fmt.Printf("Размер шаблона: %d байт\n", len(template))
+
+	// Заполнение шаблона данными
+	fmt.Print("Заполнение шаблона данными... ")
+	filledTemplate := labelData.FillTemplate(template)
+	fmt.Println("УСПЕШНО")
+	fmt.Printf("Размер заполненного шаблона: %d байт\n", len(filledTemplate))
+
+	// Вывод заполненного шаблона
+	fmt.Println("\n=== ЗАПОЛНЕННЫЙ ШАБЛОН ЭТИКЕТКИ L01 ===")
+	fmt.Println(filledTemplate)
+	fmt.Println("=== КОНЕЦ ШАБЛОНА ===\n")
+
+	// Отправка команд на принтер
+	fmt.Print("Отправка этикетки на принтер... ")
+	if err := printer.Print(filledTemplate); err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		return
+	}
+	fmt.Println("УСПЕШНО")
+
+	fmt.Println("✅ Этикетка L01 агрегации отправлена на печать")
+	fmt.Println("✓ Тест печати этикетки L01 завершен")
+}
+
+// testL01LabelTemplate тестирует заполнение шаблона L01 без подключения к принтеру
+func testL01LabelTemplate() {
+	fmt.Println("\n=== ТЕСТ ШАБЛОНА ЭТИКЕТКИ L01 (БЕЗ ПРИНТЕРА) ===")
+
+	// Создание тестовых данных с вашими реальными данными
+	labelData := models.NewAggregationBoxLabelData(
+		`0104680156410289215"g?QL:az8Gi5`,       // код короба
+		`Вода "Ветлуга" газированная 0,5 л ПЭТ`, // название продукта
+		`11.06.2025`, // дата производства
+	)
+
+	fmt.Printf("Исходные данные:\n")
+	fmt.Printf("  Код: %s\n", labelData.Code)
+	fmt.Printf("  Продукт: %s\n", labelData.ProductName)
+	fmt.Printf("  Дата: %s\n", labelData.ProductionDate)
+
+	fmt.Printf("\nДанные для штрих-кода:\n")
+	fmt.Printf("  Barcode Data: %s\n", labelData.GenerateBarcode())
+	fmt.Printf("  Barcode Text: %s\n", labelData.GenerateBarcodeText())
+
+	// Чтение шаблона этикетки
+	fmt.Print("\nЧтение шаблона из templates/aggregation_box_label.tspl... ")
+	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	if err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		fmt.Println("Убедитесь, что файл templates/aggregation_box_label.tspl существует")
+		return
+	}
+	fmt.Println("УСПЕШНО")
+
+	template := string(templateData)
+
+	// Заполнение шаблона данными
+	fmt.Print("Заполнение шаблона данными... ")
+	filledTemplate := labelData.FillTemplate(template)
+	fmt.Println("УСПЕШНО")
+
+	// Вывод заполненного шаблона
+	fmt.Println("\n=== ЗАПОЛНЕННЫЙ ШАБЛОН ЭТИКЕТКИ L01 ===")
+	fmt.Println(filledTemplate)
+	fmt.Println("=== КОНЕЦ ШАБЛОНА ===\n")
+
+	// Анализ кавычек
+	fmt.Println("=== АНАЛИЗ КАВЫЧЕК ===")
+	fmt.Printf("Количество кавычек (\") в коде: %d\n", strings.Count(labelData.Code, `"`))
+	fmt.Printf("Количество кавычек (\") в barcode data: %d\n", strings.Count(labelData.GenerateBarcode(), `"`))
+	fmt.Printf("Количество кавычек (\") в заполненном шаблоне: %d\n", strings.Count(filledTemplate, `"`))
+
+	if strings.Contains(filledTemplate, `"`) {
+		fmt.Println("⚠️  ВНИМАНИЕ: В шаблоне есть кавычки - это может вызвать проблемы в TSPL!")
+	} else {
+		fmt.Println("✅ Кавычки отсутствуют в шаблоне")
+	}
+
+	fmt.Println("✓ Тест шаблона завершен")
+}
+
+// testL02LabelPrint тестирует печать этикетки L02 агрегации (паллета)
+func testL02LabelPrint(config *Config) {
+	fmt.Println("\n=== ТЕСТ ПЕЧАТИ ЭТИКЕТКИ L02 (ПАЛЛЕТА) ===")
+	fmt.Printf("Адрес принтера: %s\n", config.PrinterAddress)
+
+	// Создание тестовых данных для паллеты
+	labelData := models.NewAggregationPalletLabelData(
+		`0204680156410289215"h?QL:az8Gi7`,       // код паллеты (другой код)
+		`Вода "Ветлуга" газированная 0,5 л ПЭТ`, // название продукта
+		"11.06.2025", // дата производства
+		10,           // количество коробок
+	)
+
+	fmt.Printf("Данные для этикетки паллеты:\n")
+	fmt.Printf("  Код: %s\n", labelData.Code)
+	fmt.Printf("  Продукт: %s\n", labelData.ProductName)
+	fmt.Printf("  Дата: %s\n", labelData.ProductionDate)
+	fmt.Printf("  Коробок: %d\n", labelData.BoxCount)
+	fmt.Printf("  Штрих-код: %s\n", labelData.GenerateBarcode())
+
+	// Настройка принтера
+	printer := devices.NewNetworkPrinter(config.PrinterAddress)
+
+	fmt.Print("Подключение к принтеру... ")
+	if err := printer.Connect(); err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		return
+	}
+	fmt.Println("УСПЕШНО")
+	defer printer.Close()
+
+	// Чтение шаблона этикетки паллеты
+	fmt.Print("Чтение шаблона из templates/aggregation_pallet_label.tspl... ")
+	templateData, err := os.ReadFile("templates/aggregation_pallet_label.tspl")
+	if err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		fmt.Println("Убедитесь, что файл templates/aggregation_pallet_label.tspl существует")
+		return
+	}
+	fmt.Println("УСПЕШНО")
+
+	template := string(templateData)
+	fmt.Printf("Размер шаблона: %d байт\n", len(template))
+
+	// Заполнение шаблона данными
+	fmt.Print("Заполнение шаблона данными... ")
+	filledTemplate := labelData.FillTemplate(template)
+	fmt.Println("УСПЕШНО")
+	fmt.Printf("Размер заполненного шаблона: %d байт\n", len(filledTemplate))
+
+	// Вывод заполненного шаблона
+	fmt.Println("\n=== ЗАПОЛНЕННЫЙ ШАБЛОН ЭТИКЕТКИ L02 ===")
+	fmt.Println(filledTemplate)
+	fmt.Println("=== КОНЕЦ ШАБЛОНА ===\n")
+
+	// Отправка команд на принтер
+	fmt.Print("Отправка этикетки на принтер... ")
+	if err := printer.Print(filledTemplate); err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		return
+	}
+	fmt.Println("УСПЕШНО")
+
+	fmt.Println("✅ Этикетка L02 паллеты отправлена на печать")
+	fmt.Println("✓ Тест печати этикетки L02 завершен")
 }
 
 func main() {
@@ -302,6 +495,12 @@ func main() {
 		case "2":
 			testSingleAggregationCycle(config)
 		case "3":
+			testL01LabelPrint(config)
+		case "4":
+			testL01LabelTemplate()
+		case "5":
+			testL02LabelPrint(config)
+		case "6":
 			fmt.Println("До свидания!")
 			return
 		default:
