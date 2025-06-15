@@ -99,6 +99,73 @@ func (d *Database) createTables() error {
 		return err
 	}
 
+	// Таблица задач агрегации
+	_, err = d.db.Exec(`
+	CREATE TABLE IF NOT EXISTS aggregation_tasks (
+		id TEXT PRIMARY KEY,
+		document_id TEXT NOT NULL,
+		status TEXT NOT NULL,
+		division TEXT,
+		destination_n TEXT,
+		data TEXT,
+		batch TEXT,
+		gtin_name TEXT,
+		gtin TEXT,
+		line_id TEXT,
+		level TEXT,
+		l01_template TEXT,
+		mode TEXT,
+		l_00_all INTEGER DEFAULT 0,
+		l_01_all INTEGER DEFAULT 0,
+		l_02_all INTEGER DEFAULT 0,
+		l_00_per_01 INTEGER DEFAULT 0,
+		l_01_per_02 INTEGER DEFAULT 0,
+		l_00_processed INTEGER DEFAULT 0,
+		l_01_created INTEGER DEFAULT 0,
+		l_02_created INTEGER DEFAULT 0,
+		created_at TIMESTAMP NOT NULL,
+		updated_at TIMESTAMP NOT NULL,
+		started_at TIMESTAMP,
+		finished_at TIMESTAMP
+	)`)
+	if err != nil {
+		return err
+	}
+
+	// Таблица кодов агрегации
+	_, err = d.db.Exec(`
+	CREATE TABLE IF NOT EXISTS aggregation_codes (
+		id TEXT PRIMARY KEY,
+		task_id TEXT NOT NULL,
+		code TEXT NOT NULL,
+		level TEXT NOT NULL,
+		status TEXT NOT NULL,
+		parent_code_id TEXT,
+		created_at TIMESTAMP NOT NULL,
+		used_at TIMESTAMP,
+		FOREIGN KEY (task_id) REFERENCES aggregation_tasks(id),
+		FOREIGN KEY (parent_code_id) REFERENCES aggregation_codes(id)
+	)`)
+	if err != nil {
+		return err
+	}
+
+	// Индекс для быстрого поиска кодов по задаче
+	_, err = d.db.Exec(`
+	CREATE INDEX IF NOT EXISTS idx_aggregation_codes_task_id 
+	ON aggregation_codes(task_id)`)
+	if err != nil {
+		return err
+	}
+
+	// Индекс для быстрого поиска кодов по уровню и статусу
+	_, err = d.db.Exec(`
+	CREATE INDEX IF NOT EXISTS idx_aggregation_codes_level_status 
+	ON aggregation_codes(task_id, level, status)`)
+	if err != nil {
+		return err
+	}
+
 	// Вставляем настройки по умолчанию, если таблица пустая
 	var count int
 	err = d.db.QueryRow("SELECT COUNT(*) FROM settings").Scan(&count)
@@ -391,5 +458,181 @@ func (d *Database) UpdateSettings(settings *models.Settings) error {
 		settings.UpdatedAt,
 		settings.ID)
 
+	return err
+}
+
+// ==================== МЕТОДЫ ДЛЯ АГРЕГАЦИИ ====================
+
+// SaveAggregationTask сохраняет задачу агрегации в базе данных
+func (d *Database) SaveAggregationTask(task *models.AggregationTask) error {
+	_, err := d.db.Exec(`
+    INSERT INTO aggregation_tasks (
+        id, document_id, status, division, destination_n, data, batch, 
+        gtin_name, gtin, line_id, level, l01_template, mode,
+        l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
+        l_00_processed, l_01_created, l_02_created,
+        created_at, updated_at, started_at, finished_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		task.ID, task.DocumentID, task.Status, task.Division, task.DestinationN,
+		task.Data, task.Batch, task.GTINName, task.GTIN, task.LineID,
+		task.Level, task.L01Template, task.Mode,
+		task.L00All, task.L01All, task.L02All, task.L00Per01, task.L01Per02,
+		task.L00Processed, task.L01Created, task.L02Created,
+		task.CreatedAt, task.UpdatedAt, task.StartedAt, task.FinishedAt)
+
+	return err
+}
+
+// SaveAggregationCodes сохраняет коды агрегации в базе данных
+func (d *Database) SaveAggregationCodes(codes []*models.AggregationCode) error {
+	if len(codes) == 0 {
+		return nil
+	}
+
+	tx, err := d.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	stmt, err := tx.Prepare(`
+	INSERT INTO aggregation_codes (id, task_id, code, level, status, parent_code_id, created_at, used_at)
+	VALUES (?, ?, ?, ?, ?, ?, ?, ?)`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	for _, code := range codes {
+		// Генерируем ID если он не установлен
+		if code.ID == "" {
+			code.ID = code.TaskID + "_" + code.Level + "_" + code.Code
+		}
+
+		_, err := stmt.Exec(code.ID, code.TaskID, code.Code, code.Level,
+			code.Status, code.ParentCodeID, code.CreatedAt, code.UsedAt)
+		if err != nil {
+			return err
+		}
+	}
+
+	return tx.Commit()
+}
+
+// GetAggregationTaskByID получает задачу агрегации по ID
+func (d *Database) GetAggregationTaskByID(id string) (*models.AggregationTask, error) {
+	task := &models.AggregationTask{}
+	err := d.db.QueryRow(`
+    SELECT id, document_id, status, division, destination_n, data, batch,
+           gtin_name, gtin, line_id, level, l01_template, mode,
+           l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
+           l_00_processed, l_01_created, l_02_created,
+           created_at, updated_at, started_at, finished_at
+    FROM aggregation_tasks WHERE id = ?`, id).Scan(
+		&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN,
+		&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.LineID,
+		&task.Level, &task.L01Template, &task.Mode,
+		&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,
+		&task.L00Processed, &task.L01Created, &task.L02Created,
+		&task.CreatedAt, &task.UpdatedAt, &task.StartedAt, &task.FinishedAt)
+
+	if err != nil {
+		return nil, err
+	}
+
+	return task, nil
+}
+
+// GetAggregationCodesByTaskID получает все коды агрегации для задачи
+func (d *Database) GetAggregationCodesByTaskID(taskID string) ([]*models.AggregationCode, error) {
+	rows, err := d.db.Query(`
+	SELECT id, task_id, code, level, status, parent_code_id, created_at, used_at
+	FROM aggregation_codes WHERE task_id = ? ORDER BY level, created_at`, taskID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	codes := []*models.AggregationCode{}
+	for rows.Next() {
+		code := &models.AggregationCode{}
+		err := rows.Scan(&code.ID, &code.TaskID, &code.Code, &code.Level,
+			&code.Status, &code.ParentCodeID, &code.CreatedAt, &code.UsedAt)
+		if err != nil {
+			return nil, err
+		}
+		codes = append(codes, code)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return codes, nil
+}
+
+// GetAggregationCodesByLevel получает коды агрегации по уровню и статусу
+func (d *Database) GetAggregationCodesByLevel(taskID, level, status string) ([]*models.AggregationCode, error) {
+	query := `
+	SELECT id, task_id, code, level, status, parent_code_id, created_at, used_at
+	FROM aggregation_codes WHERE task_id = ? AND level = ?`
+	args := []interface{}{taskID, level}
+
+	if status != "" {
+		query += " AND status = ?"
+		args = append(args, status)
+	}
+
+	query += " ORDER BY created_at"
+
+	rows, err := d.db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	codes := []*models.AggregationCode{}
+	for rows.Next() {
+		code := &models.AggregationCode{}
+		err := rows.Scan(&code.ID, &code.TaskID, &code.Code, &code.Level,
+			&code.Status, &code.ParentCodeID, &code.CreatedAt, &code.UsedAt)
+		if err != nil {
+			return nil, err
+		}
+		codes = append(codes, code)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return codes, nil
+}
+
+// UpdateAggregationTask обновляет задачу агрегации
+func (d *Database) UpdateAggregationTask(task *models.AggregationTask) error {
+	task.UpdatedAt = time.Now()
+
+	_, err := d.db.Exec(`
+    UPDATE aggregation_tasks SET 
+        status = ?, l_00_processed = ?, l_01_created = ?, l_02_created = ?,
+        updated_at = ?, started_at = ?, finished_at = ?
+    WHERE id = ?`,
+		task.Status, task.L00Processed, task.L01Created, task.L02Created,
+		task.UpdatedAt, task.StartedAt, task.FinishedAt, task.ID)
+	return err
+}
+
+// UpdateAggregationCodeStatus обновляет статус кода агрегации
+func (d *Database) UpdateAggregationCodeStatus(id, status string) error {
+	usedAt := (*time.Time)(nil)
+	if status == models.AggregationCodeStatusUsed {
+		now := time.Now()
+		usedAt = &now
+	}
+
+	_, err := d.db.Exec(`
+	UPDATE aggregation_codes SET status = ?, used_at = ? 
+	WHERE id = ?`, status, usedAt, id)
 	return err
 }
