@@ -1,18 +1,20 @@
 # План реализации режима Агрегации
 
-## Обновление от 18.06.2025 ✅
+## Обновление от 15.06.2025 ✅
 
-**ТЕКУЩИЙ СТАТУС:** Базовая инфраструктура агрегации реализована!
+**ТЕКУЩИЙ СТАТУС:** Полная инфраструктура агрегации с переносом в БД реализована!
 
-С учетом полной спецификации файлов `IN_AGGREGATION` (см. [docs-aggregation-files.md](docs-aggregation-files.md)) и **завершенной реализации** базовых компонентов план обновлен.
+С учетом полной спецификации файлов `IN_AGGREGATION` (см. [docs-aggregation-files.md](docs-aggregation-files.md)) и **завершенной реализации** всех базовых компонентов включая перенос файлов в БД план обновлен.
 
 **Реализовано:**
 - ✅ Парсер файлов IN_AGGREGATION 
 - ✅ Валидатор файлов агрегации с полными проверками
 - ✅ Модели данных (AggregationFile, AggregationTask, AggregationCode)
+- ✅ **БД методы для агрегации (SaveAggregationTask, SaveAggregationCodes, GetAggregationTaskByID и др.)**
+- ✅ **Метод ProcessAggregationFileToDatabase - полный цикл переноса файла в БД**
 - ✅ Генерация результатов в формате OUT_AGGREGATION_LVL1/LVL2 с CDATA
 - ✅ Интеграция в FileManager с принципами KISS/DRY
-- ✅ Комплексное тестирование и демо-программы
+- ✅ **Комплексное тестирование переноса файлов в БД (протестировано на 2 файлах)**
 
 ## Архитектура агрегации
 
@@ -31,7 +33,7 @@
   - `full` - товары → коробки → паллеты
 
 ### Логика циклического сканирования
-1. **Инициализация**: Файл агрегации → задание в БД → коды в БД
+1. **Инициализация**: Файл агрегации → задание в БД → коды в БД ✅ **ГОТОВО**
 2. **Циклическое сканирование**: каждые 2 секунды команда сканеру
 3. **Обработка результата**:
    - Сканер возвращает коды через пробел
@@ -152,7 +154,51 @@ type AggregationCode struct {
 }
 ```
 
-### 4. Генерация результатов агрегации ✅ ГОТОВО  
+### 4. БД методы для агрегации ✅ ГОТОВО
+**Приоритет: ВЫСОКИЙ** | **Статус: ВЫПОЛНЕНО**
+
+```go
+// ✅ РЕАЛИЗОВАНО в internal/db/sqlite.go
+// Полный набор методов для работы с агрегацией:
+
+func (d *Database) SaveAggregationTask(task *models.AggregationTask) error
+func (d *Database) SaveAggregationCodes(codes []*models.AggregationCode) error
+func (d *Database) GetAggregationTaskByID(id string) (*models.AggregationTask, error)
+func (d *Database) GetAggregationCodesByTaskID(taskID string) ([]*models.AggregationCode, error)
+func (d *Database) GetAggregationCodesByLevel(taskID, level, status string) ([]*models.AggregationCode, error)
+func (d *Database) UpdateAggregationTask(task *models.AggregationTask) error
+func (d *Database) UpdateAggregationCodeStatus(id, status string) error
+
+// ✅ ПРОТЕСТИРОВАНО: Все методы протестированы в cmd/test-aggregation-db/main.go
+// - Создание и сохранение задач
+// - Создание и сохранение кодов (1561 кодов в реальном тесте)
+// - Получение данных по ID и уровням
+// - Обновление статусов и прогресса
+```
+
+### 5. Перенос файлов агрегации в БД ✅ ГОТОВО
+**Приоритет: ВЫСОКИЙ** | **Статус: ВЫПОЛНЕНО**
+
+```go
+// ✅ РЕАЛИЗОВАНО в internal/service/files.go
+// Метод ProcessAggregationFileToDatabase - полный цикл обработки файла:
+
+func (m *FileManager) ProcessAggregationFileToDatabase(filePath string, database *db.Database) (taskID string, codesCount int, err error) {
+    // 1. Парсинг файла агрегации через ParseAggregationFile()
+    // 2. Сохранение задачи через database.SaveAggregationTask()
+    // 3. Сохранение кодов через database.SaveAggregationCodes()
+    // 4. Архивирование файла через ArchiveFile()
+    // 5. Возврат результата (ID задачи, количество кодов)
+}
+
+// ✅ ПРОТЕСТИРОВАНО: cmd/test-aggregation-parser/main.go
+// - Протестировано на 2 реальных файлах агрегации
+// - Файл 1: 6c58e3d1-46bc-11f0-a20f-e9dbffb879f4 → 1561 код
+// - Файл 2: 3fc4a662-46bd-11f0-a20f-e9dbffb879f4 → 561 код
+// - Проверено сохранение в БД и архивирование файлов
+```
+
+### 6. Генерация результатов агрегации ✅ ГОТОВО  
 **Приоритет: ВЫСОКИЙ** | **Статус: ВЫПОЛНЕНО**
 
 ```go
@@ -169,7 +215,7 @@ func (m *FileManager) GenerateAggregationResultFiles(task *models.AggregationTas
 }
 ```
 
-### 5. Интеграция парсера и валидатора ✅ ГОТОВО 
+### 7. Интеграция парсера и валидатора ✅ ГОТОВО 
 **Приоритет: ВЫСОКИЙ** | **Статус: ВЫПОЛНЕНО**
 
 ```go
@@ -188,16 +234,17 @@ func (m *FileManager) ListAggregationFiles() ([]string, error) {
 }
 ```
 
-### 6. Сервис агрегации и циклического сканирования 🔄 В РАЗРАБОТКЕ
+### 8. Сервис агрегации и циклического сканирования 🔄 В РАЗРАБОТКЕ
 **Приоритет: ВЫСОКИЙ** | **Статус: СЛЕДУЮЩИЙ ЭТАП**
 
 ```go
 // internal/service/aggregation_service.go
 type AggregationService struct {
-    db      *sql.DB
-    logger  *logrus.Logger
+    db      *db.Database
+    logger  logger.Logger
     scanner *ScannerManager
     printer *TSPLPrinter
+    fileManager *FileManager
 }
 
 type AggregationScanner struct {
@@ -209,15 +256,20 @@ type AggregationScanner struct {
 }
 
 func (s *AggregationService) ProcessAggregationFile(filePath string) error {
-    // 1. Парсить файл
-    // 2. Валидировать
-    // 3. Создать AggregationTask в БД
-    // 4. Загрузить коды в БД
-    // 5. Запустить процесс агрегации
+    // ✅ ГОТОВО: Используем fileManager.ProcessAggregationFileToDatabase()
+    taskID, codesCount, err := s.fileManager.ProcessAggregationFileToDatabase(filePath, s.db)
+    if err != nil {
+        return err
+    }
+    
+    s.logger.Infof("Файл агрегации обработан: задача %s, кодов %d", taskID, codesCount)
+    
+    // Запускаем процесс агрегации
+    return s.StartAggregation(taskID)
 }
 
 func (s *AggregationService) StartAggregation(taskID string) error {
-    task, err := s.GetAggregationTask(taskID)
+    task, err := s.db.GetAggregationTaskByID(taskID)
     if err != nil {
         return err
     }
@@ -254,18 +306,18 @@ func (as *AggregationScanner) performScanCycle() {
     // 1. Отправить команду сканеру
     codes, err := as.service.scanner.ScanCodes()
     if err != nil {
-        as.service.logger.Error("Ошибка сканирования:", err)
+        as.service.logger.Errorf("Ошибка сканирования: %v", err)
         return
     }
     
     // 2. Обработать результат
     if err := as.service.ProcessScannedCodes(as.taskID, codes); err != nil {
-        as.service.logger.Error("Ошибка обработки кодов:", err)
+        as.service.logger.Errorf("Ошибка обработки кодов: %v", err)
     }
 }
 
 func (s *AggregationService) ProcessScannedCodes(taskID string, codes []string) error {
-    task, err := s.GetAggregationTask(taskID)
+    task, err := s.db.GetAggregationTaskByID(taskID)
     if err != nil {
         return err
     }
@@ -288,12 +340,12 @@ func (s *AggregationService) ProcessScannedCodes(taskID string, codes []string) 
 }
 
 func (s *AggregationService) AggregateL01(taskID string, codes []string) error {
-    // 1. Валидация кодов в БД
+    // 1. Валидация кодов в БД (используем готовые методы БД)
     if err := s.ValidateCodesForTask(taskID, codes); err != nil {
         return err
     }
     
-    // 2. Получить доступный код L01
+    // 2. Получить доступный код L01 (используем GetAggregationCodesByLevel)
     l01Code, err := s.GetAvailableL01Code(taskID)
     if err != nil {
         return err
@@ -304,7 +356,7 @@ func (s *AggregationService) AggregateL01(taskID string, codes []string) error {
         return err
     }
     
-    // 4. Изменить статус кодов на 'used'
+    // 4. Изменить статус кодов на 'used' (используем UpdateAggregationCodeStatus)
     if err := s.UpdateCodesStatus(codes, "used"); err != nil {
         return err
     }
@@ -319,7 +371,7 @@ func (s *AggregationService) AggregateL01(taskID string, codes []string) error {
 }
 
 func (s *AggregationService) CheckAndAggregateL02(taskID string) error {
-    task, err := s.GetAggregationTask(taskID)
+    task, err := s.db.GetAggregationTaskByID(taskID)
     if err != nil {
         return err
     }
@@ -342,7 +394,7 @@ func (s *AggregationService) CheckAndAggregateL02(taskID string) error {
 }
 
 func (s *AggregationService) AggregateL02(taskID string) error {
-    task, err := s.GetAggregationTask(taskID)
+    task, err := s.db.GetAggregationTaskByID(taskID)
     if err != nil {
         return err
     }
@@ -390,7 +442,7 @@ func (s *AggregationService) DestroyL01Aggregate(l01Code string) error {
     }
     
     // 4. Изменить статус L01 кода на 'destroyed'  
-    if err := s.UpdateL01Status(l01Code, "destroyed"); err != nil {
+    if err := s.db.UpdateAggregationCodeStatus(l01Code, "destroyed"); err != nil {
         return err
     }
     
@@ -427,7 +479,7 @@ func (s *AggregationService) ReprintLabel(code string, level string) error {
 }
 ```
 
-### 7. TCP принтер этикеток (TSPL)
+### 9. TCP принтер этикеток (TSPL)
 **Приоритет: ВЫСОКИЙ**
 
 ```go
@@ -436,13 +488,14 @@ type TSPLPrinter struct {
     host   string
     port   string
     conn   net.Conn
-    logger *logrus.Logger
+    logger logger.Logger
 }
 
-func NewTSPLPrinter(host, port string) *TSPLPrinter {
+func NewTSPLPrinter(host, port string, logger logger.Logger) *TSPLPrinter {
     return &TSPLPrinter{
         host: host,
         port: port,
+        logger: logger,
     }
 }
 
@@ -545,14 +598,14 @@ func (p *TSPLPrinter) sendTSPLCommands(commands string) error {
 }
 ```
 
-### 8. Интеграция с файловой системой
+### 10. Интеграция с файловой системой
 **Приоритет: СРЕДНИЙ**
 
 - Мониторинг папки `\\[IP]\incoming` для файлов `IN_AGGREGATION_*.xml`
 - Обработка файлов и создание задач агрегации
 - Генерация результатов в `\\[IP]\outgoing` как `OUT_AGGREGATION_*.xml`
 
-### 9. Веб-интерфейс
+### 11. Веб-интерфейс
 **Приоритет: СРЕДНИЙ**
 
 - Страница `/aggregation`
@@ -560,7 +613,7 @@ func (p *TSPLPrinter) sendTSPLCommands(commands string) error {
 - Кнопки старт/стоп/пауза
 - Отображение статистики в реальном времени
 
-### 10. Генерация результатов
+### 12. Генерация результатов
 **Приоритет: СРЕДНИЙ**
 
 ```go
@@ -573,26 +626,30 @@ func GenerateAggregationResult(taskID string) error {
 
 ## Этапы разработки
 
-### Этап 1: Базовая инфраструктура ✅ ЗАВЕРШЕН (выполнено за 3 дня)
+### Этап 1: Базовая инфраструктура ✅ ЗАВЕРШЕН (выполнено за 4 дня)
 - ✅ **ГОТОВО:** Создать документацию файлов агрегации
 - ✅ **ГОТОВО:** Парсер файлов IN_AGGREGATION с полной функциональностью
 - ✅ **ГОТОВО:** Валидатор файлов с комплексными проверками
 - ✅ **ГОТОВО:** Модели БД для агрегации (AggregationTask, AggregationCode)  
+- ✅ **ГОТОВО:** БД методы для агрегации (Save, Get, Update)
+- ✅ **ГОТОВО:** Метод ProcessAggregationFileToDatabase - полный цикл переноса файла в БД
 - ✅ **ГОТОВО:** Генерация результатов в формате OUT_AGGREGATION_LVL1/LVL2
 - ✅ **ГОТОВО:** Интеграция в FileManager с принципами KISS/DRY
 - ✅ **ГОТОВО:** CDATA поддержка для всех кодов
 - ✅ **ГОТОВО:** Комплексное тестирование и демо-программы
-- 🔄 **В ПРОЦЕССЕ:** Миграции БД
+- ✅ **ГОТОВО:** Тестирование переноса файлов в БД на реальных данных
 
 **Файлы созданы:**
 - ✅ `internal/models/aggregation_file.go` - модель файла агрегации  
 - ✅ `internal/models/aggregation_task.go` - модели БД задач
 - ✅ `internal/models/aggregation_code.go` - модели БД кодов
+- ✅ `internal/db/sqlite.go` - расширен методами агрегации
 - ✅ `internal/service/aggregation_validator.go` - валидатор
 - ✅ `internal/service/aggregation_validator_test.go` - тесты валидатора
-- ✅ `internal/service/files.go` - расширен для агрегации
+- ✅ `internal/service/files.go` - расширен для агрегации + ProcessAggregationFileToDatabase
 - ✅ `cmd/test-aggregation-validator/main.go` - демо валидатора
-- ✅ `cmd/test-aggregation-parser/main.go` - демо парсера
+- ✅ `cmd/test-aggregation-parser/main.go` - демо парсера + тест переноса в БД
+- ✅ `cmd/test-aggregation-db/main.go` - тест методов БД
 - ✅ `docs/test_valid_aggregation.xml` - тестовый файл
 
 ### Этап 2: Логика циклического сканирования 🔄 СЛЕДУЮЩИЙ (2-3 дня)
@@ -639,15 +696,19 @@ internal/
 │   ├── aggregation_file.go      # ✅ Модель файла агрегации
 │   ├── aggregation_task.go      # ✅ Модели БД задач
 │   └── aggregation_code.go      # ✅ Модели БД кодов  
+├── db/
+│   └── sqlite.go                # ✅ Расширен методами агрегации
 ├── service/
 │   ├── aggregation_validator.go # ✅ Валидация
-│   └── files.go                 # ✅ Расширен для агрегации
+│   └── files.go                 # ✅ Расширен для агрегации + ProcessAggregationFileToDatabase
 
 cmd/
 ├── test-aggregation-validator/
 │   └── main.go                  # ✅ Демо валидатора
-└── test-aggregation-parser/
-    └── main.go                  # ✅ Демо парсера
+├── test-aggregation-parser/
+│   └── main.go                  # ✅ Демо парсера + тест переноса в БД
+└── test-aggregation-db/
+    └── main.go                  # ✅ Тест методов БД
 
 docs/
 └── test_valid_aggregation.xml   # ✅ Тестовый файл
@@ -667,6 +728,32 @@ migrations/
 templates/
 └── aggregation.html             # Веб-интерфейс
 ```
+
+## Тестовые результаты
+
+### Тестирование переноса файлов в БД ✅
+**Дата:** 15.06.2025  
+**Статус:** Успешно
+
+**Протестированные файлы:**
+1. `IN_AGGREGATION_6c58e3d1-46bc-11f0-a20f-e9dbffb879f4.xml`
+   - **Результат:** ✅ Успешно
+   - **Кодов сохранено:** 1561 (L00: 1440, L01: 120, L02: 1)
+   - **Режим:** predefined, full aggregation
+
+2. `IN_AGGREGATION_3fc4a662-46bd-11f0-a20f-e9dbffb879f4.xml`
+   - **Результат:** ✅ Успешно  
+   - **Кодов сохранено:** 561
+   - **Архивирование:** ✅ Успешно
+
+**Проверенная функциональность:**
+- ✅ Парсинг файлов агрегации
+- ✅ Валидация файлов
+- ✅ Сохранение задач в БД
+- ✅ Сохранение кодов в БД (с транзакциями)
+- ✅ Архивирование обработанных файлов
+- ✅ Получение данных из БД
+- ✅ Обработка ошибок (дубликаты задач)
 
 ## Контакты
 

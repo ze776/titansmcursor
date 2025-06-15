@@ -4,7 +4,6 @@ package main
 import (
 	"fmt"
 	"log"
-	"os"
 	"time"
 
 	"ezline/internal/db"
@@ -16,7 +15,7 @@ func main() {
 
 	// Создаем временную БД для тестов
 	dbPath := "test_aggregation.db"
-	defer os.Remove(dbPath) // Удаляем после тестов
+	//defer os.Remove(dbPath) // Удаляем после тестов
 
 	// Подключаемся к БД
 	database, err := db.Connect(dbPath)
