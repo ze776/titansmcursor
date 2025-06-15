@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <!-- Базовая информация (аналогично OUT_MARK) -->
+    <division>e724ba08-e021-11e9-80c6-005056a70a1f</division>
+    <destination_N>Основное производство НН</destination_N>
+    <data>04.06.2025</data>
+    <batch>04062025</batch>
+    <document_id>6c58e3d1-46bc-11f0-a20f-e9dbffb879f4</document_id>
+    <gtin_N>Летний стеклоомыватель TATNEFT, ПЭТ 3л дыня</gtin_N>
+    <gtin>04680156410005</gtin>
+    <line_id>698be13a-3ada-11f0-ae19-005056aed1c1</line_id>
+    
+    <!-- Информация о количестве и правилах агрегации -->
+    <code_division>
+        <l_00_all>600</l_00_all>          <!-- 600 индивидуальных кодов -->
+        <l_01_all>50</l_01_all>           <!-- 50 групповых упаковок -->
+        <l_02_all>2</l_02_all>            <!-- 2 транспортные упаковки (паллеты) -->
+        <l_00_per_01>12</l_00_per_01>     <!-- 12 товаров в 1 групповую упаковку -->
+        <l_01_per_02>25</l_01_per_02>     <!-- 25 групповых упаковок в 1 транспортную -->
+    </code_division>
+    
+    <!-- Настройки агрегации -->
+    <aggregation_settings>
+        <aggregation_level>full</aggregation_level>           <!-- Полная агрегация: товары → группы → транспорт -->
+        <l01_template>group</l01_template>                   <!-- Групповые упаковки -->
+        <aggregation_mode>predefined</aggregation_mode>      <!-- Коды известны заранее -->
+    </aggregation_settings>
+    
+    <!-- Индивидуальные коды (уровень 00) - 600 кодов -->
+    <codes_l00>
+        <code>046801564100055!(i:>93ZiFU</code>
+        <code>046801564100055!(P9a93mvZK</code>
+        <code>046801564100055!,3P.93P7Xy</code>
+        <code>046801564100055hs(kl93gKLN</code>
+        <code>046801564100055HSaNI93PJ3f</code>
+        <code>046801564100055HsJto93uqDK</code>
+        <code>046801564100055HSKEr93hNBw</code>
+        <code>046801564100055HSwyW93zwRk</code>
+        <code>046801564100055ht%yg93CT0x</code>
+        <code>046801564100055SNc:O93RoBY</code>
+        <code>046801564100055S'NI4931Hmp</code>
+        <code>046801564100055sNiek93zNSa</code>
+        <!-- ... еще 588 кодов ... -->
+    </codes_l00>
+    
+    <!-- Групповые коды (уровень 01) - 50 кодов -->
+    <codes_l01>
+        <code>046801564102895!4Iba6gCS5PG</code>
+        <code>046801564102895"g?QL:az8Gi5</code>
+        <code>046801564102895&zOw+zoKiz9O</code>
+        <code>046801564102895)EpWkMtz=dYt</code>
+        <code>046801564102895.hnZtDxA6YFd</code>
+        <code>046801564102895.IodX*GF?.d=</code>
+        <code>046801564102895.U!X)e>HLMWg</code>
+        <code>046801564102895'/!;>O..-hE:</code>
+        <code>046801564102895:YMuGZpLQGX!</code>
+        <code>046801564102895;HwZLOXIJq*N</code>
+        <code>046801564102895?KWAo0DJK>TH</code>
+        <code>046801564102895_Jo:r3s_QWKa</code>
+        <!-- ... еще 38 кодов ... -->
+    </codes_l01>
+    
+    <!-- Транспортные коды/паллеты (уровень 02) - 2 кода -->
+    <codes_l02>
+        <code>00146801564100194534</code>
+        <code>00146801564100194535</code>
+    </codes_l02>
+</root> 
