@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"ezline/internal/db"
 	"ezline/internal/logger"
 	"ezline/internal/models"
 )
@@ -536,4 +537,49 @@ func (m *FileManager) GenerateAggregationResultFiles(task *models.AggregationTas
 
 	m.logger.Infof("Создано файлов результатов агрегации: %d", len(resultPaths))
 	return resultPaths, nil
+}
+
+// ProcessAggregationFileToDatabase обрабатывает файл агрегации и сохраняет его в БД
+// Возвращает ID задачи, количество сохраненных кодов и ошибку
+func (m *FileManager) ProcessAggregationFileToDatabase(filePath string, database *db.Database) (taskID string, codesCount int, err error) {
+	m.logger.Infof("Начинаю обработку файла агрегации: %s", filePath)
+
+	// 1. Парсим файл агрегации
+	task, codes, err := m.ParseAggregationFile(filePath)
+	if err != nil {
+		m.logger.Errorf("Ошибка парсинга файла агрегации %s: %v", filePath, err)
+		return "", 0, fmt.Errorf("ошибка парсинга файла: %w", err)
+	}
+
+	m.logger.Infof("Файл успешно разобран. Задача: %s, кодов: %d", task.ID, len(codes))
+
+	// 2. Сохраняем задачу агрегации в БД
+	if err := database.SaveAggregationTask(task); err != nil {
+		m.logger.Errorf("Ошибка сохранения задачи агрегации %s: %v", task.ID, err)
+		return "", 0, fmt.Errorf("ошибка сохранения задачи: %w", err)
+	}
+
+	m.logger.Infof("Задача агрегации сохранена в БД: %s", task.ID)
+
+	// 3. Сохраняем коды агрегации в БД
+	if len(codes) > 0 {
+		if err := database.SaveAggregationCodes(codes); err != nil {
+			m.logger.Errorf("Ошибка сохранения кодов агрегации для задачи %s: %v", task.ID, err)
+			return "", 0, fmt.Errorf("ошибка сохранения кодов: %w", err)
+		}
+		m.logger.Infof("Коды агрегации сохранены в БД: %d шт.", len(codes))
+	}
+
+	// 4. Архивируем файл
+	archivePath, err := m.ArchiveFile(filePath)
+	if err != nil {
+		m.logger.Errorf("Ошибка архивирования файла %s: %v", filePath, err)
+		// Не возвращаем ошибку, так как основная работа выполнена
+		m.logger.Warnf("Файл не был заархивирован, но данные сохранены в БД")
+	} else {
+		m.logger.Infof("Файл заархивирован: %s -> %s", filePath, archivePath)
+	}
+
+	m.logger.Infof("Обработка файла агрегации завершена успешно. Задача: %s, кодов: %d", task.ID, len(codes))
+	return task.ID, len(codes), nil
 }
