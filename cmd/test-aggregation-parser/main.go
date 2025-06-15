@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"ezline/internal/logger"
+	"ezline/internal/models"
 	"ezline/internal/service"
 )
 
@@ -144,16 +145,73 @@ func main() {
 	fmt.Println()
 	fmt.Println("=== ДЕМОНСТРАЦИЯ ГЕНЕРАЦИИ РЕЗУЛЬТАТА ===")
 
-	// Создаем пример результата агрегации для демонстрации
-	exampleResults := make(map[string][]string)
-	exampleResults["L01_example_code_1"] = []string{"L00_code_1", "L00_code_2", "L00_code_3"}
-	exampleResults["L02_example_code_1"] = []string{"L01_code_1", "L01_code_2"}
+	// Создаем пример L01 агрегатов (коробки с товарами)
+	l01Aggregates := make(map[string][]string)
+	l02Aggregates := make(map[string][]string)
 
-	resultPath, err := fileManager.GenerateAggregationResultFile(task, exampleResults)
+	// Группируем L00 коды в L01 агрегаты (по 12 штук в коробку согласно задаче)
+	aggregateL01Count := 0
+	var currentL01Code string
+	var currentL00Codes []string
+
+	for _, code := range codes {
+		if code.Level == "l_00" {
+			if len(currentL00Codes) == 0 {
+				aggregateL01Count++
+				currentL01Code = fmt.Sprintf("L01_box_%d_%s", aggregateL01Count, task.DocumentID)
+			}
+
+			currentL00Codes = append(currentL00Codes, code.Code)
+
+			// Когда набрали 12 кодов, сохраняем L01 агрегат
+			if len(currentL00Codes) == task.L00Per01 {
+				l01Aggregates[currentL01Code] = currentL00Codes
+				currentL00Codes = nil
+			}
+		}
+	}
+
+	// Если остались неполные L01 агрегаты
+	if len(currentL00Codes) > 0 {
+		l01Aggregates[currentL01Code] = currentL00Codes
+	}
+
+	// Группируем L01 коды в L02 агрегаты (по 2 коробки на паллету)
+	if task.Level == models.AggregationLevelFull {
+		aggregateL02Count := 0
+		var currentL02Code string
+		var currentL01Codes []string
+
+		for l01Code := range l01Aggregates {
+			if len(currentL01Codes) == 0 {
+				aggregateL02Count++
+				currentL02Code = fmt.Sprintf("L02_pallet_%d_%s", aggregateL02Count, task.DocumentID)
+			}
+
+			currentL01Codes = append(currentL01Codes, l01Code)
+
+			// Когда набрали 2 коробки, сохраняем L02 агрегат
+			if len(currentL01Codes) == task.L01Per02 {
+				l02Aggregates[currentL02Code] = currentL01Codes
+				currentL01Codes = nil
+			}
+		}
+
+		// Если остались неполные L02 агрегаты
+		if len(currentL01Codes) > 0 {
+			l02Aggregates[currentL02Code] = currentL01Codes
+		}
+	}
+
+	// Генерируем файлы результатов
+	resultPaths, err := fileManager.GenerateAggregationResultFiles(task, l01Aggregates, l02Aggregates)
 	if err != nil {
 		fmt.Printf("❌ ОШИБКА ГЕНЕРАЦИИ РЕЗУЛЬТАТА: %v\n", err)
 	} else {
-		fmt.Printf("✅ ФАЙЛ РЕЗУЛЬТАТА СОЗДАН: %s\n", resultPath)
+		fmt.Printf("✅ Создано файлов результатов агрегации: %d\n", len(resultPaths))
+		for i, path := range resultPaths {
+			fmt.Printf("   %d. %s\n", i+1, path)
+		}
 	}
 
 	fmt.Println()

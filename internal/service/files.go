@@ -42,6 +42,38 @@ type SerializationFile struct {
 	} `xml:"serialization_content"`
 }
 
+// AggregationLvl1File структура для файла OUT_AGGREGATION_LVL1_*.xml
+type AggregationLvl1File struct {
+	XMLName    xml.Name `xml:"Document"`
+	DocumentID string   `xml:"document_id"`
+	GTIN       string   `xml:"gtin"`
+	Data       string   `xml:"data"`
+	Batch      string   `xml:"batch"`
+
+	PackContents []struct {
+		PackCode string `xml:"pack_code"`
+		CIS      []struct {
+			Value string `xml:",cdata"`
+		} `xml:"cis"`
+	} `xml:"pack_content"`
+}
+
+// AggregationLvl2File структура для файла OUT_AGGREGATION_LVL2_*.xml
+type AggregationLvl2File struct {
+	XMLName    xml.Name `xml:"Document"`
+	DocumentID string   `xml:"document_id"`
+	GTIN       string   `xml:"gtin"`
+	Data       string   `xml:"data"`
+	Batch      string   `xml:"batch"`
+
+	PackContents []struct {
+		PackCode string `xml:"pack_code"`
+		CIS      []struct {
+			Value string `xml:",cdata"`
+		} `xml:"cis"`
+	} `xml:"pack_content"`
+}
+
 // FileManager обрабатывает операции с файлами
 type FileManager struct {
 	incomingDir  string
@@ -350,84 +382,44 @@ func (m *FileManager) filterCodesByLevel(codes []*models.AggregationCode, level 
 	return filtered
 }
 
-// GenerateAggregationResultFile создает файл результата агрегации OUT_AGGREGATION_*.xml
-func (m *FileManager) GenerateAggregationResultFile(task *models.AggregationTask, aggregatedCodes map[string][]string) (string, error) {
-	m.logger.Infof("Генерирую файл результата агрегации для задачи: %s", task.ID)
+// GenerateAggregationLvl1File создает файл первого уровня агрегации OUT_AGGREGATION_LVL1_*.xml
+func (m *FileManager) GenerateAggregationLvl1File(task *models.AggregationTask, l01Aggregates map[string][]string) (string, error) {
+	m.logger.Infof("Генерирую файл результата агрегации L01 для задачи: %s", task.ID)
 
-	// Пока создаем простую структуру файла результата
-	// В будущем можно расширить согласно спецификации OUT_AGGREGATION
-	resultFile := struct {
-		XMLName    xml.Name `xml:"AggregationResult"`
-		DocumentID string   `xml:"document_id"`
-		Status     string   `xml:"status"`
-		Timestamp  string   `xml:"timestamp"`
-
-		Results struct {
-			L01Aggregates []struct {
-				L01Code  string `xml:"l01_code"`
-				L00Codes []struct {
-					Code string `xml:"code"`
-				} `xml:"l00_codes>code"`
-			} `xml:"l01_aggregate"`
-
-			L02Aggregates []struct {
-				L02Code  string `xml:"l02_code"`
-				L01Codes []struct {
-					Code string `xml:"code"`
-				} `xml:"l01_codes>code"`
-			} `xml:"l02_aggregate"`
-		} `xml:"results"`
-	}{
-		DocumentID: task.ID,
-		Status:     task.Status,
-		Timestamp:  time.Now().Format("2006-01-02T15:04:05"),
+	// Создаем структуру файла согласно документации
+	lvl1File := AggregationLvl1File{
+		DocumentID: task.DocumentID,
+		GTIN:       task.GTIN,
+		Data:       task.Data,
+		Batch:      task.Batch,
 	}
 
-	// Заполняем результаты агрегации
-	for parentCode, childCodes := range aggregatedCodes {
-		if strings.HasPrefix(parentCode, "L01_") {
-			// L01 агрегат
-			l01Agg := struct {
-				L01Code  string `xml:"l01_code"`
-				L00Codes []struct {
-					Code string `xml:"code"`
-				} `xml:"l00_codes>code"`
-			}{
-				L01Code: parentCode,
-			}
-
-			for _, childCode := range childCodes {
-				l01Agg.L00Codes = append(l01Agg.L00Codes, struct {
-					Code string `xml:"code"`
-				}{Code: childCode})
-			}
-
-			resultFile.Results.L01Aggregates = append(resultFile.Results.L01Aggregates, l01Agg)
-		} else if strings.HasPrefix(parentCode, "L02_") {
-			// L02 агрегат
-			l02Agg := struct {
-				L02Code  string `xml:"l02_code"`
-				L01Codes []struct {
-					Code string `xml:"code"`
-				} `xml:"l01_codes>code"`
-			}{
-				L02Code: parentCode,
-			}
-
-			for _, childCode := range childCodes {
-				l02Agg.L01Codes = append(l02Agg.L01Codes, struct {
-					Code string `xml:"code"`
-				}{Code: childCode})
-			}
-
-			resultFile.Results.L02Aggregates = append(resultFile.Results.L02Aggregates, l02Agg)
+	// Заполняем агрегаты L01 (коробки с товарами)
+	for l01Code, l00Codes := range l01Aggregates {
+		packContent := struct {
+			PackCode string `xml:"pack_code"`
+			CIS      []struct {
+				Value string `xml:",cdata"`
+			} `xml:"cis"`
+		}{
+			PackCode: l01Code,
 		}
+
+		// Добавляем индивидуальные коды (L00) в коробку
+		for _, l00Code := range l00Codes {
+			cis := struct {
+				Value string `xml:",cdata"`
+			}{Value: l00Code}
+			packContent.CIS = append(packContent.CIS, cis)
+		}
+
+		lvl1File.PackContents = append(lvl1File.PackContents, packContent)
 	}
 
 	// Сериализуем в XML
-	output, err := xml.MarshalIndent(resultFile, "", "  ")
+	output, err := xml.MarshalIndent(lvl1File, "", "  ")
 	if err != nil {
-		m.logger.Errorf("Ошибка сериализации XML результата агрегации: %v", err)
+		m.logger.Errorf("Ошибка сериализации XML файла L01: %v", err)
 		return "", fmt.Errorf("ошибка сериализации XML: %w", err)
 	}
 
@@ -435,14 +427,97 @@ func (m *FileManager) GenerateAggregationResultFile(task *models.AggregationTask
 	output = append([]byte(xml.Header), output...)
 
 	// Создаем имя файла
-	outPath := filepath.Join(m.outgoingDir, "OUT_AGGREGATION_"+task.ID+".xml")
+	outPath := filepath.Join(m.outgoingDir, "OUT_AGGREGATION_LVL1_"+task.DocumentID+".xml")
 
 	// Записываем файл
 	if err := os.WriteFile(outPath, output, 0644); err != nil {
-		m.logger.Errorf("Ошибка записи файла результата агрегации %s: %v", outPath, err)
+		m.logger.Errorf("Ошибка записи файла L01 %s: %v", outPath, err)
 		return "", fmt.Errorf("ошибка записи файла: %w", err)
 	}
 
-	m.logger.Infof("Файл результата агрегации создан: %s", outPath)
+	m.logger.Infof("Файл результата агрегации L01 создан: %s", outPath)
 	return outPath, nil
+}
+
+// GenerateAggregationLvl2File создает файл второго уровня агрегации OUT_AGGREGATION_LVL2_*.xml
+func (m *FileManager) GenerateAggregationLvl2File(task *models.AggregationTask, l02Aggregates map[string][]string) (string, error) {
+	m.logger.Infof("Генерирую файл результата агрегации L02 для задачи: %s", task.ID)
+
+	// Создаем структуру файла согласно документации
+	lvl2File := AggregationLvl2File{
+		DocumentID: task.DocumentID,
+		GTIN:       task.GTIN,
+		Data:       task.Data,
+		Batch:      task.Batch,
+	}
+
+	// Заполняем агрегаты L02 (паллеты с коробками)
+	for l02Code, l01Codes := range l02Aggregates {
+		packContent := struct {
+			PackCode string `xml:"pack_code"`
+			CIS      []struct {
+				Value string `xml:",cdata"`
+			} `xml:"cis"`
+		}{
+			PackCode: l02Code,
+		}
+
+		// Добавляем коды коробок (L01) в паллету
+		for _, l01Code := range l01Codes {
+			cis := struct {
+				Value string `xml:",cdata"`
+			}{Value: l01Code}
+			packContent.CIS = append(packContent.CIS, cis)
+		}
+
+		lvl2File.PackContents = append(lvl2File.PackContents, packContent)
+	}
+
+	// Сериализуем в XML
+	output, err := xml.MarshalIndent(lvl2File, "", "  ")
+	if err != nil {
+		m.logger.Errorf("Ошибка сериализации XML файла L02: %v", err)
+		return "", fmt.Errorf("ошибка сериализации XML: %w", err)
+	}
+
+	// Добавляем XML-заголовок
+	output = append([]byte(xml.Header), output...)
+
+	// Создаем имя файла
+	outPath := filepath.Join(m.outgoingDir, "OUT_AGGREGATION_LVL2_"+task.DocumentID+".xml")
+
+	// Записываем файл
+	if err := os.WriteFile(outPath, output, 0644); err != nil {
+		m.logger.Errorf("Ошибка записи файла L02 %s: %v", outPath, err)
+		return "", fmt.Errorf("ошибка записи файла: %w", err)
+	}
+
+	m.logger.Infof("Файл результата агрегации L02 создан: %s", outPath)
+	return outPath, nil
+}
+
+// GenerateAggregationResultFiles создает все необходимые файлы результатов агрегации
+func (m *FileManager) GenerateAggregationResultFiles(task *models.AggregationTask, l01Aggregates, l02Aggregates map[string][]string) ([]string, error) {
+	var resultPaths []string
+
+	// Создаем файл L01 (всегда нужен)
+	if len(l01Aggregates) > 0 {
+		lvl1Path, err := m.GenerateAggregationLvl1File(task, l01Aggregates)
+		if err != nil {
+			return nil, fmt.Errorf("ошибка создания файла L01: %w", err)
+		}
+		resultPaths = append(resultPaths, lvl1Path)
+	}
+
+	// Создаем файл L02 (только для полной агрегации)
+	if task.Level == models.AggregationLevelFull && len(l02Aggregates) > 0 {
+		lvl2Path, err := m.GenerateAggregationLvl2File(task, l02Aggregates)
+		if err != nil {
+			return nil, fmt.Errorf("ошибка создания файла L02: %w", err)
+		}
+		resultPaths = append(resultPaths, lvl2Path)
+	}
+
+	m.logger.Infof("Создано файлов результатов агрегации: %d", len(resultPaths))
+	return resultPaths, nil
 }
