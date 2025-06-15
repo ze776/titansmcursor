@@ -86,6 +86,16 @@ func (d *Database) createTables() error {
 		return err
 	}
 
+	// Таблица активной задачи агрегации
+	_, err = d.db.Exec(`
+	CREATE TABLE IF NOT EXISTS active_aggregation_task (
+		task_id TEXT PRIMARY KEY,
+		FOREIGN KEY (task_id) REFERENCES aggregation_tasks(id)
+	)`)
+	if err != nil {
+		return err
+	}
+
 	// Таблица настроек
 	_, err = d.db.Exec(`
 	CREATE TABLE IF NOT EXISTS settings (
@@ -656,4 +666,69 @@ func (d *Database) ClearAggregationData() error {
 	}
 
 	return nil
+}
+
+// GetActiveAggregationTask возвращает ID активной задачи агрегации
+func (d *Database) GetActiveAggregationTask() (string, error) {
+	var taskID string
+	err := d.db.QueryRow("SELECT task_id FROM active_aggregation_task LIMIT 1").Scan(&taskID)
+	if err == sql.ErrNoRows {
+		return "", nil
+	}
+	return taskID, err
+}
+
+// SetActiveAggregationTask устанавливает активную задачу агрегации
+func (d *Database) SetActiveAggregationTask(taskID string) error {
+	// Сначала очищаем предыдущую активную задачу
+	if err := d.ClearActiveAggregationTask(); err != nil {
+		return err
+	}
+
+	// Устанавливаем новую активную задачу
+	_, err := d.db.Exec("INSERT INTO active_aggregation_task (task_id) VALUES (?)", taskID)
+	return err
+}
+
+// ClearActiveAggregationTask удаляет активную задачу агрегации
+func (d *Database) ClearActiveAggregationTask() error {
+	_, err := d.db.Exec("DELETE FROM active_aggregation_task")
+	return err
+}
+
+// GetAllAggregationTasks получает все задачи агрегации
+func (d *Database) GetAllAggregationTasks() ([]*models.AggregationTask, error) {
+	rows, err := d.db.Query(`
+    SELECT id, document_id, status, division, destination_n, data, batch,
+           gtin_name, gtin, line_id, level, l01_template, mode,
+           l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
+           l_00_processed, l_01_created, l_02_created,
+           created_at, updated_at, started_at, finished_at
+    FROM aggregation_tasks ORDER BY created_at DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	tasks := []*models.AggregationTask{}
+	for rows.Next() {
+		task := &models.AggregationTask{}
+		err := rows.Scan(
+			&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN,
+			&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.LineID,
+			&task.Level, &task.L01Template, &task.Mode,
+			&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,
+			&task.L00Processed, &task.L01Created, &task.L02Created,
+			&task.CreatedAt, &task.UpdatedAt, &task.StartedAt, &task.FinishedAt)
+		if err != nil {
+			return nil, err
+		}
+		tasks = append(tasks, task)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return tasks, nil
 }

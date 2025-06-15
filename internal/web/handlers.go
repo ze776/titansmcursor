@@ -24,36 +24,36 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleTasks обрабатывает запрос на страницу со списком заданий
-func (s *Server) handleTasks(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleAggregationTasks(w http.ResponseWriter, r *http.Request) {
 	// При POST запросе создаем новое задание
 	if r.Method == http.MethodPost {
-		s.handleCreateTask(w, r)
+		s.handleCreateAggregationTask(w, r)
 		return
 	}
 
-	// Получаем список заданий
-	tasks, err := s.db.GetAllTasks()
+	// Получаем список заданий агрегации
+	tasks, err := s.db.GetAllAggregationTasks()
 	if err != nil {
-		http.Error(w, "Ошибка при получении списка заданий: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении списка заданий агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	// Получаем список файлов
-	files, err := s.fileManager.ListMarkFiles()
+	// Получаем список файлов агрегации
+	files, err := s.fileManager.ListAggregationFiles()
 	if err != nil {
-		http.Error(w, "Ошибка при получении списка файлов: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении списка файлов агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	component := templates.Tasks(tasks, files)
+	component := templates.AggregationTasks(tasks, files)
 	component.Render(r.Context(), w)
 }
 
 // handleFilesList обрабатывает запрос на получение списка файлов
-func (s *Server) handleFilesList(w http.ResponseWriter, r *http.Request) {
-	files, err := s.fileManager.ListMarkFiles()
+func (s *Server) handleAggregationFilesList(w http.ResponseWriter, r *http.Request) {
+	files, err := s.fileManager.ListAggregationFiles()
 	if err != nil {
-		http.Error(w, "Ошибка при получении списка файлов: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении списка файлов агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -61,7 +61,7 @@ func (s *Server) handleFilesList(w http.ResponseWriter, r *http.Request) {
 	component.Render(r.Context(), w)
 }
 
-func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleCreateAggregationTask(w http.ResponseWriter, r *http.Request) {
 	filePath := r.URL.Query().Get("file")
 	log.Printf("Получен запрос на создание задания из файла: %s", filePath)
 
@@ -78,36 +78,28 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Парсим файл и создаем задание + коды
-	log.Printf("Начинаем парсинг файла %s", filePath)
-	task, codes, err := s.fileManager.ParseMarkFile(filePath)
+	// Парсим файл и создаем задание агрегации
+	log.Printf("Начинаем парсинг файла агрегации %s", filePath)
+	task, _, err := s.fileManager.ParseAggregationFile(filePath)
 	if err != nil {
-		log.Printf("Ошибка при парсинге файла: %v", err)
-		http.Error(w, "Ошибка при парсинге файла: "+err.Error(), http.StatusInternalServerError)
+		log.Printf("Ошибка при парсинге файла агрегации: %v", err)
+		http.Error(w, "Ошибка при парсинге файла агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
-	log.Printf("Файл успешно разобран, найдено %d кодов", len(codes))
+	log.Printf("Файл агрегации успешно разобран")
 
-	// Сохраняем задание в базе данных
-	log.Printf("Сохраняем задание в БД: %s", task.ID)
-	if err := s.db.SaveTask(task); err != nil {
-		log.Printf("Ошибка при сохранении задания: %v", err)
-		http.Error(w, "Ошибка при сохранении задания: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	// Сохраняем коды в базе данных
-	log.Printf("Сохраняем %d кодов в БД", len(codes))
-	if err := s.db.SaveCodes(codes); err != nil {
-		log.Printf("Ошибка при сохранении кодов: %v", err)
-		http.Error(w, "Ошибка при сохранении кодов: "+err.Error(), http.StatusInternalServerError)
+	// Сохраняем задание агрегации в базе данных
+	log.Printf("Сохраняем задание агрегации в БД: %s", task.ID)
+	if err := s.db.SaveAggregationTask(task); err != nil {
+		log.Printf("Ошибка при сохранении задания агрегации: %v", err)
+		http.Error(w, "Ошибка при сохранении задания агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	// MVP: Сразу делаем задание активным
-	if err := s.db.SetActiveTask(task.ID); err != nil {
-		log.Printf("Ошибка при установке активного задания: %v", err)
-		http.Error(w, "Ошибка при установке активного задания: "+err.Error(), http.StatusInternalServerError)
+	if err := s.db.SetActiveAggregationTask(task.ID); err != nil {
+		log.Printf("Ошибка при установке активного задания агрегации: %v", err)
+		http.Error(w, "Ошибка при установке активного задания агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -127,7 +119,7 @@ func (s *Server) handleCreateTask(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleTasksWithID обрабатывает запросы к конкретному заданию
-func (s *Server) handleTasksWithID(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleAggregationTasksWithID(w http.ResponseWriter, r *http.Request) {
 	path := strings.TrimPrefix(r.URL.Path, "/tasks/")
 	parts := strings.Split(path, "/")
 
@@ -170,78 +162,77 @@ func (s *Server) handleStartTask(w http.ResponseWriter, r *http.Request, taskID 
 }
 
 // handleActiveTask обрабатывает запрос на страницу активного задания
-func (s *Server) handleActiveTask(w http.ResponseWriter, r *http.Request) {
-	// Получаем ID активного задания
-	activeTaskID, err := s.db.GetActiveTask()
+func (s *Server) handleActiveAggregationTask(w http.ResponseWriter, r *http.Request) {
+	// Получаем ID активной задачи агрегации
+	activeTaskID, err := s.db.GetActiveAggregationTask()
 	if err != nil {
-		http.Error(w, "Ошибка при получении активного задания: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении активной задачи агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	// Если нет активного задания
+	// Если нет активной задачи агрегации
 	if activeTaskID == "" {
-		component := templates.ActiveTask(nil, 0)
+		component := templates.ActiveAggregationTask(nil, 0)
 		component.Render(r.Context(), w)
 		return
 	}
 
-	// Получаем задание
-	task, err := s.db.GetTaskByID(activeTaskID)
+	// Получаем задачу агрегации
+	task, err := s.db.GetAggregationTaskByID(activeTaskID)
 	if err != nil {
-		http.Error(w, "Ошибка при получении задания: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении задачи агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	// Используем уже подсчитанное значение из базы данных
-	// вместо пересчета всех кодов каждый раз
-	component := templates.ActiveTask(task, task.ScannedCodes)
+	component := templates.ActiveAggregationTask(task, task.L00Processed)
 	component.Render(r.Context(), w)
 }
 
-// handleScannerStatus обрабатывает запрос на получение статуса сканера
-func (s *Server) handleScannerStatus(w http.ResponseWriter, r *http.Request) {
-	isRunning := s.scannerManager.IsRunning()
+// handleAggregationStatus обрабатывает запрос на получение статуса агрегации
+func (s *Server) handleAggregationStatus(w http.ResponseWriter, r *http.Request) {
+	isRunning := s.aggregationManager.IsRunning()
 	component := templates.ScannerStatus(isRunning)
 	component.Render(r.Context(), w)
 }
 
 // handleProgressBar обрабатывает запрос на получение прогресс-бара
-func (s *Server) handleProgressBar(w http.ResponseWriter, r *http.Request) {
-	// Получаем ID активного задания
-	activeTaskID, err := s.db.GetActiveTask()
+func (s *Server) handleAggregationProgressBar(w http.ResponseWriter, r *http.Request) {
+	// Получаем ID активной задачи агрегации
+	activeTaskID, err := s.db.GetActiveAggregationTask()
 	if err != nil {
-		http.Error(w, "Ошибка при получении активного задания: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении активной задачи агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	// Если нет активного задания
+	// Если нет активной задачи агрегации
 	if activeTaskID == "" {
 		component := templates.ProgressBar(0, 0)
 		component.Render(r.Context(), w)
 		return
 	}
 
-	// Получаем задание
-	task, err := s.db.GetTaskByID(activeTaskID)
+	// Получаем задачу агрегации
+	task, err := s.db.GetAggregationTaskByID(activeTaskID)
 	if err != nil {
-		http.Error(w, "Ошибка при получении задания: "+err.Error(), http.StatusInternalServerError)
+		http.Error(w, "Ошибка при получении задачи агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
 	// Используем уже подсчитанное значение из базы данных
-	component := templates.ProgressBar(task.TotalCodes, task.ScannedCodes)
+	component := templates.AggregationProgressBar(task.L00All, task.L00Processed)
 	component.Render(r.Context(), w)
 }
 
-// handleScannerButton обрабатывает запрос на получение кнопки сканера
-func (s *Server) handleScannerButton(w http.ResponseWriter, r *http.Request) {
-	isRunning := s.scannerManager.IsRunning()
+// handleAggregationButton обрабатывает запрос на получение кнопки агрегации
+func (s *Server) handleAggregationButton(w http.ResponseWriter, r *http.Request) {
+	isRunning := s.aggregationManager.IsRunning()
 	component := templates.ScannerButton(isRunning)
 	component.Render(r.Context(), w)
 }
 
 // handleLastScan обрабатывает запрос на получение последнего сканирования
-func (s *Server) handleLastScan(w http.ResponseWriter, r *http.Request) {
+func (s *Server) handleLastAggregationScan(w http.ResponseWriter, r *http.Request) {
 	lastScan := s.scannerManager.GetLastScan()
 
 	if lastScan == nil {
@@ -278,9 +269,9 @@ func (s *Server) handleRejectedCodes(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleStartScanning обрабатывает запрос на запуск сканирования
-func (s *Server) handleStartScanning(w http.ResponseWriter, r *http.Request) {
-	if err := s.scannerManager.Start(); err != nil {
-		http.Error(w, "Ошибка при запуске сканирования: "+err.Error(), http.StatusInternalServerError)
+func (s *Server) handleStartAggregation(w http.ResponseWriter, r *http.Request) {
+	if err := s.aggregationManager.Start(); err != nil {
+		http.Error(w, "Ошибка при запуске агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -288,10 +279,10 @@ func (s *Server) handleStartScanning(w http.ResponseWriter, r *http.Request) {
 	component.Render(r.Context(), w)
 }
 
-// handleStopScanning обрабатывает запрос на остановку сканирования
-func (s *Server) handleStopScanning(w http.ResponseWriter, r *http.Request) {
-	if err := s.scannerManager.Stop(); err != nil {
-		http.Error(w, "Ошибка при остановке сканирования: "+err.Error(), http.StatusInternalServerError)
+// handleStopAggregation обрабатывает запрос на остановку агрегации
+func (s *Server) handleStopAggregation(w http.ResponseWriter, r *http.Request) {
+	if err := s.aggregationManager.Stop(); err != nil {
+		http.Error(w, "Ошибка при остановке агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -363,6 +354,90 @@ func (s *Server) handleCompleteTask(w http.ResponseWriter, r *http.Request) {
 
 	// Перенаправляем на страницу заданий
 	http.Redirect(w, r, "/tasks", http.StatusSeeOther)
+}
+
+// handleCompleteAggregationTask обрабатывает запрос на завершение задания агрегации
+func (s *Server) handleCompleteAggregationTask(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Получаем ID активной задачи агрегации
+	activeTaskID, err := s.db.GetActiveAggregationTask()
+	if err != nil {
+		http.Error(w, "Ошибка при получении активной задачи агрегации: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Если нет активной задачи агрегации
+	if activeTaskID == "" {
+		http.Error(w, "Нет активной задачи агрегации", http.StatusBadRequest)
+		return
+	}
+
+	// Останавливаем агрегацию (если есть AggregationManager)
+	// TODO: Добавить AggregationManager в Server когда он будет интегрирован
+	// if s.aggregationManager != nil && s.aggregationManager.IsRunning() {
+	// 	if err := s.aggregationManager.Stop(); err != nil {
+	// 		log.Printf("Ошибка при остановке агрегации: %v", err)
+	// 	}
+	// }
+
+	// Получаем задачу агрегации
+	task, err := s.db.GetAggregationTaskByID(activeTaskID)
+	if err != nil {
+		http.Error(w, "Ошибка при получении задачи агрегации: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Генерируем файлы результатов агрегации
+	var outputPaths []string
+
+	// Генерируем файл L01 (всегда нужен)
+	l01Path, err := s.fileManager.GenerateAggregationL01OutputFile(s.db, activeTaskID)
+	if err != nil {
+		log.Printf("Ошибка при создании файла L01: %v", err)
+		// Не прерываем выполнение, возможно L02 получится создать
+	} else {
+		outputPaths = append(outputPaths, l01Path)
+		log.Printf("Создан файл результатов L01: %s", l01Path)
+	}
+
+	// Генерируем файл L02 (для полной агрегации)
+	if task.Level == "full" {
+		l02Path, err := s.fileManager.GenerateAggregationL02OutputFile(s.db, activeTaskID)
+		if err != nil {
+			log.Printf("Ошибка при создании файла L02: %v", err)
+			// Не критично, L01 может быть достаточно
+		} else {
+			outputPaths = append(outputPaths, l02Path)
+			log.Printf("Создан файл результатов L02: %s", l02Path)
+		}
+	}
+
+	// Проверяем что хотя бы один файл создан
+	if len(outputPaths) == 0 {
+		http.Error(w, "Не удалось создать ни одного файла результатов", http.StatusInternalServerError)
+		return
+	}
+
+	// Обновляем статус задачи агрегации
+	task.Status = "completed"
+	if err := s.db.UpdateAggregationTask(task); err != nil {
+		http.Error(w, "Ошибка при обновлении задачи агрегации: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	// Удаляем активную задачу агрегации
+	if err := s.db.ClearActiveAggregationTask(); err != nil {
+		log.Printf("Ошибка при удалении активной задачи агрегации: %v", err)
+	}
+
+	log.Printf("Задача агрегации завершена. Создано файлов: %d", len(outputPaths))
+
+	// Перенаправляем на страницу заданий агрегации
+	http.Redirect(w, r, "/aggregation-tasks", http.StatusSeeOther)
 }
 
 // handleSettingsPage обрабатывает запрос на страницу настроек

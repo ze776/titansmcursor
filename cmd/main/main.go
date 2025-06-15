@@ -67,8 +67,18 @@ func main() {
 		log,
 	)
 
+	// Создаем менеджер агрегации
+	aggregationManager := service.NewAggregationManager(
+		database,
+		cfg.CameraAddress,
+		cfg.CameraScanCommand,
+		cfg.CameraAnswerNoRead,
+		cfg.PrinterAddress,
+		log,
+	)
+
 	// Запускаем веб-сервер
-	server := web.NewServer(database, fileManager, scannerManager, settingsManager, log)
+	server := web.NewServer(database, fileManager, scannerManager, aggregationManager, settingsManager, log)
 	log.Infof("Сервер запущен на http://localhost:%s", cfg.ServerPort)
 	if err := server.Start(":" + cfg.ServerPort); err != nil {
 		log.Fatalf("Ошибка запуска сервера: %v", err)

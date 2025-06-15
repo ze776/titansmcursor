@@ -5,6 +5,157 @@ import "ezline/internal/models"
 import "ezline/internal/types"
 import "fmt"
 
+// Шаблон для активной задачи агрегации
+templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
+	@Base("Активная задача агрегации") {
+		if task != nil {
+			<div class="bg-white shadow-md rounded-lg p-6">
+				<h1 class="text-2xl font-bold mb-4">Активная задача агрегации</h1>
+
+				<!-- Информация о задаче агрегации -->
+				<div class="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+					<div>
+						<p class="text-sm font-bold text-gray-500">ID документа</p>
+						<p class="font-mono">{task.ID}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">GTIN</p>
+						<p>{task.GTIN}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">Название продукта</p>
+						<p>{task.GTINName}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">Партия</p>
+						<p>{task.Batch}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">Уровень агрегации</p>
+						<p>{task.Level}</p>
+					</div>
+					<div>
+						<p class="text-sm font-bold text-gray-500">Режим</p>
+						<p>{task.Mode}</p>
+					</div>
+				</div>
+
+				<!-- Прогресс агрегации с автообновлением -->
+				<div class="mb-6" id="progress-bar" hx-get="/active/progress" hx-trigger="load, every 2s" hx-swap="innerHTML">
+					@AggregationProgressBar(task.L00All, processedCount)
+				</div>
+
+				<!-- Агрегация -->
+				<div class="mb-6">
+					<h2 class="text-lg font-bold mb-2">Агрегация</h2>
+					<div
+						id="scanner-status"
+						class="p-4 mb-4 bg-green-100 text-green-800 rounded-md"
+						hx-get="/active/status"
+						hx-trigger="load, every 2s"
+						hx-swap="innerHTML"
+					>
+						Загрузка статуса агрегации...
+					</div>
+
+					<div 
+						id="scanner-button" 
+						hx-get="/active/scan/button" 
+						hx-trigger="load, every 2s" 
+						hx-swap="innerHTML"
+					>
+						Загрузка кнопки...
+					</div>
+				</div>
+
+				<!-- Последнее сканирование -->
+				<div class="mb-6" id="last-scan" hx-get="/active/last-scan" hx-trigger="load, every 2s" hx-swap="innerHTML">
+					<h2 class="text-lg font-bold mb-2">Последнее сканирование</h2>
+					<div class="p-4 bg-gray-100 rounded-md">
+						Ожидание данных...
+					</div>
+				</div>
+
+				<!-- Статистика агрегации -->
+				<div class="mb-6">
+					<h2 class="text-lg font-bold mb-2">Статистика агрегации</h2>
+					<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+						<div class="p-3 bg-blue-50 rounded-md">
+							<p class="text-sm font-bold text-blue-600">L00 обработано</p>
+							<p class="text-xl font-bold">{fmt.Sprintf("%d / %d", task.L00Processed, task.L00All)}</p>
+						</div>
+						<div class="p-3 bg-green-50 rounded-md">
+							<p class="text-sm font-bold text-green-600">L01 создано</p>
+							<p class="text-xl font-bold">{fmt.Sprintf("%d / %d", task.L01Created, task.L01All)}</p>
+						</div>
+						if task.Level == "full" {
+							<div class="p-3 bg-purple-50 rounded-md">
+								<p class="text-sm font-bold text-purple-600">L02 создано</p>
+								<p class="text-xl font-bold">{fmt.Sprintf("%d / %d", task.L02Created, task.L02All)}</p>
+							</div>
+						}
+						<div class="p-3 bg-gray-50 rounded-md">
+							<p class="text-sm font-bold text-gray-600">Прогресс</p>
+							<p class="text-xl font-bold">{fmt.Sprintf("%.1f%%", task.GetProgressPercent())}</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- Проблемные коды -->
+				<div class="mb-6" id="rejected-codes" hx-get="/active/rejected-codes" hx-trigger="load, every 5s" hx-swap="innerHTML">
+					<h2 class="text-lg font-bold mb-2">Проблемные коды</h2>
+					<div class="p-4 bg-gray-100 rounded-md">
+						Загрузка данных...
+					</div>
+				</div>
+
+				<!-- Кнопка завершения задания агрегации -->
+				<div class="mt-8">
+					<form method="post" action="/active/complete" onsubmit="return confirm('Вы уверены, что хотите завершить задание агрегации?');">
+						<button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded hover:bg-gray-900">
+							Завершить задание агрегации
+						</button>
+					</form>
+				</div>
+			</div>
+		} else {
+			<div class="bg-white shadow-md rounded-lg p-6">
+				<h1 class="text-2xl font-bold mb-4">Нет активного задания агрегации</h1>
+				<p class="mb-4">На данный момент нет активного задания агрегации. Перейдите к списку заданий, чтобы запустить новое.</p>
+				<a href="/tasks" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+					Перейти к заданиям агрегации
+				</a>
+			</div>
+		}
+	}
+}
+
+// Отдельный компонент для прогресс-бара агрегации
+templ AggregationProgressBar(totalCodes int, processedCount int) {
+	<h2 class="text-lg font-bold mb-2">Прогресс агрегации</h2>
+	<div class="w-full bg-gray-200 rounded-full h-4 mb-2">
+		if totalCodes > 0 {
+			<div
+				class="bg-blue-600 h-4 rounded-full transition-all duration-300 ease-in-out"
+				style={fmt.Sprintf("width: %d%%", processedCount * 100 / totalCodes)}
+			></div>
+		} else {
+			<div
+				class="bg-blue-600 h-4 rounded-full transition-all duration-300 ease-in-out"
+				style="width: 0%"
+			></div>
+		}
+	</div>
+	<div class="flex justify-between text-sm text-gray-600">
+		<span>Обработано: {fmt.Sprintf("%d из %d", processedCount, totalCodes)}</span>
+		if totalCodes > 0 {
+			<span>{fmt.Sprintf("%d%%", processedCount * 100 / totalCodes)}</span>
+		} else {
+			<span>0%</span>
+		}
+	</div>
+}
+
 templ ActiveTask(task *models.Task, scannedCount int) {
     @Base("Активное задание") {
         if task != nil {
@@ -210,5 +361,37 @@ templ RejectedCodes(rejectedCodes []types.RejectedCodeData) {
 		<div class="p-4 bg-gray-100 rounded-md">
 			Проблемных кодов пока нет
 		</div>
+	}
+}
+
+// Компонент для обновления статуса агрегации
+templ AggregationStatus(isRunning bool) {
+	if isRunning {
+		<div class="flex items-center">
+			<div class="w-3 h-3 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+			<span>Агрегация активна и ожидает продукты</span>
+		</div>
+	} else {
+		<div class="flex items-center">
+			<div class="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+			<span>Агрегация остановлена</span>
+		</div>
+	}
+}
+
+// Компонент для единой кнопки управления агрегацией
+templ AggregationButton(isRunning bool) {
+	if isRunning {
+		<form hx-post="/active/scan/stop" hx-swap="innerHTML" hx-target="#scanner-button" class="inline-block">
+			<button type="submit" class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700">
+				Остановить агрегацию
+			</button>
+		</form>
+	} else {
+		<form hx-post="/active/scan/start" hx-swap="innerHTML" hx-target="#scanner-button" class="inline-block">
+			<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+				Начать агрегацию
+			</button>
+		</form>
 	}
 }

@@ -583,3 +583,123 @@ func (m *FileManager) ProcessAggregationFileToDatabase(filePath string, database
 	m.logger.Infof("Обработка файла агрегации завершена успешно. Задача: %s, кодов: %d", task.ID, len(codes))
 	return task.ID, len(codes), nil
 }
+
+// GenerateAggregationL01OutputFile генерирует выходной файл агрегации L01 из базы данных
+func (m *FileManager) GenerateAggregationL01OutputFile(database *db.Database, taskID string) (string, error) {
+	m.logger.Infof("Генерирую выходной файл агрегации L01 для задачи: %s", taskID)
+
+	// 1. Получаем задачу агрегации
+	task, err := database.GetAggregationTaskByID(taskID)
+	if err != nil {
+		return "", fmt.Errorf("ошибка получения задачи: %v", err)
+	}
+
+	// 2. Получаем все коды агрегации для задачи
+	allCodes, err := database.GetAggregationCodesByTaskID(taskID)
+	if err != nil {
+		return "", fmt.Errorf("ошибка получения кодов: %v", err)
+	}
+
+	// 3. Группируем коды по уровням
+	l00Codes := make(map[int][]string) // map[parentL01ID][]l00Codes
+	l01Codes := make(map[int]string)   // map[l01ID]l01Code
+
+	for _, code := range allCodes {
+		switch code.Level {
+		case "l_00":
+			if code.ParentCodeID != nil {
+				l00Codes[*code.ParentCodeID] = append(l00Codes[*code.ParentCodeID], code.Code)
+			}
+		case "l_01":
+			if code.Status == "used" {
+				l01Codes[code.ID] = code.Code
+			}
+		}
+	}
+
+	// 4. Создаем структуру для генерации файла
+	l01Aggregates := make(map[string][]string)
+	for l01ID, l01Code := range l01Codes {
+		if l00CodesForL01, exists := l00Codes[l01ID]; exists {
+			l01Aggregates[l01Code] = l00CodesForL01
+		}
+	}
+
+	m.logger.Infof("Найдено агрегатов L01: %d", len(l01Aggregates))
+	for l01Code, l00List := range l01Aggregates {
+		m.logger.Debugf("L01 %s: %d кодов L00", l01Code, len(l00List))
+	}
+
+	// 5. Генерируем файл
+	if len(l01Aggregates) > 0 {
+		outputPath, err := m.GenerateAggregationLvl1File(task, l01Aggregates)
+		if err != nil {
+			return "", fmt.Errorf("ошибка генерации файла L01: %v", err)
+		}
+		m.logger.Infof("Выходной файл L01 создан: %s", outputPath)
+		return outputPath, nil
+	} else {
+		m.logger.Warn("Нет данных для генерации файла L01 (агрегаты L01 не найдены)")
+		return "", fmt.Errorf("нет данных для генерации файла L01")
+	}
+}
+
+// GenerateAggregationL02OutputFile генерирует выходной файл агрегации L02 из базы данных
+func (m *FileManager) GenerateAggregationL02OutputFile(database *db.Database, taskID string) (string, error) {
+	m.logger.Infof("Генерирую выходной файл агрегации L02 для задачи: %s", taskID)
+
+	// 1. Получаем задачу агрегации
+	task, err := database.GetAggregationTaskByID(taskID)
+	if err != nil {
+		return "", fmt.Errorf("ошибка получения задачи: %v", err)
+	}
+
+	// 2. Получаем все коды агрегации для задачи
+	allCodes, err := database.GetAggregationCodesByTaskID(taskID)
+	if err != nil {
+		return "", fmt.Errorf("ошибка получения кодов: %v", err)
+	}
+
+	// 3. Группируем коды по уровням для L02
+	l01Codes := make(map[int][]string) // map[parentL02ID][]l01Codes
+	l02Codes := make(map[int]string)   // map[l02ID]l02Code
+
+	for _, code := range allCodes {
+		switch code.Level {
+		case "l_01":
+			if code.Status == "used" && code.ParentCodeID != nil {
+				l01Codes[*code.ParentCodeID] = append(l01Codes[*code.ParentCodeID], code.Code)
+			}
+		case "l_02":
+			if code.Status == "used" {
+				l02Codes[code.ID] = code.Code
+			}
+		}
+	}
+
+	// 4. Создаем структуру для генерации файла L02
+	l02Aggregates := make(map[string][]string)
+	for l02ID, l02Code := range l02Codes {
+		if l01CodesForL02, exists := l01Codes[l02ID]; exists {
+			l02Aggregates[l02Code] = l01CodesForL02
+		}
+	}
+
+	m.logger.Infof("Найдено агрегатов L02: %d", len(l02Aggregates))
+	for l02Code, l01List := range l02Aggregates {
+		m.logger.Debugf("L02 %s: %d кодов L01", l02Code, len(l01List))
+	}
+
+	// 5. Генерируем файл L02
+	if len(l02Aggregates) > 0 {
+		outputPath, err := m.GenerateAggregationLvl2File(task, l02Aggregates)
+		if err != nil {
+			return "", fmt.Errorf("ошибка генерации файла L02: %v", err)
+		}
+		m.logger.Infof("Выходной файл L02 создан: %s", outputPath)
+		return outputPath, nil
+	} else {
+		m.logger.Warn("Нет данных для генерации файла L02 (агрегаты L02 не найдены)")
+		return "", fmt.Errorf("нет данных для генерации файла L02")
+	}
+}

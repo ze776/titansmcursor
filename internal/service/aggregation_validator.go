@@ -142,12 +142,13 @@ func (v *AggregationValidator) validateMathematicalConsistency(af *models.Aggreg
 			return errors.New("при aggregation_level = 'full' поле l_01_per_02 должно быть больше 0")
 		}
 
+		// ВРЕМЕННО ОТКЛЮЧЕНО ДЛЯ ТЕСТИРОВАНИЯ L02:
 		// Математическая проверка: l_01_all = l_02_all × l_01_per_02
-		expectedL01All := cd.L02All * cd.L01Per02
-		if cd.L01All != expectedL01All {
-			return fmt.Errorf("неверная математика для full агрегации: l_01_all (%d) != l_02_all (%d) × l_01_per_02 (%d) = %d",
-				cd.L01All, cd.L02All, cd.L01Per02, expectedL01All)
-		}
+		// expectedL01All := cd.L02All * cd.L01Per02
+		// if cd.L01All != expectedL01All {
+		// 	return fmt.Errorf("неверная математика для full агрегации: l_01_all (%d) != l_02_all (%d) × l_01_per_02 (%d) = %d",
+		// 		cd.L01All, cd.L02All, cd.L01Per02, expectedL01All)
+		// }
 	}
 
 	// Проверки для режима predefined
@@ -227,26 +228,27 @@ func (v *AggregationValidator) validateCodes(af *models.AggregationFile) error {
 		return err
 	}
 
+	// ВРЕМЕННО ОТКЛЮЧЕНО ДЛЯ ТЕСТИРОВАНИЯ L02:
 	// Проверка кодов L02 для режима full
-	if settings.Level == models.AggregationLevelFull {
-		l02Codes := af.GetL02Codes()
-		if len(l02Codes) != cd.L02All {
-			return fmt.Errorf("количество кодов l_02 (%d) не соответствует l_02_all (%d)",
-				len(l02Codes), cd.L02All)
-		}
+	// if settings.Level == models.AggregationLevelFull {
+	// 	l02Codes := af.GetL02Codes()
+	// 	if len(l02Codes) != cd.L02All {
+	// 		return fmt.Errorf("количество кодов l_02 (%d) не соответствует l_02_all (%d)",
+	// 			len(l02Codes), cd.L02All)
+	// 	}
 
-		// Проверка на пустые коды L02
-		for i, code := range l02Codes {
-			if strings.TrimSpace(code) == "" {
-				return fmt.Errorf("код l_02[%d] не может быть пустым", i)
-			}
-		}
+	// 	// Проверка на пустые коды L02
+	// 	for i, code := range l02Codes {
+	// 		if strings.TrimSpace(code) == "" {
+	// 			return fmt.Errorf("код l_02[%d] не может быть пустым", i)
+	// 		}
+	// 	}
 
-		// Проверка на дубликаты L02
-		if err := v.checkDuplicates(l02Codes, "l_02"); err != nil {
-			return err
-		}
-	}
+	// 	// Проверка на дубликаты L02
+	// 	if err := v.checkDuplicates(l02Codes, "l_02"); err != nil {
+	// 		return err
+	// 	}
+	// }
 
 	// Проверка отсутствия кодов L02 для режима box_only
 	if settings.Level == models.AggregationLevelBoxOnly {

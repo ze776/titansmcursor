@@ -22,61 +22,23 @@ func clearAggregationData(database *db.Database, logger logger.Logger) error {
 	return nil
 }
 
-// generateAggregationOutputFile генерирует выходной файл агрегации L01
+// generateAggregationOutputFile генерирует выходной файл агрегации L01 (используя FileManager)
 func generateAggregationOutputFile(database *db.Database, fileManager *service.FileManager, taskID string, logger logger.Logger) error {
-	// 1. Получаем задачу агрегации
-	task, err := database.GetAggregationTaskByID(taskID)
+	outputPath, err := fileManager.GenerateAggregationL01OutputFile(database, taskID)
 	if err != nil {
-		return fmt.Errorf("ошибка получения задачи: %v", err)
+		return fmt.Errorf("ошибка генерации файла L01: %v", err)
 	}
+	fmt.Printf("✅ Выходной файл L01 создан: %s\n", outputPath)
+	return nil
+}
 
-	// 2. Получаем все коды агрегации для задачи
-	allCodes, err := database.GetAggregationCodesByTaskID(taskID)
+// generateAggregationL02OutputFile генерирует выходной файл агрегации L02 (используя FileManager)
+func generateAggregationL02OutputFile(database *db.Database, fileManager *service.FileManager, taskID string, logger logger.Logger) error {
+	outputPath, err := fileManager.GenerateAggregationL02OutputFile(database, taskID)
 	if err != nil {
-		return fmt.Errorf("ошибка получения кодов: %v", err)
+		return fmt.Errorf("ошибка генерации файла L02: %v", err)
 	}
-
-	// 3. Группируем коды по уровням
-	l00Codes := make(map[int][]string) // map[parentL01ID][]l00Codes
-	l01Codes := make(map[int]string)   // map[l01ID]l01Code
-
-	for _, code := range allCodes {
-		switch code.Level {
-		case "l_00":
-			if code.ParentCodeID != nil {
-				l00Codes[*code.ParentCodeID] = append(l00Codes[*code.ParentCodeID], code.Code)
-			}
-		case "l_01":
-			if code.Status == "used" {
-				l01Codes[code.ID] = code.Code
-			}
-		}
-	}
-
-	// 4. Создаем структуру для генерации файла
-	l01Aggregates := make(map[string][]string)
-	for l01ID, l01Code := range l01Codes {
-		if l00CodesForL01, exists := l00Codes[l01ID]; exists {
-			l01Aggregates[l01Code] = l00CodesForL01
-		}
-	}
-
-	fmt.Printf("📊 Найдено агрегатов L01: %d\n", len(l01Aggregates))
-	for l01Code, l00List := range l01Aggregates {
-		fmt.Printf("   📦 %s: %d кодов L00\n", l01Code, len(l00List))
-	}
-
-	// 5. Генерируем файл
-	if len(l01Aggregates) > 0 {
-		outputPath, err := fileManager.GenerateAggregationLvl1File(task, l01Aggregates)
-		if err != nil {
-			return fmt.Errorf("ошибка генерации файла: %v", err)
-		}
-		fmt.Printf("✅ Выходной файл создан: %s\n", outputPath)
-	} else {
-		fmt.Println("⚠️ Нет данных для генерации файла (агрегаты L01 не найдены)")
-	}
-
+	fmt.Printf("✅ Выходной файл L02 создан: %s\n", outputPath)
 	return nil
 }
 
@@ -179,6 +141,12 @@ func main() {
 	fmt.Println("📄 Генерация выходного файла агрегации L01...")
 	if err := generateAggregationOutputFile(database, fileManager, taskID, appLogger); err != nil {
 		log.Printf("❌ Ошибка генерации выходного файла: %v", err)
+	}
+
+	// ШАГ 6: Генерируем выходной файл агрегации L02
+	fmt.Println("📄 Генерация выходного файла агрегации L02...")
+	if err := generateAggregationL02OutputFile(database, fileManager, taskID, appLogger); err != nil {
+		log.Printf("❌ Ошибка генерации выходного файла L02: %v", err)
 	}
 
 	fmt.Println("🎉 Тест завершен!")

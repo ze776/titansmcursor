@@ -12,42 +12,44 @@ import (
 
 // Server представляет веб-сервер
 type Server struct {
-	db              *db.Database
-	dataDir         string
-	fileManager     *service.FileManager
-	scannerManager  *service.ScannerManager
-	settingsManager *service.SettingsManager
-	logger          logger.Logger
+	db                 *db.Database
+	dataDir            string
+	fileManager        *service.FileManager
+	scannerManager     *service.ScannerManager
+	aggregationManager *service.AggregationManager
+	settingsManager    *service.SettingsManager
+	logger             logger.Logger
 }
 
 // NewServer создает новый веб-сервер
-func NewServer(database *db.Database, fileManager *service.FileManager, scannerManager *service.ScannerManager, settingsManager *service.SettingsManager, log logger.Logger) *Server {
+func NewServer(database *db.Database, fileManager *service.FileManager, scannerManager *service.ScannerManager, aggregationManager *service.AggregationManager, settingsManager *service.SettingsManager, log logger.Logger) *Server {
 	return &Server{
-		db:              database,
-		fileManager:     fileManager,
-		scannerManager:  scannerManager,
-		settingsManager: settingsManager,
-		logger:          log.WithFields(logger.Field{Key: "component", Value: "web"}),
+		db:                 database,
+		fileManager:        fileManager,
+		scannerManager:     scannerManager,
+		aggregationManager: aggregationManager,
+		settingsManager:    settingsManager,
+		logger:             log.WithFields(logger.Field{Key: "component", Value: "web"}),
 	}
 }
 
 // Start запускает веб-сервер на указанном адресе
 func (s *Server) Start(addr string) error {
-	// Регистрируем обработчики
+	// Регистрируем обработчики для агрегации
 	http.HandleFunc("/", s.handleHome)
-	http.HandleFunc("/tasks", s.handleTasks)
-	http.HandleFunc("/tasks/", s.handleTasksWithID)
-	http.HandleFunc("/tasks/create", s.handleCreateTask)
-	http.HandleFunc("/files/list", s.handleFilesList)
-	http.HandleFunc("/active", s.handleActiveTask)
-	http.HandleFunc("/active/status", s.handleScannerStatus)
-	http.HandleFunc("/active/progress", s.handleProgressBar)
-	http.HandleFunc("/active/scan/button", s.handleScannerButton)
-	http.HandleFunc("/active/last-scan", s.handleLastScan)
-	http.HandleFunc("/active/rejected-codes", s.handleRejectedCodes)
-	http.HandleFunc("/active/scan/start", s.handleStartScanning)
-	http.HandleFunc("/active/scan/stop", s.handleStopScanning)
-	http.HandleFunc("/active/complete", s.handleCompleteTask)
+	http.HandleFunc("/tasks", s.handleAggregationTasks)                  // Список задач агрегации
+	http.HandleFunc("/tasks/", s.handleAggregationTasksWithID)           // Конкретная задача агрегации
+	http.HandleFunc("/tasks/create", s.handleCreateAggregationTask)      // Создание задачи агрегации
+	http.HandleFunc("/files/list", s.handleAggregationFilesList)         // Список файлов агрегации
+	http.HandleFunc("/active", s.handleActiveAggregationTask)            // Активная задача агрегации
+	http.HandleFunc("/active/status", s.handleAggregationStatus)         // Статус агрегации
+	http.HandleFunc("/active/progress", s.handleAggregationProgressBar)  // Прогресс агрегации
+	http.HandleFunc("/active/scan/button", s.handleAggregationButton)    // Кнопка старт/стоп агрегации
+	http.HandleFunc("/active/last-scan", s.handleLastAggregationScan)    // Последнее сканирование
+	http.HandleFunc("/active/rejected-codes", s.handleRejectedCodes)     // Проблемные коды (оставляем как есть)
+	http.HandleFunc("/active/scan/start", s.handleStartAggregation)      // Запуск агрегации
+	http.HandleFunc("/active/scan/stop", s.handleStopAggregation)        // Остановка агрегации
+	http.HandleFunc("/active/complete", s.handleCompleteAggregationTask) // Завершение задачи агрегации
 
 	// Добавляем маршруты для настроек
 	http.HandleFunc("/settings", s.handleSettingsPage)          // Для отображения страницы
