@@ -7,7 +7,7 @@
 	<document_id>3fc4a662-46bd-11f0-a20f-e9dbffb879f4</document_id>
 	<gtin_N>Вода "Ветлуга" газированная 1.5 л ПЭТ </gtin_N>
 	<gtin>04680156410142</gtin>
-	<line_id>c4f0fe93-41c6-11f0-a20f-e9dbffb879f4</line_id>
+	<line_id>test-line-id</line_id>
 	<code_division>
 		<l_00_all>480</l_00_all>
 		<l_01_all>80</l_01_all>

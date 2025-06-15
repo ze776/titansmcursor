@@ -46,6 +46,7 @@ type SerializationFile struct {
 type AggregationLvl1File struct {
 	XMLName    xml.Name `xml:"Document"`
 	DocumentID string   `xml:"document_id"`
+	LineID     string   `xml:"line_id"`
 	GTIN       string   `xml:"gtin"`
 	Data       string   `xml:"data"`
 	Batch      string   `xml:"batch"`
@@ -62,6 +63,7 @@ type AggregationLvl1File struct {
 type AggregationLvl2File struct {
 	XMLName    xml.Name `xml:"Document"`
 	DocumentID string   `xml:"document_id"`
+	LineID     string   `xml:"line_id"`
 	GTIN       string   `xml:"gtin"`
 	Data       string   `xml:"data"`
 	Batch      string   `xml:"batch"`
@@ -389,6 +391,7 @@ func (m *FileManager) GenerateAggregationLvl1File(task *models.AggregationTask, 
 	// Создаем структуру файла согласно документации
 	lvl1File := AggregationLvl1File{
 		DocumentID: task.DocumentID,
+		LineID:     task.LineID,
 		GTIN:       task.GTIN,
 		Data:       task.Data,
 		Batch:      task.Batch,
@@ -446,6 +449,7 @@ func (m *FileManager) GenerateAggregationLvl2File(task *models.AggregationTask, 
 	// Создаем структуру файла согласно документации
 	lvl2File := AggregationLvl2File{
 		DocumentID: task.DocumentID,
+		LineID:     task.LineID,
 		GTIN:       task.GTIN,
 		Data:       task.Data,
 		Batch:      task.Batch,

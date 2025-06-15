@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Document>
   <document_id>test-valid-aggregation-123</document_id>
+  <line_id>test-line-id</line_id>
   <gtin>04680156410999</gtin>
   <data>11.06.2025</data>
   <batch>11062025</batch>

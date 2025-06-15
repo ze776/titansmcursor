@@ -371,7 +371,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Document>
     <document_id>6d3e0de8-bdb0-4311-8b79-b4665f6e893f</document_id>
-    <gitin>04607030352565</gitin>
+    <gtin>04607030352565</gtin>
     <data>17.04.2025</data>
     <batch>17042025</batch>
     <pack_content>

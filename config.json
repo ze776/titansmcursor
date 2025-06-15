@@ -3,7 +3,7 @@
   "incoming_dir": "data\\incoming",
   "outgoing_dir": "data\\outgoing",
   "archive_dir": "data\\archive",
-  "line_id": "c4f0fe93-41c6-11f0-a20f-e9dbffb879f4",
+  "line_id": "698be13a-3ada-11f0-ae19-005056aed1c1",
   "server_port": "8080",
   "camera_address": "192.168.1.178:2001",
   "camera_scan_command": " ",
