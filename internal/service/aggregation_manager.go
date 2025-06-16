@@ -38,6 +38,11 @@ type AggregationManager struct {
 	// Резервирование кода L02 (паллета)
 	reservedL02Code *models.AggregationCode // Зарезервированный код L02 для текущей паллеты
 	l01CountInL02   int                     // Количество коробок L01 в текущей паллете L02
+
+	// Последняя напечатанная этикетка (для повторной печати)
+	lastPrintedLabel     string // Содержимое последней этикетки (готовая для принтера)
+	lastPrintedLabelType string // Тип последней этикетки: "L01" или "L02"
+	lastPrintedCode      string // Код последней этикетки
 }
 
 // NewAggregationManager создает новый менеджер агрегации
@@ -455,6 +460,12 @@ func (m *AggregationManager) printL01Label(l01Code, productName string) error {
 		return nil
 	}
 
+	// Сохраняем последнюю напечатанную этикетку для повторной печати
+	m.lastPrintedLabel = filledTemplate
+	m.lastPrintedLabelType = "L01"
+	m.lastPrintedCode = l01Code
+	m.logger.Infof("💾 Сохранена последняя этикетка L01 для повторной печати: %s", l01Code)
+
 	m.logger.Infof("✅ Этикетка L01 успешно отправлена на печать: %s", l01Code)
 	return nil
 }
@@ -723,11 +734,21 @@ func (m *AggregationManager) performL02LabelPrint() error {
 	filledTemplate := labelData.FillTemplate(template)
 	m.logger.Infof("Шаблон заполнен данными, размер: %d байт", len(filledTemplate))
 
+	// Задержка 2 секунды перед печатью этикетки L02
+	m.logger.Infof("⏳ Ожидание 2 секунды перед печатью этикетки L02...")
+	time.Sleep(2 * time.Second)
+
 	// Отправляем на печать
 	if err := m.printer.Print(filledTemplate); err != nil {
 		m.logger.Errorf("Ошибка печати этикетки L02: %v", err)
 		return nil
 	}
+
+	// Сохраняем последнюю напечатанную этикетку для повторной печати
+	m.lastPrintedLabel = filledTemplate
+	m.lastPrintedLabelType = "L02"
+	m.lastPrintedCode = m.reservedL02Code.Code
+	m.logger.Infof("💾 Сохранена последняя этикетка L02 для повторной печати: %s", m.reservedL02Code.Code)
 
 	// Обновляем статус кода L02 на "used"
 	if err := m.db.UpdateAggregationCodeStatus(m.reservedL02Code.ID, models.AggregationCodeStatusUsed); err != nil {
@@ -749,4 +770,43 @@ func (m *AggregationManager) performL02LabelPrint() error {
 
 	m.logger.Infof("✅ Этикетка L02 успешно отправлена на печать: %s", m.reservedL02Code.Code)
 	return nil
+}
+
+// ReprintLastLabel повторно печатает последнюю этикетку
+func (m *AggregationManager) ReprintLastLabel() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	// Проверяем что есть сохраненная этикетка
+	if m.lastPrintedLabel == "" {
+		return fmt.Errorf("нет сохраненной этикетки для повторной печати")
+	}
+
+	// Проверяем подключение к принтеру
+	if m.printer == nil {
+		return fmt.Errorf("принтер не инициализирован")
+	}
+
+	m.logger.Infof("🔄 Повторная печать последней этикетки %s: %s", m.lastPrintedLabelType, m.lastPrintedCode)
+
+	// Отправляем на печать
+	if err := m.printer.Print(m.lastPrintedLabel); err != nil {
+		m.logger.Errorf("❌ Ошибка повторной печати этикетки %s: %v", m.lastPrintedLabelType, err)
+		return fmt.Errorf("ошибка печати: %v", err)
+	}
+
+	m.logger.Infof("✅ Последняя этикетка %s успешно переиздана: %s", m.lastPrintedLabelType, m.lastPrintedCode)
+	return nil
+}
+
+// GetLastPrintedLabelInfo возвращает информацию о последней напечатанной этикетке
+func (m *AggregationManager) GetLastPrintedLabelInfo() (labelType, code string, hasLabel bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if m.lastPrintedLabel == "" {
+		return "", "", false
+	}
+
+	return m.lastPrintedLabelType, m.lastPrintedCode, true
 }

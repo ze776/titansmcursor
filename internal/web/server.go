@@ -33,8 +33,30 @@ func NewServer(database *db.Database, fileManager *service.FileManager, scannerM
 	}
 }
 
+// initializeActiveTasks инициализирует активные задачи при старте сервера
+func (s *Server) initializeActiveTasks() {
+	s.logger.Info("Инициализация активных задач...")
+
+	// Загружаем активную задачу агрегации, если есть
+	activeAggregationTaskID, err := s.db.GetActiveAggregationTask()
+	if err != nil {
+		s.logger.Errorf("Ошибка при получении активной задачи агрегации: %v", err)
+		return
+	}
+
+	if activeAggregationTaskID != "" {
+		s.logger.Infof("Найдена активная задача агрегации: %s", activeAggregationTaskID)
+		s.aggregationManager.SetTaskID(activeAggregationTaskID)
+		s.logger.Info("Активная задача агрегации установлена в AggregationManager")
+	} else {
+		s.logger.Info("Активная задача агрегации не найдена")
+	}
+}
+
 // Start запускает веб-сервер на указанном адресе
 func (s *Server) Start(addr string) error {
+	// Инициализируем активные задачи при старте
+	s.initializeActiveTasks()
 	// Регистрируем обработчики для агрегации
 	http.HandleFunc("/", s.handleHome)
 	http.HandleFunc("/tasks", s.handleAggregationTasks)                  // Список задач агрегации
@@ -47,6 +69,9 @@ func (s *Server) Start(addr string) error {
 	http.HandleFunc("/active/scan/button", s.handleAggregationButton)    // Кнопка старт/стоп агрегации
 	http.HandleFunc("/active/last-scan", s.handleLastAggregationScan)    // Последнее сканирование
 	http.HandleFunc("/active/rejected-codes", s.handleRejectedCodes)     // Проблемные коды (оставляем как есть)
+	http.HandleFunc("/active/stats", s.handleAggregationStats)           // Статистика агрегации
+	http.HandleFunc("/active/reprint-label", s.handleReprintLastLabel)   // Повторная печать последней этикетки
+	http.HandleFunc("/active/reprint-button", s.handleReprintButton)     // Кнопка повторной печати
 	http.HandleFunc("/active/scan/start", s.handleStartAggregation)      // Запуск агрегации
 	http.HandleFunc("/active/scan/stop", s.handleStopAggregation)        // Остановка агрегации
 	http.HandleFunc("/active/complete", s.handleCompleteAggregationTask) // Завершение задачи агрегации
