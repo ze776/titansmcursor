@@ -71,8 +71,35 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 				<!-- Повторная печать последней этикетки -->
 				<div class="mb-6">
 					<h2 class="text-lg font-bold mb-2">Повторная печать</h2>
-					<div id="reprint-button" hx-get="/active/reprint-button" hx-trigger="load, every 5s" hx-swap="innerHTML">
-						Загрузка кнопки повтора...
+					
+					<!-- Печать последней этикетки -->
+					<div class="mb-4">
+						<h3 class="text-md font-semibold mb-2">Последняя этикетка</h3>
+						<div id="reprint-button" hx-get="/active/reprint-button" hx-trigger="load, every 5s" hx-swap="innerHTML">
+							Загрузка кнопки повтора...
+						</div>
+					</div>
+					
+					<!-- Печать по L00 коду -->
+					<div class="mb-4">
+						<h3 class="text-md font-semibold mb-2">Печать по L00 коду</h3>
+						<div class="flex gap-2">
+							<input 
+								type="text" 
+								id="l00-code-input"
+								placeholder="Введите L00 код (например: 01...)" 
+								class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+								maxlength="50"
+							/>
+							<button 
+								type="button"
+								onclick="reprintByL00Code()"
+								class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 whitespace-nowrap"
+							>
+								Печать L01
+							</button>
+						</div>
+						<div id="reprint-l00-result" class="mt-2 text-sm"></div>
 					</div>
 				</div>
 
@@ -435,3 +462,50 @@ templ ReprintButton(hasLabel bool, labelType, code string) {
 		</div>
 	}
 }
+
+<script>
+function reprintByL00Code() {
+	const input = document.getElementById('l00-code-input');
+	const result = document.getElementById('reprint-l00-result');
+	const l00Code = input.value.trim();
+	
+	if (!l00Code) {
+		result.className = 'mt-2 text-sm text-red-600';
+		result.textContent = 'Введите L00 код';
+		return;
+	}
+	
+	result.className = 'mt-2 text-sm text-blue-600';
+	result.textContent = 'Печатаем...';
+	
+	fetch('/active/reprint-by-l00', {
+		method: 'POST',
+		headers: {
+			'Content-Type': 'application/json',
+		},
+		body: JSON.stringify({ l00Code: l00Code })
+	})
+	.then(response => response.json())
+	.then(data => {
+		if (data.success) {
+			result.className = 'mt-2 text-sm text-green-600';
+			result.textContent = `✅ Этикетка напечатана: ${data.l01Code}`;
+			input.value = '';
+		} else {
+			result.className = 'mt-2 text-sm text-red-600';
+			result.textContent = `❌ Ошибка: ${data.error}`;
+		}
+	})
+	.catch(error => {
+		result.className = 'mt-2 text-sm text-red-600';
+		result.textContent = `❌ Ошибка сети: ${error}`;
+	});
+}
+
+// Обработка Enter в поле ввода
+document.getElementById('l00-code-input').addEventListener('keypress', function(e) {
+	if (e.key === 'Enter') {
+		reprintByL00Code();
+	}
+});
+</script>

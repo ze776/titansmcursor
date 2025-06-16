@@ -427,8 +427,7 @@ func (m *AggregationManager) checkForDuplicates(codes []string) error {
 // printL01Label печатает этикетку L01 с данными
 func (m *AggregationManager) printL01Label(l01Code, productName string) error {
 	// Создаем данные для этикетки
-	now := time.Now()
-	productionDate := now.Format("02.01.2006")
+	productionDate := m.getProductionDate()
 	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate)
 
 	m.logger.Infof("Подготовка к печати этикетки L01: %s", l01Code)
@@ -737,7 +736,20 @@ func (m *AggregationManager) reserveL02Code() error {
 	m.logger.Infof("📦 Найдено кодов L02 со статусом pending: %d, выбираем: %s",
 		len(l02Codes), firstCode.Code)
 
+	// Восстанавливаем счетчик L01 кодов, уже привязанных к этому L02
+	l01Count, err := m.db.CountL01CodesByL02Parent(m.currentTaskID, firstCode.ID)
+	if err != nil {
+		m.logger.Errorf("❌ Ошибка подсчета L01 кодов для L02 %s: %v", firstCode.Code, err)
+		// Продолжаем с нулевым счетчиком
+		l01Count = 0
+	}
+
 	m.reservedL02Code = firstCode
+	m.l01CountInL02 = l01Count
+
+	m.logger.Infof("✅ Зарезервирован код L02: %s, уже содержит коробок L01: %d/%d",
+		firstCode.Code, m.l01CountInL02, m.currentTask.L01Per02)
+
 	return nil
 }
 
@@ -769,9 +781,9 @@ func (m *AggregationManager) processL02Aggregation(l01ID int) error {
 
 	// 3. Проверяем достижение лимита паллеты
 	if m.l01CountInL02 >= m.currentTask.L01Per02 {
-		m.logger.Infof("🎯 Паллета заполнена! Печатаем этикетку L02: %s", m.reservedL02Code.Code)
+		m.logger.Infof("🎯 Паллета заполнена! Печатаем этикетка L02: %s", m.reservedL02Code.Code)
 
-		// Печатаем этикетку L02
+		// Печатаем этикетка L02
 		if err := m.performL02LabelPrint(); err != nil {
 			m.logger.Errorf("❌ Ошибка печати этикетки L02: %v", err)
 			return err
@@ -798,11 +810,10 @@ func (m *AggregationManager) updateL01ParentCode(l01ID, l02ID int) error {
 	return nil
 }
 
-// performL02LabelPrint печатает этикетку L02
+// performL02LabelPrint печатает этикетка L02
 func (m *AggregationManager) performL02LabelPrint() error {
 	// Создаем данные для этикетки паллеты (L02)
-	now := time.Now()
-	productionDate := now.Format("02.01.2006")
+	productionDate := m.getProductionDate()
 	labelData := models.NewAggregationPalletLabelData(
 		m.reservedL02Code.Code,
 		m.getProductName(),
@@ -873,7 +884,7 @@ func (m *AggregationManager) performL02LabelPrint() error {
 	return nil
 }
 
-// ReprintLastLabel повторно печатает последнюю этикетку
+// ReprintLastLabel повторно печатает последнюю этикетка
 func (m *AggregationManager) ReprintLastLabel() error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -941,5 +952,122 @@ func (m *AggregationManager) validateL00CodesInDatabase(codes []string) error {
 	}
 
 	m.logger.Infof("✅ Все коды L00 найдены в базе данных (%d кодов)", len(codes))
+	return nil
+}
+
+// getProductionDate получает дату производства из текущей задачи
+func (m *AggregationManager) getProductionDate() string {
+	if m.currentTask != nil && m.currentTask.Data != "" {
+		// Пытаемся распарсить дату из поля Data (формат DD.MM.YYYY)
+		if parsedDate, err := time.Parse("02.01.2006", m.currentTask.Data); err == nil {
+			return parsedDate.Format("02.01.2006")
+		}
+
+		// Если не удалось распарсить, возвращаем как есть
+		m.logger.Warnf("Не удалось распарсить дату '%s', используем как есть", m.currentTask.Data)
+		return m.currentTask.Data
+	}
+
+	// Если нет данных в задаче, используем текущую дату
+	return time.Now().Format("02.01.2006")
+}
+
+// ensurePrinterConnection проверяет и восстанавливает подключение к принтеру
+func (m *AggregationManager) ensurePrinterConnection() error {
+	if m.printer == nil {
+		return fmt.Errorf("принтер не инициализирован")
+	}
+
+	// Пытаемся переподключиться к принтеру
+	if err := m.printer.Connect(); err != nil {
+		m.logger.Errorf("❌ Не удалось переподключиться к принтеру: %v", err)
+		return fmt.Errorf("не удалось переподключиться к принтеру: %v", err)
+	}
+
+	m.logger.Info("✅ Принтер успешно переподключен")
+	return nil
+}
+
+// printWithRetry печатает с автоматическим переподключением при ошибке
+func (m *AggregationManager) printWithRetry(data string, labelType string) error {
+	// Первая попытка печати
+	if err := m.printer.Print(data); err != nil {
+		m.logger.Warnf("⚠️ Ошибка печати %s, пытаемся переподключиться: %v", labelType, err)
+
+		// Пытаемся переподключиться
+		if reconnectErr := m.ensurePrinterConnection(); reconnectErr != nil {
+			return fmt.Errorf("ошибка печати %s и переподключения: %v", labelType, reconnectErr)
+		}
+
+		// Вторая попытка печати после переподключения
+		if err := m.printer.Print(data); err != nil {
+			return fmt.Errorf("ошибка печати %s после переподключения: %v", labelType, err)
+		}
+
+		m.logger.Infof("✅ Печать %s успешна после переподключения", labelType)
+	}
+
+	return nil
+}
+
+// ReprintByL00Code печатает этикетку L01 по L00 коду
+func (m *AggregationManager) ReprintByL00Code(l00Code string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	// Проверяем что есть активная задача
+	if m.currentTask == nil {
+		return fmt.Errorf("нет активной задачи")
+	}
+
+	m.logger.Infof("🔍 Поиск этикетки L01 для L00 кода: %s", l00Code)
+
+	// Находим L01 код по L00 коду
+	l01Code, err := m.db.GetL01CodeByL00Code(m.currentTaskID, l00Code)
+	if err != nil {
+		m.logger.Errorf("❌ Ошибка поиска L01 для L00 '%s': %v", l00Code, err)
+		return fmt.Errorf("ошибка поиска L01 для L00 '%s': %v", l00Code, err)
+	}
+
+	m.logger.Infof("✅ Найден L01 код: %s для L00: %s", l01Code.Code, l00Code)
+
+	// Проверяем подключение к принтеру
+	if m.printer == nil {
+		return fmt.Errorf("принтер не инициализирован")
+	}
+
+	// Генерируем этикетку заново
+	productionDate := m.getProductionDate()
+	productName := m.getProductName()
+	labelData := models.NewAggregationBoxLabelData(l01Code.Code, productName, productionDate)
+
+	m.logger.Infof("📄 Генерация этикетки L01: %s", l01Code.Code)
+	m.logger.Infof("Продукт: %s", productName)
+	m.logger.Infof("Дата производства: %s", productionDate)
+
+	// Читаем шаблон этикетки
+	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	if err != nil {
+		m.logger.Errorf("❌ Ошибка чтения шаблона этикетки: %v", err)
+		return fmt.Errorf("ошибка чтения шаблона: %v", err)
+	}
+
+	template := string(templateData)
+	filledTemplate := labelData.FillTemplate(template)
+
+	m.logger.Infof("🖨️ Печать этикетки L01: %s (по L00: %s)", l01Code.Code, l00Code)
+
+	// Печатаем с переподключением
+	if err := m.printWithRetry(filledTemplate, "L01"); err != nil {
+		m.logger.Errorf("❌ Ошибка печати этикетки L01: %v", err)
+		return fmt.Errorf("ошибка печати: %v", err)
+	}
+
+	// Обновляем информацию о последней этикетке
+	m.lastPrintedLabel = filledTemplate
+	m.lastPrintedLabelType = "L01"
+	m.lastPrintedCode = l01Code.Code
+
+	m.logger.Infof("✅ Этикетка L01 успешно перепечатана: %s (по L00: %s)", l01Code.Code, l00Code)
 	return nil
 }

@@ -2,9 +2,11 @@
 package web
 
 import (
+	"encoding/json"
 	"ezline/internal/models"
 	"ezline/internal/types"
 	"ezline/templates"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -288,6 +290,71 @@ func (s *Server) handleReprintButton(w http.ResponseWriter, r *http.Request) {
 	labelType, code, hasLabel := s.aggregationManager.GetLastPrintedLabelInfo()
 	component := templates.ReprintButton(hasLabel, labelType, code)
 	component.Render(r.Context(), w)
+}
+
+// handleReprintByL00Code обрабатывает запрос на печать этикетки L01 по L00 коду
+func (s *Server) handleReprintByL00Code(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Структура для получения данных из JSON
+	var requestData struct {
+		L00Code string `json:"l00Code"`
+	}
+
+	// Парсим JSON из тела запроса
+	if err := r.ParseForm(); err != nil {
+		// Если не удалось распарсить как form, пробуем JSON
+		decoder := json.NewDecoder(r.Body)
+		if err := decoder.Decode(&requestData); err != nil {
+			log.Printf("Ошибка парсинга запроса: %v", err)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(`{"success": false, "error": "Неверный формат запроса"}`))
+			return
+		}
+	} else {
+		requestData.L00Code = r.FormValue("l00Code")
+	}
+
+	// Валидация входных данных
+	if requestData.L00Code == "" {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte(`{"success": false, "error": "L00 код не указан"}`))
+		return
+	}
+
+	log.Printf("Запрос на печать этикетки L01 по L00 коду: %s", requestData.L00Code)
+
+	// Выполняем печать по L00 коду
+	if err := s.aggregationManager.ReprintByL00Code(requestData.L00Code); err != nil {
+		log.Printf("Ошибка печати по L00 коду '%s': %v", requestData.L00Code, err)
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+
+		// Возвращаем понятную ошибку
+		errorMsg := err.Error()
+		if strings.Contains(errorMsg, "не найден") {
+			errorMsg = "L00 код не найден в базе данных"
+		} else if strings.Contains(errorMsg, "не привязан") {
+			errorMsg = "L00 код не привязан к L01"
+		}
+
+		w.Write([]byte(fmt.Sprintf(`{"success": false, "error": "%s"}`, errorMsg)))
+		return
+	}
+
+	log.Printf("Печать этикетки L01 по L00 коду '%s' успешна", requestData.L00Code)
+
+	// Получаем информацию о напечатанной этикетке
+	labelType, l01Code, _ := s.aggregationManager.GetLastPrintedLabelInfo()
+
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	w.Write([]byte(fmt.Sprintf(`{"success": true, "l01Code": "%s", "labelType": "%s"}`, l01Code, labelType)))
 }
 
 // handleStartScanning обрабатывает запрос на запуск сканирования

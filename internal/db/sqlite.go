@@ -662,6 +662,60 @@ func (d *Database) GetAggregationCodesByValue(taskID string, codes []string) ([]
 	return result, nil
 }
 
+// CountL01CodesByL02Parent подсчитывает количество L01 кодов, привязанных к определенному L02 коду
+func (d *Database) CountL01CodesByL02Parent(taskID string, l02ID int) (int, error) {
+	var count int
+	query := `
+	SELECT COUNT(*) 
+	FROM aggregation_codes 
+	WHERE task_id = ? AND level = 'l_01' AND parent_code_id = ?`
+
+	err := d.db.QueryRow(query, taskID, l02ID).Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+
+	return count, nil
+}
+
+// GetL01CodeByL00Code находит L01 код по L00 коду (через parent_code_id)
+func (d *Database) GetL01CodeByL00Code(taskID, l00Code string) (*models.AggregationCode, error) {
+	// Сначала находим L00 код
+	l00CodeObj, err := d.GetAggregationCodesByValue(taskID, []string{l00Code})
+	if err != nil {
+		return nil, fmt.Errorf("ошибка поиска L00 кода: %v", err)
+	}
+
+	if len(l00CodeObj) == 0 {
+		return nil, fmt.Errorf("L00 код '%s' не найден", l00Code)
+	}
+
+	l00 := l00CodeObj[0]
+	if l00.ParentCodeID == nil {
+		return nil, fmt.Errorf("L00 код '%s' не привязан к L01", l00Code)
+	}
+
+	// Теперь находим L01 код по ID
+	query := `
+	SELECT id, task_id, code, level, status, parent_code_id, created_at, used_at
+	FROM aggregation_codes 
+	WHERE id = ? AND level = 'l_01'`
+
+	var l01Code models.AggregationCode
+	err = d.db.QueryRow(query, *l00.ParentCodeID).Scan(
+		&l01Code.ID, &l01Code.TaskID, &l01Code.Code, &l01Code.Level,
+		&l01Code.Status, &l01Code.ParentCodeID, &l01Code.CreatedAt, &l01Code.UsedAt)
+
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf("L01 код с ID %d не найден", *l00.ParentCodeID)
+	}
+	if err != nil {
+		return nil, err
+	}
+
+	return &l01Code, nil
+}
+
 // UpdateAggregationTask обновляет задачу агрегации
 func (d *Database) UpdateAggregationTask(task *models.AggregationTask) error {
 	task.UpdatedAt = time.Now()

@@ -92,6 +92,12 @@ func (af *AggregationFile) IsPredefinedMode() bool {
 
 // GetRequiredL01Count возвращает минимально необходимое количество кодов L01 для основной работы
 func (af *AggregationFile) GetRequiredL01Count() int {
+	// Для режима scan_on_fly коды L01 заранее определены в файле
+	if af.AggregationSettings.Mode == AggregationModeScanOnFly {
+		return af.CodeDivision.L01All
+	}
+
+	// Для режима predefined рассчитываем через L00
 	if af.CodeDivision.L00Per01 == 0 {
 		return 0
 	}
