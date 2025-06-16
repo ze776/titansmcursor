@@ -354,10 +354,17 @@ func (m *AggregationManager) performL01Aggregation(codes []string) error {
 	l01Code := m.reservedL01Code
 	m.logger.Infof("✅ Используем зарезервированный код L01: %s", l01Code.Code)
 
-	// 3. Печатаем этикетку L01 (только если все проверки пройдены!)
+	// 3. СНАЧАЛА проверяем коды L00 в БД - если не найдены, игнорируем
+	if err := m.validateL00CodesInDatabase(codes); err != nil {
+		m.logger.Warnf("⚠️ Коды L00 не прошли проверку БД, игнорируем агрегацию: %v", err)
+		// НЕ освобождаем зарезервированный код - продолжаем ждать правильные L00 для этого же L01
+		return nil // Игнорируем, не печатаем этикетку
+	}
+
+	// 4. Печатаем этикетку L01 (только если коды прошли проверку!)
 	m.printL01Label(l01Code.Code, m.getProductName())
 
-	// 4. Обновляем статус кода L01 на "used"
+	// 5. Обновляем статус кода L01 на "used"
 	if err := m.db.UpdateAggregationCodeStatus(l01Code.ID, models.AggregationCodeStatusUsed); err != nil {
 		m.logger.Errorf("❌ Ошибка обновления статуса кода L01: %v", err)
 		// Продолжаем работу, так как этикетка уже напечатана
@@ -365,7 +372,7 @@ func (m *AggregationManager) performL01Aggregation(codes []string) error {
 		m.logger.Infof("✅ Статус кода L01 обновлен на 'used': %s", l01Code.Code)
 	}
 
-	// 5. Сохраняем коды L00 в базу данных
+	// 6. Сохраняем/обновляем коды L00 в базу данных
 	if err := m.saveL00Codes(codes, l01Code.ID); err != nil {
 		m.logger.Errorf("❌ Ошибка сохранения кодов L00: %v", err)
 		// Продолжаем работу, так как этикетка уже напечатана
@@ -373,31 +380,25 @@ func (m *AggregationManager) performL01Aggregation(codes []string) error {
 		m.logger.Infof("✅ Коды L00 сохранены в базу данных (%d кодов)", len(codes))
 	}
 
-	// 6. Сохраняем коды как обработанные (защита от повторной печати)
+	// 7. Сохраняем коды как обработанные (защита от повторной печати)
 	m.markCodesAsProcessed(codes)
 
-	// 7. Освобождаем зарезервированный код (он уже использован)
-	m.releaseReservedL01Code()
-
-	// 8. Привязываем L01 к L02 и проверяем лимит паллеты
+	// 8. Привязываем L01 к L02 и проверяем лимит паллеты (ПЕРЕД освобождением L01!)
 	if err := m.processL02Aggregation(l01Code.ID); err != nil {
 		m.logger.Errorf("❌ Ошибка обработки агрегации L02: %v", err)
 		// Не критично, продолжаем работу
 	}
 
-	// 9. Обновляем прогресс задачи
+	// 9. Освобождаем зарезервированный код (он уже использован) - ПОСЛЕ обработки L02!
+	m.releaseReservedL01Code()
+
+	// 10. Обновляем прогресс задачи
 	if err := m.updateTaskProgress(len(codes)); err != nil {
 		m.logger.Errorf("❌ Ошибка обновления прогресса задачи: %v", err)
 		// Не критично, продолжаем работу
 	}
 
 	m.logger.Infof("✅ Этикетка L01 агрегации напечатана для кода: %s", l01Code.Code)
-
-	// TODO: В будущем добавить:
-	// - Проверку кодов L00 в БД
-	// - Обновление статусов кодов
-	// - Привязку кодов к L01
-
 	m.logger.Infof("✅ Агрегация L01 выполнена: %s ← %v", l01Code.Code, codes)
 	return nil
 }
@@ -580,6 +581,100 @@ func (m *AggregationManager) releaseReservedL01Code() {
 
 // saveL00Codes сохраняет коды L00 в базу данных
 func (m *AggregationManager) saveL00Codes(codes []string, l01ID int) error {
+	if m.currentTask == nil {
+		return fmt.Errorf("нет активной задачи для сохранения кодов")
+	}
+
+	m.logger.Infof("🔍 saveL00Codes вызван для %d кодов, режим задачи: %s", len(codes), m.currentTask.Mode)
+	m.logger.Infof("🔍 Коды для сохранения: %v", codes)
+	m.logger.Infof("🔍 L01 ID: %d", l01ID)
+
+	// Проверяем режим агрегации
+	if m.currentTask.Mode == models.AggregationModePredefined {
+		m.logger.Infof("✅ Режим predefined - обновляем статус существующих кодов")
+		// Режим predefined: коды уже в БД, нужно обновить статус
+		return m.updateL00CodesStatus(codes, l01ID)
+	} else {
+		m.logger.Infof("✅ Режим scan_on_fly - создаем новые записи")
+		// Режим scan_on_fly: создаем новые записи в БД
+		return m.createL00Codes(codes, l01ID)
+	}
+}
+
+// updateL00CodesStatus обновляет статус существующих кодов L00 в режиме predefined
+func (m *AggregationManager) updateL00CodesStatus(codes []string, l01ID int) error {
+	m.logger.Infof("🔍 updateL00CodesStatus: поиск кодов в БД для задачи %s", m.currentTaskID)
+
+	// 1. Ищем коды в БД
+	existingCodes, err := m.db.GetAggregationCodesByValue(m.currentTaskID, codes)
+	if err != nil {
+		m.logger.Errorf("❌ Ошибка поиска кодов L00 в БД: %v", err)
+		return fmt.Errorf("ошибка поиска кодов L00 в БД: %v", err)
+	}
+
+	m.logger.Infof("🔍 Найдено кодов L00 в БД: %d из %d", len(existingCodes), len(codes))
+
+	// Логируем найденные коды
+	for i, code := range existingCodes {
+		m.logger.Infof("🔍 Найденный код %d: '%s', статус: '%s', ID: %d", i+1, code.Code, code.Status, code.ID)
+	}
+
+	// 2. Проверяем, что все коды найдены
+	if len(existingCodes) != len(codes) {
+		// Создаем карту найденных кодов для детального анализа
+		foundCodes := make(map[string]bool)
+		for _, code := range existingCodes {
+			foundCodes[code.Code] = true
+		}
+
+		// Ищем отсутствующие коды
+		missingCodes := make([]string, 0)
+		for _, code := range codes {
+			if !foundCodes[code] {
+				missingCodes = append(missingCodes, code)
+			}
+		}
+
+		m.logger.Errorf("❌ Не найдены коды L00 в БД: %v", missingCodes)
+		return fmt.Errorf("не найдены коды L00 в БД: %v", missingCodes)
+	}
+
+	// 3. Обновляем статус каждого кода
+	updatedCount := 0
+
+	for _, existingCode := range existingCodes {
+		m.logger.Infof("🔍 Обрабатываем код '%s' со статусом '%s'", existingCode.Code, existingCode.Status)
+
+		// Проверяем текущий статус
+		if existingCode.Status != models.AggregationCodeStatusPending {
+			m.logger.Warnf("⚠️ Код L00 '%s' уже имеет статус '%s', пропускаем", existingCode.Code, existingCode.Status)
+			continue
+		}
+
+		// Обновляем статус на "used"
+		m.logger.Infof("🔍 Обновляем статус кода '%s' на 'used'", existingCode.Code)
+		if err := m.db.UpdateAggregationCodeStatus(existingCode.ID, models.AggregationCodeStatusUsed); err != nil {
+			m.logger.Errorf("❌ Ошибка обновления статуса кода L00 '%s': %v", existingCode.Code, err)
+			continue
+		}
+
+		// Привязываем к L01
+		m.logger.Infof("🔍 Привязываем код '%s' к L01 ID: %d", existingCode.Code, l01ID)
+		if err := m.db.UpdateAggregationCodeParent(existingCode.ID, l01ID); err != nil {
+			m.logger.Errorf("❌ Ошибка привязки кода L00 '%s' к L01: %v", existingCode.Code, err)
+			continue
+		}
+
+		updatedCount++
+		m.logger.Infof("✅ Статус кода L00 '%s' обновлен на 'used', привязан к L01 ID: %d", existingCode.Code, l01ID)
+	}
+
+	m.logger.Infof("📝 Обновлено статусов кодов L00: %d из %d (режим: predefined)", updatedCount, len(codes))
+	return nil
+}
+
+// createL00Codes создает новые записи кодов L00 в режиме scan_on_fly
+func (m *AggregationManager) createL00Codes(codes []string, l01ID int) error {
 	// Создаем объекты AggregationCode для каждого кода L00
 	aggregationCodes := make([]*models.AggregationCode, 0, len(codes))
 
@@ -601,7 +696,7 @@ func (m *AggregationManager) saveL00Codes(codes []string, l01ID int) error {
 		return fmt.Errorf("ошибка сохранения кодов L00 в БД: %v", err)
 	}
 
-	m.logger.Infof("📝 Сохранено %d кодов L00 со статусом 'used', привязанных к L01 ID: %d",
+	m.logger.Infof("📝 Создано %d новых кодов L00 со статусом 'used', привязанных к L01 ID: %d (режим: scan_on_fly)",
 		len(codes), l01ID)
 
 	return nil
@@ -705,14 +800,20 @@ func (m *AggregationManager) updateL01ParentCode(l01ID, l02ID int) error {
 
 // performL02LabelPrint печатает этикетку L02
 func (m *AggregationManager) performL02LabelPrint() error {
-	// Создаем данные для этикетки
+	// Создаем данные для этикетки паллеты (L02)
 	now := time.Now()
 	productionDate := now.Format("02.01.2006")
-	labelData := models.NewAggregationBoxLabelData(m.reservedL02Code.Code, m.getProductName(), productionDate)
+	labelData := models.NewAggregationPalletLabelData(
+		m.reservedL02Code.Code,
+		m.getProductName(),
+		productionDate,
+		m.currentTask.L01Per02, // количество коробок в паллете
+	)
 
 	m.logger.Infof("Подготовка к печати этикетки L02: %s", m.reservedL02Code.Code)
 	m.logger.Infof("Продукт: %s", m.getProductName())
 	m.logger.Infof("Дата производства: %s", productionDate)
+	m.logger.Infof("Коробок в паллете: %d", m.currentTask.L01Per02)
 
 	// Проверяем подключение к принтеру
 	if m.printer == nil {
@@ -720,19 +821,19 @@ func (m *AggregationManager) performL02LabelPrint() error {
 		return nil
 	}
 
-	// Читаем шаблон этикетки
-	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	// Читаем шаблон этикетки паллеты (L02)
+	templateData, err := os.ReadFile("templates/aggregation_pallet_label.tspl")
 	if err != nil {
-		m.logger.Errorf("Ошибка чтения шаблона этикетки: %v", err)
+		m.logger.Errorf("Ошибка чтения шаблона этикетки L02: %v", err)
 		return nil
 	}
 
 	template := string(templateData)
-	m.logger.Infof("Шаблон этикетки загружен, размер: %d байт", len(template))
+	m.logger.Infof("Шаблон этикетки L02 загружен, размер: %d байт", len(template))
 
 	// Заполняем шаблон данными
 	filledTemplate := labelData.FillTemplate(template)
-	m.logger.Infof("Шаблон заполнен данными, размер: %d байт", len(filledTemplate))
+	m.logger.Infof("Шаблон L02 заполнен данными, размер: %d байт", len(filledTemplate))
 
 	// Задержка 2 секунды перед печатью этикетки L02
 	m.logger.Infof("⏳ Ожидание 2 секунды перед печатью этикетки L02...")
@@ -809,4 +910,36 @@ func (m *AggregationManager) GetLastPrintedLabelInfo() (labelType, code string, 
 	}
 
 	return m.lastPrintedLabelType, m.lastPrintedCode, true
+}
+
+// validateL00CodesInDatabase проверяет коды L00 в базе данных
+func (m *AggregationManager) validateL00CodesInDatabase(codes []string) error {
+	if m.currentTask == nil {
+		return fmt.Errorf("нет активной задачи для проверки кодов L00")
+	}
+
+	m.logger.Infof("🔍 Проверка кодов L00 в базе данных для задачи %s", m.currentTaskID)
+
+	// Режим scan_on_fly - коды создаются на лету, проверка не нужна
+	if m.currentTask.Mode == models.AggregationModeScanOnFly {
+		m.logger.Infof("✅ Режим scan_on_fly - пропускаем проверку кодов в БД")
+		return nil
+	}
+
+	// Режим predefined - проверяем что коды есть в БД
+	existingCodes, err := m.db.GetAggregationCodesByValue(m.currentTaskID, codes)
+	if err != nil {
+		return fmt.Errorf("ошибка поиска кодов L00 в БД: %v", err)
+	}
+
+	if len(existingCodes) == 0 {
+		return fmt.Errorf("ни один код L00 не найден в БД")
+	}
+
+	if len(existingCodes) != len(codes) {
+		return fmt.Errorf("найдено только %d из %d кодов L00 в БД", len(existingCodes), len(codes))
+	}
+
+	m.logger.Infof("✅ Все коды L00 найдены в базе данных (%d кодов)", len(codes))
+	return nil
 }

@@ -1,3 +1,4 @@
+DOWNLOAD "DEMO.BAS"
 SIZE 100mm,70mm
 GAP 3 mm,0
 CODEPAGE UTF-8
@@ -10,9 +11,11 @@ barcodeText$ = "%%BARCODE_TEXT%%"
 Date$ = "%%PRODUCTION_DATE%%"
 
 TEXT 100,50,"ROMAN.TTF",0,0,14,productName$
-TEXT 100,250,"ROMAN.TTF",0,0,15,"Дата: " + Date$
+TEXT 100,250,"ROMAN.TTF",0,0,15,"Дата производства: " + Date$
+BARCODE 300,400,"EAN128",300,2,0,3,3,barcodeData$
 
-BARCODE 150,400,"128",300,0,0,3,3,barcodeData$
-TEXT 200,750,"ROMAN.TTF",0,0,12,barcodeText$
+
 
 PRINT 1,1 
+EOP
+DEMO

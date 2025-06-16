@@ -157,11 +157,38 @@ func (v *AggregationValidator) validateMathematicalConsistency(af *models.Aggreg
 			return errors.New("при aggregation_mode = 'predefined' поле l_00_all должно быть больше 0")
 		}
 
-		// Математическая проверка: l_00_all = l_01_all × l_00_per_01
+		// Логическая проверка: должно хватить групповых кодов для индивидуальных
+		maxL00ForL01 := cd.L01All * cd.L00Per01
+		if cd.L00All > maxL00ForL01 {
+			return fmt.Errorf("логическая ошибка: индивидуальных кодов L00 (%d) больше чем может поместиться в коробки L01 (%d × %d = %d)",
+				cd.L00All, cd.L01All, cd.L00Per01, maxL00ForL01)
+		}
+
+		// Проверка для полной агрегации: должно хватить паллет для коробок
+		if settings.Level == models.AggregationLevelFull {
+			maxL01ForL02 := cd.L02All * cd.L01Per02
+			if cd.L01All > maxL01ForL02 {
+				return fmt.Errorf("логическая ошибка: коробок L01 (%d) больше чем может поместиться в паллеты L02 (%d × %d = %d)",
+					cd.L01All, cd.L02All, cd.L01Per02, maxL01ForL02)
+			}
+		}
+
+		// Гибкая математическая проверка с допуском в 5%
 		expectedL00All := cd.L01All * cd.L00Per01
-		if cd.L00All != expectedL00All {
-			return fmt.Errorf("неверная математика для predefined режима: l_00_all (%d) != l_01_all (%d) × l_00_per_01 (%d) = %d",
-				cd.L00All, cd.L01All, cd.L00Per01, expectedL00All)
+		tolerance := float64(expectedL00All) * 0.05 // 5% допуск
+		diff := float64(cd.L00All - expectedL00All)
+		if diff < 0 {
+			diff = -diff // абсолютное значение
+		}
+
+		if diff > tolerance {
+			return fmt.Errorf("математическое расхождение для predefined режима превышает допустимый лимит (5%%): l_00_all (%d) расходится с ожидаемым (%d) на %.0f кодов (допустимо: %.0f)",
+				cd.L00All, expectedL00All, diff, tolerance)
+		}
+
+		// Если расхождение в пределах допуска, просто предупреждаем
+		if diff > 0 {
+			// Можно добавить логирование предупреждения, но пока пропустим
 		}
 	}
 

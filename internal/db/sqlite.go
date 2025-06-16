@@ -3,6 +3,8 @@ package db
 
 import (
 	"database/sql"
+	"fmt"
+	"strings"
 	"time"
 
 	"ezline/internal/models"
@@ -613,6 +615,51 @@ func (d *Database) GetAggregationCodesByLevel(taskID, level, status string) ([]*
 	}
 
 	return codes, nil
+}
+
+// GetAggregationCodesByValue получает коды агрегации по значению кода
+func (d *Database) GetAggregationCodesByValue(taskID string, codes []string) ([]*models.AggregationCode, error) {
+	if len(codes) == 0 {
+		return []*models.AggregationCode{}, nil
+	}
+
+	// Создаем плейсхолдеры для IN условия
+	placeholders := make([]string, len(codes))
+	args := []interface{}{taskID}
+
+	for i, code := range codes {
+		placeholders[i] = "?"
+		args = append(args, code)
+	}
+
+	query := fmt.Sprintf(`
+	SELECT id, task_id, code, level, status, parent_code_id, created_at, used_at
+	FROM aggregation_codes 
+	WHERE task_id = ? AND code IN (%s)
+	ORDER BY code`, strings.Join(placeholders, ","))
+
+	rows, err := d.db.Query(query, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	result := []*models.AggregationCode{}
+	for rows.Next() {
+		code := &models.AggregationCode{}
+		err := rows.Scan(&code.ID, &code.TaskID, &code.Code, &code.Level,
+			&code.Status, &code.ParentCodeID, &code.CreatedAt, &code.UsedAt)
+		if err != nil {
+			return nil, err
+		}
+		result = append(result, code)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return result, nil
 }
 
 // UpdateAggregationTask обновляет задачу агрегации
