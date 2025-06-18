@@ -440,10 +440,13 @@ func (m *AggregationManager) printL01Label(l01Code, productName string) error {
 		return nil
 	}
 
+	// Выбираем шаблон в зависимости от L01Template
+	templatePath := m.getL01TemplatePath()
+
 	// Читаем шаблон этикетки
-	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	templateData, err := os.ReadFile(templatePath)
 	if err != nil {
-		m.logger.Errorf("Ошибка чтения шаблона этикетки: %v", err)
+		m.logger.Errorf("Ошибка чтения шаблона этикетки %s: %v", templatePath, err)
 		return nil
 	}
 
@@ -476,6 +479,17 @@ func (m *AggregationManager) getProductName() string {
 		return m.currentTask.GTINName
 	}
 	return "Продукт не указан"
+}
+
+// getL01TemplatePath возвращает путь к шаблону в зависимости от L01Template
+func (m *AggregationManager) getL01TemplatePath() string {
+	if m.currentTask != nil && m.currentTask.L01Template == "group" {
+		m.logger.Infof("🏷️ Используем шаблон для групповых упаковок: l01_template.tspl")
+		return "templates/l01_template.tspl"
+	}
+
+	m.logger.Infof("🏷️ Используем стандартный шаблон: aggregation_box_label.tspl")
+	return "templates/aggregation_box_label.tspl"
 }
 
 // loadCurrentTask загружает текущую задачу агрегации
@@ -1040,10 +1054,20 @@ func (m *AggregationManager) ReprintByL00Code(l00Code string) error {
 	m.logger.Infof("Продукт: %s", productName)
 	m.logger.Infof("Дата производства: %s", productionDate)
 
+	// Определяем шаблон для данной задачи
+	var templatePath string
+	if task.L01Template == "group" {
+		templatePath = "templates/l01_template.tspl"
+		m.logger.Infof("🏷️ Используем шаблон для групповых упаковок: l01_template.tspl")
+	} else {
+		templatePath = "templates/aggregation_box_label.tspl"
+		m.logger.Infof("🏷️ Используем стандартный шаблон: aggregation_box_label.tspl")
+	}
+
 	// Читаем шаблон этикетки
-	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	templateData, err := os.ReadFile(templatePath)
 	if err != nil {
-		m.logger.Errorf("❌ Ошибка чтения шаблона этикетки: %v", err)
+		m.logger.Errorf("❌ Ошибка чтения шаблона этикетки %s: %v", templatePath, err)
 		return fmt.Errorf("ошибка чтения шаблона: %v", err)
 	}
 
