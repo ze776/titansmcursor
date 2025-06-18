@@ -19,6 +19,7 @@
 - ✅ **Система печати этикеток агрегации L01/L02 (16.06.2025)**
 - ✅ **TSPL шаблоны для коробок и паллет с экранированием кавычек**
 - ✅ **GS1 форматирование штрих-кодов и тестирование печати**
+- ✅ **Динамический выбор шаблонов L01 по типу l01_template (group/transport)**
 - ✅ **AggregationManager с циклическим сканированием (16.06.2025)**
 - ✅ **Логика работы с кодами в зависимости от режима агрегации (16.06.2025)**
 - ✅ **Проверка кодов L00 в БД перед печатью этикетки (16.06.2025)**
@@ -27,6 +28,7 @@
 - ✅ **Исправление даты на этикетках - теперь берется из задачи, а не текущая (16.06.2025)**
 - ✅ **Интерфейс для печати этикетки L01 по любому L00 коду (16.06.2025)**
 - ✅ **Автоматическое переподключение к принтеру при потере связи (16.06.2025)**
+- ✅ **Поддержка различных шаблонов L01 в зависимости от l01_template (16.06.2025)**
 
 ## Архитектура агрегации
 
@@ -437,6 +439,22 @@ func (a *AggregationBoxLabelData) FillTemplate(template string) string // Зап
 // ✅ РЕАЛИЗОВАНО: GS1 форматирование штрих-кодов
 // Автоматическое добавление скобок для читаемого текста:
 // 0104680156410289215"g?QL:az8Gi5 → (01)04680156410289(21)5"g?QL:az8Gi5
+
+// ✅ РЕАЛИЗОВАНО: Динамический выбор шаблонов L01 (16.06.2025)
+// Поддержка различных шаблонов в зависимости от значения l01_template:
+// - Если l01_template = "group" → используется templates/l01_template.tspl
+// - Если l01_template = "transport" → используется templates/aggregation_box_label.tspl
+
+func (m *AggregationManager) getL01TemplatePath() string {
+    if m.currentTask != nil && m.currentTask.L01Template == "group" {
+        return "templates/l01_template.tspl"
+    }
+    return "templates/aggregation_box_label.tspl"
+}
+
+// Применяется в функциях:
+// - printL01Label() - для печати во время агрегации  
+// - ReprintByL00Code() - для повторной печати по L00 коду
 ```
 
 **✅ ТЕСТИРОВАНИЕ ПЕЧАТИ ЭТИКЕТОК:**
@@ -1086,7 +1104,8 @@ internal/
 │   └── files.go                 # ✅ Расширен для агрегации + ProcessAggregationFileToDatabase
 
 templates/
-├── aggregation_box_label.tspl   # ✅ TSPL шаблон этикетки коробки L01
+├── aggregation_box_label.tspl   # ✅ TSPL шаблон этикетки коробки L01 (transport)
+├── l01_template.tspl            # ✅ TSPL шаблон этикетки коробки L01 (group)
 └── aggregation_pallet_label.tspl # ✅ TSPL шаблон этикетки паллеты L02
 
 cmd/
@@ -1197,7 +1216,33 @@ if err := m.printer.Print(data); err != nil {
         return fmt.Errorf("ошибка печати после переподключения: %v", err)
     }
 }
-``` 
+```
+
+#### 🏷️ Поддержка различных шаблонов L01
+**Функциональность:** Динамический выбор шаблона этикетки L01 в зависимости от типа упаковки.
+
+**Реализовано:**
+- Новый шаблон `templates/l01_template.tspl` для групповых упаковок (`l01_template = "group"`)
+- Метод `getL01TemplatePath()` для выбора нужного шаблона
+- Обновлены функции `printL01Label()` и `ReprintByL00Code()` для поддержки динамического выбора
+- Логирование используемого шаблона
+
+```go
+func (m *AggregationManager) getL01TemplatePath() string {
+    if m.currentTask != nil && m.currentTask.L01Template == "group" {
+        m.logger.Infof("🏷️ Используем шаблон для групповых упаковок: l01_template.tspl")
+        return "templates/l01_template.tspl"
+    }
+    
+    m.logger.Infof("🏷️ Используем стандартный шаблон: aggregation_box_label.tspl")
+    return "templates/aggregation_box_label.tspl"
+}
+```
+
+**Как работает:**
+- При `<l01_template>group</l01_template>` → используется `l01_template.tspl` с отметкой "[ГРУППОВАЯ УПАКОВКА]"
+- При `<l01_template>transport</l01_template>` → используется стандартный `aggregation_box_label.tspl`
+- Работает как в процессе агрегации, так и при повторной печати по L00 коду 
 
 ## Планируемые улучшения 🚀
 
