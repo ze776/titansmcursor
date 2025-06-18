@@ -17,20 +17,23 @@ import (
 var log logger.Logger
 
 func main() {
-	// Инициализируем логгер
-	setupLogger()
-
-	log.Info("Запуск EZLine...")
-
 	// Parsing flags
 	configFile := flag.String("config", "config.json", "Path to configuration file")
 	flag.Parse()
 
-	log.Infof("Загрузка конфигурации из %s", *configFile)
+	// Сначала загружаем конфигурацию, чтобы получить уровень логирования
 	cfg, err := config.LoadConfig(*configFile)
 	if err != nil {
-		log.Fatalf("Ошибка загрузки конфигурации: %v", err)
+		// Используем временный логгер для вывода фатальной ошибки
+		tempLog := logger.New("error", os.Stdout)
+		tempLog.Fatalf("Ошибка загрузки конфигурации: %v", err)
 	}
+
+	// Инициализируем логгер с уровнем из конфига
+	setupLogger(cfg.LogLevel)
+
+	log.Info("Запуск EZLine...")
+	log.Infof("Загрузка конфигурации из %s", *configFile)
 
 	// Создаем необходимые директории
 	createDirs(cfg.DataDir, cfg.IncomingDir, cfg.OutgoingDir, cfg.ArchiveDir)
@@ -86,10 +89,11 @@ func main() {
 }
 
 // setupLogger настраивает логирование
-func setupLogger() {
+func setupLogger(level string) {
 	// Создаем директорию для логов
 	logDir := "logs"
 	if err := os.MkdirAll(logDir, 0755); err != nil {
+		// Временный логгер для вывода ошибки, если основной еще не создан
 		fmt.Printf("Ошибка создания директории для логов: %v\n", err)
 		os.Exit(1)
 	}
@@ -101,8 +105,8 @@ func setupLogger() {
 		os.Exit(1)
 	}
 
-	// Создаем логгер с выводом в консоль и файл
-	log = logger.New("info", os.Stdout, fileWriter)
+	// Создаем логгер с выводом в консоль и файл, используя уровень из конфига
+	log = logger.New(level, os.Stdout, fileWriter)
 }
 
 // createDirs создает необходимые директории

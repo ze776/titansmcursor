@@ -239,7 +239,7 @@ func (m *AggregationManager) performAggregationCycle() {
 		return // Нет кодов для обработки
 	}
 
-	m.logger.Infof("Результат сканирования: %s", result)
+	m.logger.Debugf("Результат сканирования: %s", result)
 
 	// 3. Обрабатываем результат агрегации
 	codes := m.processScannedResult(result)
@@ -247,7 +247,7 @@ func (m *AggregationManager) performAggregationCycle() {
 		return // Нет валидных кодов
 	}
 
-	m.logger.Infof("Обработано кодов: %d -> %v", len(codes), codes)
+	m.logger.Debugf("Обработано кодов: %d -> %v", len(codes), codes)
 
 	// 4. Проверяем логику агрегации L01
 	if err := m.checkAggregationLogic(codes); err != nil {
@@ -264,7 +264,7 @@ func (m *AggregationManager) processScannedResult(result string) []string {
 		return []string{}
 	}
 
-	m.logger.Infof("Получено кодов от сканера: %d", len(rawCodes))
+	m.logger.Debugf("Получено кодов от сканера: %d", len(rawCodes))
 
 	// 2. Очищаем коды от GS символов (как в ScannerManager)
 	cleanCodes := make([]string, 0, len(rawCodes))
@@ -272,7 +272,7 @@ func (m *AggregationManager) processScannedResult(result string) []string {
 		// Удаляем символ GS (ASCII 29)
 		cleanCode := strings.ReplaceAll(code, "\x1d", "")
 
-		m.logger.Infof("Код %d: '%s' (длина: %d) -> '%s' (длина: %d)",
+		m.logger.Debugf("Код %d: '%s' (длина: %d) -> '%s' (длина: %d)",
 			i+1, code, len(code), cleanCode, len(cleanCode))
 
 		// 3. Проверяем длину кода (должна быть 30 символов для DataMatrix)
@@ -290,7 +290,7 @@ func (m *AggregationManager) processScannedResult(result string) []string {
 		cleanCodes = append(cleanCodes, cleanCode)
 	}
 
-	m.logger.Infof("Валидных кодов после обработки: %d", len(cleanCodes))
+	m.logger.Debugf("Валидных кодов после обработки: %d", len(cleanCodes))
 	return cleanCodes
 }
 
@@ -317,7 +317,7 @@ func (m *AggregationManager) checkAggregationLogic(codes []string) error {
 	expectedCount := m.currentTask.L00Per01
 	actualCount := len(codes)
 
-	m.logger.Infof("Проверка количества кодов: получено %d, ожидается %d", actualCount, expectedCount)
+	m.logger.Debugf("Проверка количества кодов: получено %d, ожидается %d", actualCount, expectedCount)
 
 	// Проверяем количество кодов
 	if actualCount < expectedCount {
@@ -424,7 +424,7 @@ func (m *AggregationManager) checkForDuplicates(codes []string) error {
 	return nil
 }
 
-// printL01Label печатает этикетку L01 с данными
+// printL01Label печатает этикетка L01 с данными
 func (m *AggregationManager) printL01Label(l01Code, productName string) error {
 	// Создаем данные для этикетки
 	productionDate := m.getProductionDate()
@@ -1010,35 +1010,30 @@ func (m *AggregationManager) printWithRetry(data string, labelType string) error
 	return nil
 }
 
-// ReprintByL00Code печатает этикетку L01 по L00 коду
+// ReprintByL00Code печатает этикетка L01 по L00 коду
 func (m *AggregationManager) ReprintByL00Code(l00Code string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
-	// Проверяем что есть активная задача
-	if m.currentTask == nil {
-		return fmt.Errorf("нет активной задачи")
-	}
-
 	m.logger.Infof("🔍 Поиск этикетки L01 для L00 кода: %s", l00Code)
 
-	// Находим L01 код по L00 коду
-	l01Code, err := m.db.GetL01CodeByL00Code(m.currentTaskID, l00Code)
+	// Находим L01 код по L00 коду во всех задачах
+	l01Code, task, err := m.db.GetL01CodeByL00Code(l00Code)
 	if err != nil {
 		m.logger.Errorf("❌ Ошибка поиска L01 для L00 '%s': %v", l00Code, err)
 		return fmt.Errorf("ошибка поиска L01 для L00 '%s': %v", l00Code, err)
 	}
 
-	m.logger.Infof("✅ Найден L01 код: %s для L00: %s", l01Code.Code, l00Code)
+	m.logger.Infof("✅ Найден L01 код: %s для L00: %s (задача: %s)", l01Code.Code, l00Code, task.ID)
 
 	// Проверяем подключение к принтеру
 	if m.printer == nil {
 		return fmt.Errorf("принтер не инициализирован")
 	}
 
-	// Генерируем этикетку заново
-	productionDate := m.getProductionDate()
-	productName := m.getProductName()
+	// Генерируем этикетку заново используя данные из найденной задачи
+	productionDate := m.getProductionDateFromTask(task)
+	productName := task.GTINName
 	labelData := models.NewAggregationBoxLabelData(l01Code.Code, productName, productionDate)
 
 	m.logger.Infof("📄 Генерация этикетки L01: %s", l01Code.Code)
@@ -1070,4 +1065,21 @@ func (m *AggregationManager) ReprintByL00Code(l00Code string) error {
 
 	m.logger.Infof("✅ Этикетка L01 успешно перепечатана: %s (по L00: %s)", l01Code.Code, l00Code)
 	return nil
+}
+
+// getProductionDateFromTask получает дату производства из указанной задачи
+func (m *AggregationManager) getProductionDateFromTask(task *models.AggregationTask) string {
+	if task != nil && task.Data != "" {
+		// Пытаемся распарсить дату из поля Data (формат DD.MM.YYYY)
+		if parsedDate, err := time.Parse("02.01.2006", task.Data); err == nil {
+			return parsedDate.Format("02.01.2006")
+		}
+
+		// Если не удалось распарсить, возвращаем как есть
+		m.logger.Warnf("Не удалось распарсить дату '%s', используем как есть", task.Data)
+		return task.Data
+	}
+
+	// Если нет данных в задаче, используем текущую дату
+	return time.Now().Format("02.01.2006")
 }

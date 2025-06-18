@@ -15,6 +15,9 @@ type Config struct {
 	OutgoingDir string `json:"outgoing_dir"`
 	ArchiveDir  string `json:"archive_dir"` // Добавляем директорию архива
 
+	// Настройки логирования
+	LogLevel string `json:"log_level"`
+
 	// Идентификатор линии
 	LineID string `json:"line_id"`
 
@@ -48,6 +51,7 @@ func LoadConfig(configPath string) (*Config, error) {
 			IncomingDir:        filepath.Join("data", "incoming"),
 			OutgoingDir:        filepath.Join("data", "outgoing"),
 			ArchiveDir:         filepath.Join("data", "archive"),
+			LogLevel:           "info", // Уровень по умолчанию
 			LineID:             "698be13a-3ada-11f0-ae19-005056aed1c1",
 			ServerPort:         "8080",
 			CameraAddress:      "127.0.0.1:2001",

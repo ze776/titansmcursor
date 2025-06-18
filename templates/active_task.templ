@@ -143,6 +143,58 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 			</div>
 		}
 	}
+
+	<script>
+	function reprintByL00Code() {
+		const input = document.getElementById('l00-code-input');
+		const result = document.getElementById('reprint-l00-result');
+		const l00Code = input.value.trim();
+		
+		if (!l00Code) {
+			result.className = 'mt-2 text-sm text-red-600';
+			result.textContent = 'Введите L00 код';
+			return;
+		}
+		
+		result.className = 'mt-2 text-sm text-blue-600';
+		result.textContent = 'Печатаем...';
+		
+		fetch('/active/reprint-by-l00', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({ l00Code: l00Code })
+		})
+		.then(response => response.json())
+		.then(data => {
+			if (data.success) {
+				result.className = 'mt-2 text-sm text-green-600';
+				result.textContent = `✅ Этикетка напечатана: ${data.l01Code}`;
+				input.value = '';
+			} else {
+				result.className = 'mt-2 text-sm text-red-600';
+				result.textContent = `❌ Ошибка: ${data.error}`;
+			}
+		})
+		.catch(error => {
+			result.className = 'mt-2 text-sm text-red-600';
+			result.textContent = `❌ Ошибка сети: ${error}`;
+		});
+	}
+	
+	// Инициализация после загрузки страницы
+	document.addEventListener('DOMContentLoaded', function() {
+		const input = document.getElementById('l00-code-input');
+		if (input) {
+			input.addEventListener('keypress', function(e) {
+				if (e.key === 'Enter') {
+					reprintByL00Code();
+				}
+			});
+		}
+	});
+	</script>
 }
 
 // Отдельный компонент для прогресс-бара агрегации
@@ -462,50 +514,3 @@ templ ReprintButton(hasLabel bool, labelType, code string) {
 		</div>
 	}
 }
-
-<script>
-function reprintByL00Code() {
-	const input = document.getElementById('l00-code-input');
-	const result = document.getElementById('reprint-l00-result');
-	const l00Code = input.value.trim();
-	
-	if (!l00Code) {
-		result.className = 'mt-2 text-sm text-red-600';
-		result.textContent = 'Введите L00 код';
-		return;
-	}
-	
-	result.className = 'mt-2 text-sm text-blue-600';
-	result.textContent = 'Печатаем...';
-	
-	fetch('/active/reprint-by-l00', {
-		method: 'POST',
-		headers: {
-			'Content-Type': 'application/json',
-		},
-		body: JSON.stringify({ l00Code: l00Code })
-	})
-	.then(response => response.json())
-	.then(data => {
-		if (data.success) {
-			result.className = 'mt-2 text-sm text-green-600';
-			result.textContent = `✅ Этикетка напечатана: ${data.l01Code}`;
-			input.value = '';
-		} else {
-			result.className = 'mt-2 text-sm text-red-600';
-			result.textContent = `❌ Ошибка: ${data.error}`;
-		}
-	})
-	.catch(error => {
-		result.className = 'mt-2 text-sm text-red-600';
-		result.textContent = `❌ Ошибка сети: ${error}`;
-	});
-}
-
-// Обработка Enter в поле ввода
-document.getElementById('l00-code-input').addEventListener('keypress', function(e) {
-	if (e.key === 'Enter') {
-		reprintByL00Code();
-	}
-});
-</script>

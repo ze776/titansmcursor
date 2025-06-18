@@ -678,42 +678,56 @@ func (d *Database) CountL01CodesByL02Parent(taskID string, l02ID int) (int, erro
 	return count, nil
 }
 
-// GetL01CodeByL00Code находит L01 код по L00 коду (через parent_code_id)
-func (d *Database) GetL01CodeByL00Code(taskID, l00Code string) (*models.AggregationCode, error) {
-	// Сначала находим L00 код
-	l00CodeObj, err := d.GetAggregationCodesByValue(taskID, []string{l00Code})
+// GetL01CodeByL00Code находит L01 код по L00 коду во всех задачах
+func (d *Database) GetL01CodeByL00Code(l00Code string) (*models.AggregationCode, *models.AggregationTask, error) {
+	// Сначала находим L00 код во всех задачах
+	query := `
+	SELECT id, task_id, code, level, status, parent_code_id, created_at, used_at
+	FROM aggregation_codes 
+	WHERE code = ? AND level = 'l_00'
+	LIMIT 1`
+
+	var l00 models.AggregationCode
+	err := d.db.QueryRow(query, l00Code).Scan(
+		&l00.ID, &l00.TaskID, &l00.Code, &l00.Level,
+		&l00.Status, &l00.ParentCodeID, &l00.CreatedAt, &l00.UsedAt)
+
+	if err == sql.ErrNoRows {
+		return nil, nil, fmt.Errorf("L00 код '%s' не найден", l00Code)
+	}
 	if err != nil {
-		return nil, fmt.Errorf("ошибка поиска L00 кода: %v", err)
+		return nil, nil, fmt.Errorf("ошибка поиска L00 кода: %v", err)
 	}
 
-	if len(l00CodeObj) == 0 {
-		return nil, fmt.Errorf("L00 код '%s' не найден", l00Code)
-	}
-
-	l00 := l00CodeObj[0]
 	if l00.ParentCodeID == nil {
-		return nil, fmt.Errorf("L00 код '%s' не привязан к L01", l00Code)
+		return nil, nil, fmt.Errorf("L00 код '%s' не привязан к L01", l00Code)
 	}
 
 	// Теперь находим L01 код по ID
-	query := `
+	l01Query := `
 	SELECT id, task_id, code, level, status, parent_code_id, created_at, used_at
 	FROM aggregation_codes 
 	WHERE id = ? AND level = 'l_01'`
 
 	var l01Code models.AggregationCode
-	err = d.db.QueryRow(query, *l00.ParentCodeID).Scan(
+	err = d.db.QueryRow(l01Query, *l00.ParentCodeID).Scan(
 		&l01Code.ID, &l01Code.TaskID, &l01Code.Code, &l01Code.Level,
 		&l01Code.Status, &l01Code.ParentCodeID, &l01Code.CreatedAt, &l01Code.UsedAt)
 
 	if err == sql.ErrNoRows {
-		return nil, fmt.Errorf("L01 код с ID %d не найден", *l00.ParentCodeID)
+		return nil, nil, fmt.Errorf("L01 код с ID %d не найден", *l00.ParentCodeID)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
-	return &l01Code, nil
+	// Получаем информацию о задаче
+	task, err := d.GetAggregationTaskByID(l01Code.TaskID)
+	if err != nil {
+		return nil, nil, fmt.Errorf("ошибка получения задачи: %v", err)
+	}
+
+	return &l01Code, task, nil
 }
 
 // UpdateAggregationTask обновляет задачу агрегации

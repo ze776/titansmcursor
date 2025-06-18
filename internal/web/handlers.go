@@ -304,18 +304,27 @@ func (s *Server) handleReprintByL00Code(w http.ResponseWriter, r *http.Request) 
 		L00Code string `json:"l00Code"`
 	}
 
-	// Парсим JSON из тела запроса
-	if err := r.ParseForm(); err != nil {
-		// Если не удалось распарсить как form, пробуем JSON
+	// Определяем тип контента и парсим соответственно
+	contentType := r.Header.Get("Content-Type")
+	if strings.Contains(contentType, "application/json") {
+		// Парсим JSON
 		decoder := json.NewDecoder(r.Body)
 		if err := decoder.Decode(&requestData); err != nil {
-			log.Printf("Ошибка парсинга запроса: %v", err)
+			log.Printf("Ошибка парсинга JSON: %v", err)
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusBadRequest)
+			w.Write([]byte(`{"success": false, "error": "Неверный формат JSON"}`))
+			return
+		}
+	} else {
+		// Парсим form data
+		if err := r.ParseForm(); err != nil {
+			log.Printf("Ошибка парсинга form: %v", err)
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusBadRequest)
 			w.Write([]byte(`{"success": false, "error": "Неверный формат запроса"}`))
 			return
 		}
-	} else {
 		requestData.L00Code = r.FormValue("l00Code")
 	}
 

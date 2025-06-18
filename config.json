@@ -3,6 +3,7 @@
   "incoming_dir": "data\\incoming",
   "outgoing_dir": "data\\outgoing",
   "archive_dir": "data\\archive",
+  "log_level": "info",
   "line_id": "698be13a-3ada-11f0-ae19-005056aed1c1",
   "server_port": "8080",
   "camera_address": "192.168.1.178:2001",
