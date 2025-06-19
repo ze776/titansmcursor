@@ -1,24 +1,22 @@
-DOWNLOAD "DEMO.BAS"
+DOWNLOAD TEST.BAS
 SIZE 100mm,70mm
 GAP 3 mm,0
 CODEPAGE UTF-8
+SET PEEL ON
 DIRECTION 1
 CLS
-
 productName$ = "%%PRODUCT_NAME%%"
 barcodeData$ = "%%BARCODE_DATA%%"
 barcodeText$ = "%%BARCODE_TEXT%%"
 Date$ = "%%PRODUCTION_DATE%%"
 boxCount$ = "%%BOX_COUNT%%"
 
-TEXT 100,50,"ROMAN.TTF",0,0,16,"ПАЛЛЕТА"
-TEXT 100,150,"ROMAN.TTF",0,0,14,productName$
-TEXT 100,250,"ROMAN.TTF",0,0,15,"Дата производства: " + Date$
-TEXT 100,350,"ROMAN.TTF",0,0,15,"Коробок: " + boxCount$
+TEXT 350,50,"ROMAN.TTF",0,0,16,"ПАЛЛЕТА"
+BLOCK 100,150,1000,200,"ROMAN.TTF",0,0,14,productName$
+TEXT 100,350,"ROMAN.TTF",0,0,12,"Дата производства: " + Date$
+TEXT 850,350,"ROMAN.TTF",0,0,12,"Коробок: " + boxCount$
 
-BARCODE 150,400,"EAN128",350,1,0,3,3,barcodeData$
-TEXT 200,900,"ROMAN.TTF",0,0,12,barcodeText$
+BARCODE 350,450,"EAN128",300,1,0,3,3,barcodeData$
 
-PRINT 1,1 
+PRINT 2,1 
 EOP
-DEMO

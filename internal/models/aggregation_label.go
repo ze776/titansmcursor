@@ -50,6 +50,30 @@ func (a *AggregationBoxLabelData) GenerateBarcodeText() string {
 	return code
 }
 
+// ConvertToGS1GroupFormat преобразует код в GS1 формат для группового шаблона (l01_template)
+func (a *AggregationBoxLabelData) ConvertToGS1GroupFormat() string {
+	code := strings.Trim(a.Code, "\"")
+
+	// Если код уже содержит GS1 символы, возвращаем как есть
+	if strings.HasPrefix(code, "~1") {
+		return code
+	}
+
+	// Если код короче 6 символов, просто добавляем FNC1
+	if len(code) < 6 {
+		return "~1" + code
+	}
+
+	// Разделяем код: основная часть и последние 6 символов
+	mainPart := code[:len(code)-6] // Основная часть (без последних 6)
+	lastSix := code[len(code)-6:]  // Последние 6 символов
+
+	// Создаем GS1 код: ~1 + основная часть + ~] + последние 6 символов
+	gs1Code := "~1" + mainPart + "~]" + lastSix
+
+	return gs1Code
+}
+
 // FillTemplate заполняет шаблон этикетки данными, заменяя плейсхолдеры на реальные значения
 func (a *AggregationBoxLabelData) FillTemplate(template string) string {
 	result := template
@@ -59,6 +83,12 @@ func (a *AggregationBoxLabelData) FillTemplate(template string) string {
 	productionDate := a.ProductionDate
 	barcodeData := a.GenerateBarcode()
 	barcodeText := a.GenerateBarcodeText()
+
+	// Проверяем, используется ли групповой шаблон (l01_template) с DataMatrix
+	// Если да, то преобразуем код в GS1 формат с FNC1 и GS символами
+	if strings.Contains(template, "DMATRIX") && (strings.Contains(template, "TEST.BAS") || strings.Contains(template, "l01_template")) {
+		barcodeData = a.ConvertToGS1GroupFormat()
+	}
 
 	// Экранируем кавычки для TSPL: " становится \["]
 	productName = strings.ReplaceAll(productName, `"`, `\["]`)

@@ -280,8 +280,9 @@ func showMenu() {
 	fmt.Println("3. Тест печати этикетки L01")
 	fmt.Println("4. Тест шаблона этикетки L01 (без принтера)")
 	fmt.Println("5. Тест печати этикетки L02")
-	fmt.Println("6. Выход")
-	fmt.Print("Выберите опцию (1-6): ")
+	fmt.Println("6. Тест шаблона L01 template (l01_template.tspl)")
+	fmt.Println("7. Выход")
+	fmt.Print("Выберите опцию (1-7): ")
 }
 
 // testL01LabelPrint тестирует печать этикетки L01 агрегации
@@ -291,8 +292,8 @@ func testL01LabelPrint(config *Config) {
 
 	// Создание тестовых данных с вашими реальными данными
 	labelData := models.NewAggregationBoxLabelData(
-		`00146801564100194534`, // код короба
-		`Вода "Ветлуга" газированная 0,5 л ПЭТ`, // название продукта
+		`0104680156410272215!CaYDykLO_(j93Y186`, // код короба
+		`Вода минеральная лечебно-столовая питьевая "Ветлуга" газированная 0,5 л ПЭТ.`, // название продукта
 		"11.06.2025", // дата производства
 	)
 
@@ -315,7 +316,7 @@ func testL01LabelPrint(config *Config) {
 
 	// Чтение шаблона этикетки
 	fmt.Print("Чтение шаблона из templates/aggregation_box_label.tspl... ")
-	templateData, err := os.ReadFile("templates/aggregation_box_label.tspl")
+	templateData, err := os.ReadFile("templates/l01_template.tspl")
 	if err != nil {
 		fmt.Printf("ОШИБКА: %v\n", err)
 		fmt.Println("Убедитесь, что файл templates/aggregation_box_label.tspl существует")
@@ -414,7 +415,7 @@ func testL02LabelPrint(config *Config) {
 	// Создание тестовых данных для паллеты
 	labelData := models.NewAggregationPalletLabelData(
 		`00146801564100201973`, // код паллеты (другой код)
-		`Вода "Ветлуга" газированная 1.5 л ПЭТ`, // название продукта
+		`Вода минеральная лечебно-столовая питьевая "Ветлуга" газированная 0,5 л ПЭТ.`, // название продукта
 		"16.06.2025", // дата производства
 		80,           // количество коробок
 	)
@@ -473,6 +474,97 @@ func testL02LabelPrint(config *Config) {
 	fmt.Println("✓ Тест печати этикетки L02 завершен")
 }
 
+// testL01TemplateFile тестирует шаблон l01_template.tspl
+func testL01TemplateFile() {
+	fmt.Println("\n=== ТЕСТ ШАБЛОНА L01_TEMPLATE.TSPL ===")
+
+	// Создание тестовых данных с вашим кодом (без GS1 символов - они добавятся автоматически)
+	labelData := models.NewAggregationBoxLabelData(
+		`0104680156410272215!CaYDykLO_(j93Y186`, // ваш тестовый код как код короба
+		`Тестовый продукт для L01 Template`,     // название продукта
+		`19.06.2025`, // дата производства
+	)
+
+	fmt.Printf("Исходные данные:\n")
+	fmt.Printf("  Код: %s\n", labelData.Code)
+	fmt.Printf("  Продукт: %s\n", labelData.ProductName)
+	fmt.Printf("  Дата: %s\n", labelData.ProductionDate)
+
+	fmt.Printf("\nДанные для штрих-кода:\n")
+	fmt.Printf("  Исходный код: %s\n", labelData.GenerateBarcode())
+	fmt.Printf("  GS1 Group формат: %s\n", labelData.ConvertToGS1GroupFormat())
+	fmt.Printf("  Barcode Text: %s\n", labelData.GenerateBarcodeText())
+
+	// Чтение шаблона этикетки
+	fmt.Print("\nЧтение шаблона из templates/l01_template.tspl... ")
+	templateData, err := os.ReadFile("templates/l01_template.tspl")
+	if err != nil {
+		fmt.Printf("ОШИБКА: %v\n", err)
+		fmt.Println("Убедитесь, что файл templates/l01_template.tspl существует")
+		return
+	}
+	fmt.Println("УСПЕШНО")
+
+	template := string(templateData)
+	fmt.Printf("Размер шаблона: %d байт\n", len(template))
+
+	// Показываем содержимое оригинального шаблона
+	fmt.Println("\n=== ОРИГИНАЛЬНЫЙ ШАБЛОН L01_TEMPLATE.TSPL ===")
+	fmt.Println(template)
+	fmt.Println("=== КОНЕЦ ОРИГИНАЛЬНОГО ШАБЛОНА ===")
+
+	// Заполнение шаблона данными
+	fmt.Print("\nЗаполнение шаблона данными... ")
+	filledTemplate := labelData.FillTemplate(template)
+	fmt.Println("УСПЕШНО")
+	fmt.Printf("Размер заполненного шаблона: %d байт\n", len(filledTemplate))
+
+	// Вывод заполненного шаблона
+	fmt.Println("\n=== ЗАПОЛНЕННЫЙ ШАБЛОН L01_TEMPLATE.TSPL ===")
+	fmt.Println(filledTemplate)
+	fmt.Println("=== КОНЕЦ ЗАПОЛНЕННОГО ШАБЛОНА ===\n")
+
+	// Анализ автоматического GS1 преобразования
+	fmt.Println("=== АНАЛИЗ АВТОМАТИЧЕСКОГО GS1 ПРЕОБРАЗОВАНИЯ ===")
+	gs1Code := labelData.ConvertToGS1GroupFormat()
+	fmt.Printf("Исходный код: %s\n", labelData.Code)
+	fmt.Printf("GS1 код: %s\n", gs1Code)
+	fmt.Printf("Содержит FNC1 (~1): %t\n", strings.Contains(gs1Code, "~1"))
+	fmt.Printf("Содержит GS (~]): %t\n", strings.Contains(gs1Code, "~]"))
+	fmt.Printf("Шаблон содержит DMATRIX: %t\n", strings.Contains(template, "DMATRIX"))
+	fmt.Printf("Будет использован GS1 формат: %t\n", strings.Contains(template, "DMATRIX"))
+
+	// Анализ кавычек и специальных символов
+	fmt.Println("\n=== АНАЛИЗ КОДА И ШАБЛОНА ===")
+	fmt.Printf("Количество кавычек (\") в коде: %d\n", strings.Count(labelData.Code, `"`))
+	fmt.Printf("Количество восклицательных знаков (!) в коде: %d\n", strings.Count(labelData.Code, `!`))
+	fmt.Printf("Количество кавычек (\") в barcode data: %d\n", strings.Count(labelData.GenerateBarcode(), `"`))
+	fmt.Printf("Количество кавычек (\") в заполненном шаблоне: %d\n", strings.Count(filledTemplate, `"`))
+
+	if strings.Contains(filledTemplate, `"`) {
+		fmt.Println("⚠️  ВНИМАНИЕ: В заполненном шаблоне есть кавычки - это может вызвать проблемы в TSPL!")
+	} else {
+		fmt.Println("✅ Кавычки отсутствуют в заполненном шаблоне")
+	}
+
+	// Анализ специальных символов в коде
+	fmt.Printf("\nСпециальные символы в коде: ")
+	hasSpecial := false
+	for _, char := range "\"!@#$%^&*(){}[]|\\:;'<>?/~`_" {
+		if strings.ContainsRune(labelData.Code, char) {
+			fmt.Printf("%c ", char)
+			hasSpecial = true
+		}
+	}
+	if !hasSpecial {
+		fmt.Print("только буквы и цифры")
+	}
+	fmt.Println()
+
+	fmt.Println("\n✅ Этикетка L01_TEMPLATE готова к использованию")
+	fmt.Println("✓ Тест шаблона L01_TEMPLATE завершен")
+}
+
 func main() {
 	fmt.Println("Загрузка конфигурации...")
 	config, err := loadConfig()
@@ -501,6 +593,8 @@ func main() {
 		case "5":
 			testL02LabelPrint(config)
 		case "6":
+			testL01TemplateFile()
+		case "7":
 			fmt.Println("До свидания!")
 			return
 		default:
