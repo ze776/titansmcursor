@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 
 	"github.com/sirupsen/logrus"
 )
@@ -161,5 +162,5 @@ func GetCallerInfo(skip int) string {
 	if !ok {
 		return "unknown"
 	}
-	return filepath.Base(file) + ":" + string(line)
+	return filepath.Base(file) + ":" + strconv.Itoa(line)
 }
