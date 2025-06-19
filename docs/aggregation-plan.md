@@ -29,6 +29,7 @@
 - ✅ **Интерфейс для печати этикетки L01 по любому L00 коду (16.06.2025)**
 - ✅ **Автоматическое переподключение к принтеру при потере связи (16.06.2025)**
 - ✅ **Поддержка различных шаблонов L01 в зависимости от l01_template (16.06.2025)**
+- ✅ **Исправление дубликатов в режиме scan_on_fly - предотвращение повторной агрегации (16.06.2025)**
 
 ## Архитектура агрегации
 
@@ -352,6 +353,8 @@ func (d *Database) SaveAggregationCodes(codes []*models.AggregationCode) error
 func (d *Database) GetAggregationTaskByID(id string) (*models.AggregationTask, error)
 func (d *Database) GetAggregationCodesByTaskID(taskID string) ([]*models.AggregationCode, error)
 func (d *Database) GetAggregationCodesByLevel(taskID, level, status string) ([]*models.AggregationCode, error)
+func (d *Database) GetAggregationCodesByValue(taskID string, codes []string) ([]*models.AggregationCode, error)
+func (d *Database) GetAggregationCodesByValueGlobal(codes []string) ([]*models.AggregationCode, error) // ✅ НОВЫЙ (16.06.2025)
 func (d *Database) UpdateAggregationTask(task *models.AggregationTask) error
 func (d *Database) UpdateAggregationCodeStatus(id, status string) error
 
@@ -1242,7 +1245,75 @@ func (m *AggregationManager) getL01TemplatePath() string {
 **Как работает:**
 - При `<l01_template>group</l01_template>` → используется `l01_template.tspl` с отметкой "[ГРУППОВАЯ УПАКОВКА]"
 - При `<l01_template>transport</l01_template>` → используется стандартный `aggregation_box_label.tspl`
-- Работает как в процессе агрегации, так и при повторной печати по L00 коду 
+- Работает как в процессе агрегации, так и при повторной печати по L00 коду
+
+#### 🚫 Исправление дубликатов в режиме scan_on_fly
+**Проблема:** При перезапуске программы в режиме `scan_on_fly` система позволяла повторно сканировать и агрегировать те же коды, создавая дубликаты записей в БД и печатая лишние этикетки.
+
+**Решение:**
+- Добавлен новый метод БД `GetAggregationCodesByValueGlobal()` для проверки кодов во всех задачах
+- Исправлена функция `validateL00CodesInDatabase()` с улучшенной логикой проверки
+- Теперь система предотвращает создание дубликатов при перезапуске
+
+**Реализовано:**
+
+```go
+// ✅ Новый метод БД для глобальной проверки
+func (d *Database) GetAggregationCodesByValueGlobal(codes []string) ([]*models.AggregationCode, error) {
+    // Проверяет коды во всех задачах, не только в текущей
+}
+
+// ✅ Улучшенная логика проверки в validateL00CodesInDatabase()
+if m.currentTask.Mode == models.AggregationModePredefined {
+    // Режим predefined - коды должны быть в БД текущей задачи со статусом "pending"
+    if len(existingCodes) != len(codes) {
+        return fmt.Errorf("найдено только %d из %d кодов L00 в БД", len(existingCodes), len(codes))
+    }
+    
+    // ✅ НОВАЯ ПРОВЕРКА: Проверяем статус кодов
+    for _, existingCode := range existingCodes {
+        if existingCode.Status != models.AggregationCodeStatusPending {
+            usedCodes = append(usedCodes, existingCode.Code)
+        }
+    }
+    
+    if len(usedCodes) > 0 {
+        return fmt.Errorf("коды L00 уже использованы ранее: %v", usedCodes)
+    }
+} else {
+    // Режим scan_on_fly - проверяем дубликаты во всех задачах глобально
+    globalExistingCodes, err := m.db.GetAggregationCodesByValueGlobal(codes)
+    if err != nil {
+        return fmt.Errorf("ошибка глобального поиска кодов L00 в БД: %v", err)
+    }
+
+    if len(globalExistingCodes) > 0 {
+        duplicateCodes := make([]string, 0)
+        for _, existingCode := range globalExistingCodes {
+            duplicateCodes = append(duplicateCodes, existingCode.Code)
+            m.logger.Warnf("❌ Дубликат найден: код '%s' уже используется в задаче '%s'", 
+                existingCode.Code, existingCode.TaskID)
+        }
+        
+        return fmt.Errorf("коды L00 уже существуют в других задачах (дубликаты): %v", duplicateCodes)
+    }
+}
+```
+
+**Как работает теперь:**
+
+**Режим `predefined`:**
+- ✅ Ищет коды в БД **только в текущей задаче**
+- ✅ Проверяет что **все коды найдены**
+- ✅ **НОВОЕ:** Проверяет что коды имеют статус `"pending"` (не использованы ранее)
+- ✅ При повторном сканировании выдает ошибку: `"коды L00 уже использованы ранее"`
+
+**Режим `scan_on_fly`:**
+- ✅ **НОВОЕ:** Проверяет коды **во всех задачах глобально**
+- ✅ Блокирует создание дубликатов при перезапуске программы
+- ✅ При повторном сканировании выдает ошибку: `"коды L00 уже существуют в других задачах"`
+
+**Результат:** Теперь система надежно предотвращает создание дубликатов в любом режиме работы, даже при перезапуске программы. 
 
 ## Планируемые улучшения 🚀
 
