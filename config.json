@@ -10,7 +10,7 @@
   "camera_scan_command": " ",
   "camera_answer_noread": "NoRead",
   "plc_address": "192.168.252.122:502",
-  "printer_address": "192.168.2.78:9100",
+  "printer_address": "192.168.2.182:9100",
   "sensor_address": 8256,
   "rejector_address": 8192,
   "green_lamp_address": 8193,

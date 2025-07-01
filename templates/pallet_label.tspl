@@ -31,7 +31,7 @@ BARCODE 500,200,"128",350,0,90,3,3,barcodeData$
 TEXT 100,250,"ROMAN.TTF",90,0,12,barcodeText$
 
 PRINT 1,1
-
 EOP
+A
 
 
