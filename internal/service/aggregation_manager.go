@@ -149,29 +149,36 @@ func (m *AggregationManager) Stop() error {
 	defer m.mu.Unlock()
 
 	if !m.running {
+		m.logger.Debug("Агрегация уже остановлена")
 		return nil // Уже остановлен
+	}
+
+	m.logger.Info("Начинаем остановку агрегации...")
+
+	// Отменяем контекст (это остановит scanLoop)
+	if m.cancelFunc != nil {
+		m.logger.Debug("Отменяем контекст для остановки цикла сканирования")
+		m.cancelFunc()
+		m.cancelFunc = nil
 	}
 
 	// Останавливаем тикер
 	if m.ticker != nil {
+		m.logger.Debug("Останавливаем тикер")
 		m.ticker.Stop()
 		m.ticker = nil
 	}
 
 	// Отключаемся от камеры
 	if m.camera != nil {
+		m.logger.Debug("Отключаем камеру")
 		m.camera.Disconnect()
 	}
 
 	// Отключаемся от принтера
 	if m.printer != nil {
+		m.logger.Debug("Отключаем принтер")
 		m.printer.Close()
-	}
-
-	// Отменяем контекст
-	if m.cancelFunc != nil {
-		m.cancelFunc()
-		m.cancelFunc = nil
 	}
 
 	// Освобождаем зарезервированный код при остановке
@@ -179,7 +186,7 @@ func (m *AggregationManager) Stop() error {
 	m.releaseReservedL02Code()
 
 	m.running = false
-	m.logger.Info("Агрегация остановлена")
+	m.logger.Info("✅ Агрегация полностью остановлена")
 	return nil
 }
 
@@ -201,16 +208,35 @@ func (m *AggregationManager) scanLoop(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
-			m.logger.Info("Цикл агрегации остановлен")
+			m.logger.Info("Цикл агрегации остановлен по контексту")
 			return
 		case <-m.ticker.C:
-			m.performAggregationCycle()
+			m.performAggregationCycle(ctx)
 		}
 	}
 }
 
 // performAggregationCycle выполняет один цикл агрегации
-func (m *AggregationManager) performAggregationCycle() {
+func (m *AggregationManager) performAggregationCycle(ctx context.Context) {
+	// Проверяем контекст - если агрегация была остановлена, выходим
+	select {
+	case <-ctx.Done():
+		m.logger.Debug("Цикл агрегации прерван по контексту")
+		return
+	default:
+		// Продолжаем выполнение
+	}
+
+	// Проверяем статус выполнения с блокировкой
+	m.mu.Lock()
+	running := m.running
+	m.mu.Unlock()
+
+	if !running {
+		m.logger.Debug("Цикл агрегации прерван - сервис остановлен")
+		return
+	}
+
 	// 0. Резервируем код L01 для этого цикла (если еще не зарезервирован)
 	if m.reservedL01Code == nil {
 		if err := m.reserveL01Code(); err != nil {
@@ -228,6 +254,25 @@ func (m *AggregationManager) performAggregationCycle() {
 	}
 
 	// 1. Сканируем коды
+	// Дополнительная проверка перед обращением к камере (критическое место для race condition)
+	select {
+	case <-ctx.Done():
+		m.logger.Debug("Прерываем сканирование - контекст отменен")
+		return
+	default:
+		// Продолжаем
+	}
+
+	// Проверяем что камера не была отключена
+	m.mu.Lock()
+	cameraAvailable := m.running && m.camera != nil
+	m.mu.Unlock()
+
+	if !cameraAvailable {
+		m.logger.Debug("Пропускаем сканирование - камера недоступна или сервис остановлен")
+		return
+	}
+
 	result, err := m.camera.Scan()
 	if err != nil {
 		m.logger.Errorf("Ошибка при сканировании: %v", err)

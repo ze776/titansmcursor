@@ -173,23 +173,10 @@ func (v *AggregationValidator) validateMathematicalConsistency(af *models.Aggreg
 			}
 		}
 
-		// Гибкая математическая проверка с допуском в 5%
-		expectedL00All := cd.L01All * cd.L00Per01
-		tolerance := float64(expectedL00All) * 0.05 // 5% допуск
-		diff := float64(cd.L00All - expectedL00All)
-		if diff < 0 {
-			diff = -diff // абсолютное значение
-		}
-
-		if diff > tolerance {
-			return fmt.Errorf("математическое расхождение для predefined режима превышает допустимый лимит (5%%): l_00_all (%d) расходится с ожидаемым (%d) на %.0f кодов (допустимо: %.0f)",
-				cd.L00All, expectedL00All, diff, tolerance)
-		}
-
-		// Если расхождение в пределах допуска, просто предупреждаем
-		if diff > 0 {
-			// Можно добавить логирование предупреждения, но пока пропустим
-		}
+		// TODO(ZS): временно отключили проверку расхождения l_00_all ↔ L01All×L00Per01
+		// Ранее здесь была гибкая проверка с допуском 5 %. Если потребуется вернуть,
+		// см. git-историю (commit от 16.06.2025). Оставляем только
+		// проверку, что L00All не превышает максимально возможное количество.
 	}
 
 	// Проверки для режима scan_on_fly
