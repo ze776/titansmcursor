@@ -518,10 +518,9 @@ func (s *Server) handleCompleteAggregationTask(w http.ResponseWriter, r *http.Re
 		}
 	}
 
-	// Проверяем что хотя бы один файл создан
+	// Если нет файлов результатов, это нормально (не было отсканировано кодов)
 	if len(outputPaths) == 0 {
-		http.Error(w, "Не удалось создать ни одного файла результатов", http.StatusInternalServerError)
-		return
+		log.Printf("Задание завершается без файлов результатов (не было отсканировано кодов)")
 	}
 
 	// Обновляем статус задачи агрегации
