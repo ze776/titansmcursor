@@ -25,7 +25,7 @@ func (s *Server) handleHome(w http.ResponseWriter, r *http.Request) {
 	component.Render(r.Context(), w)
 }
 
-// handleTasks обрабатывает запрос на страницу со списком заданий
+// handleAggregationTasks обрабатывает запрос на страницу со списком заданий
 func (s *Server) handleAggregationTasks(w http.ResponseWriter, r *http.Request) {
 	// При POST запросе создаем новое задание
 	if r.Method == http.MethodPost {
@@ -40,14 +40,19 @@ func (s *Server) handleAggregationTasks(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	// Получаем список файлов агрегации
+	component := templates.AggregationTasks(tasks)
+	component.Render(r.Context(), w)
+}
+
+// handleFilesPage обрабатывает запрос на страницу файлов
+func (s *Server) handleFilesPage(w http.ResponseWriter, r *http.Request) {
 	files, err := s.fileManager.ListAggregationFiles()
 	if err != nil {
 		http.Error(w, "Ошибка при получении списка файлов агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	component := templates.AggregationTasks(tasks, files)
+	component := templates.Files(files)
 	component.Render(r.Context(), w)
 }
 
@@ -59,7 +64,7 @@ func (s *Server) handleAggregationFilesList(w http.ResponseWriter, r *http.Reque
 		return
 	}
 
-	component := templates.FilesList(files)
+	component := templates.AggregationFilesList(files)
 	component.Render(r.Context(), w)
 }
 

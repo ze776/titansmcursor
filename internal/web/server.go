@@ -59,10 +59,11 @@ func (s *Server) Start(addr string) error {
 	s.initializeActiveTasks()
 	// Регистрируем обработчики для агрегации
 	http.HandleFunc("/", s.handleHome)
+	http.HandleFunc("/files", s.handleFilesPage)                         // Страница файлов агрегации
+	http.HandleFunc("/files/list", s.handleAggregationFilesList)         // Список файлов агрегации (для HTMX)
 	http.HandleFunc("/tasks", s.handleAggregationTasks)                  // Список задач агрегации
 	http.HandleFunc("/tasks/", s.handleAggregationTasksWithID)           // Конкретная задача агрегации
 	http.HandleFunc("/tasks/create", s.handleCreateAggregationTask)      // Создание задачи агрегации
-	http.HandleFunc("/files/list", s.handleAggregationFilesList)         // Список файлов агрегации
 	http.HandleFunc("/active", s.handleActiveAggregationTask)            // Активная задача агрегации
 	http.HandleFunc("/active/status", s.handleAggregationStatus)         // Статус агрегации
 	http.HandleFunc("/active/progress", s.handleAggregationProgressBar)  // Прогресс агрегации
