@@ -47,7 +47,7 @@ templ Tasks(tasks []*models.Task, files []string) {
                                 <td class="py-2 px-3">{task.Date}</td>
                                 <td class="py-2 px-3">{task.Status}</td>
                                 <td class="py-2 px-3 text-center">
-                                    <a href={templ.SafeURL("/tasks/" + task.ID)} class="text-blue-600 hover:underline">Детали</a>
+                                    <a href={templ.SafeURL("/tasks/" + task.ID)} class="text-blue-600 hover:underline hidden">Детали</a>
                                 </td>
                             </tr>
                         }
