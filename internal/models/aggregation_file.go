@@ -1,7 +1,10 @@
 // internal/models/aggregation_file.go
 package models
 
-import "encoding/xml"
+import (
+	"encoding/xml"
+	"time"
+)
 
 // AggregationFile представляет структуру входного файла IN_AGGREGATION_*.xml
 type AggregationFile struct {
@@ -110,4 +113,19 @@ func (af *AggregationFile) GetRequiredL02Count() int {
 		return 0
 	}
 	return af.CodeDivision.L01All / af.CodeDivision.L01Per02
+}
+
+// FileMetadata представляет метаданные файла агрегации для отображения в интерфейсе
+type FileMetadata struct {
+	FileName   string    // Имя файла
+	FilePath   string    // Полный путь к файлу
+	DocumentID string    // ID документа
+	GTIN       string    // Код товара
+	GTINName   string    // Название товара
+	Level      string    // Уровень агрегации (full, box_only)
+	Mode       string    // Режим агрегации (predefined, scan_on_fly)
+	L00Count   int       // Количество индивидуальных кодов
+	L01Count   int       // Количество коробок
+	L02Count   int       // Количество паллет
+	ModTime    time.Time // Время изменения файла
 }

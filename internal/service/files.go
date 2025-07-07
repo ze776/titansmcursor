@@ -271,6 +271,69 @@ func (m *FileManager) ListAggregationFiles() ([]string, error) {
 	return files, nil
 }
 
+// GetFileMetadata извлекает метаданные файла агрегации для отображения в интерфейсе
+func (m *FileManager) GetFileMetadata(filePath string) (*models.FileMetadata, error) {
+	// Получаем информацию о файле
+	fileInfo, err := os.Stat(filePath)
+	if err != nil {
+		m.logger.Errorf("Ошибка получения информации о файле %s: %v", filePath, err)
+		return nil, fmt.Errorf("ошибка получения информации о файле: %w", err)
+	}
+
+	// Читаем и парсим XML файл
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		m.logger.Errorf("Ошибка чтения файла %s: %v", filePath, err)
+		return nil, fmt.Errorf("ошибка чтения файла: %w", err)
+	}
+
+	var aggregationFile models.AggregationFile
+	if err := xml.Unmarshal(data, &aggregationFile); err != nil {
+		m.logger.Errorf("Ошибка парсинга XML файла %s: %v", filePath, err)
+		return nil, fmt.Errorf("ошибка парсинга XML файла: %w", err)
+	}
+
+	// Создаем метаданные
+	metadata := &models.FileMetadata{
+		FileName:   filepath.Base(filePath),
+		FilePath:   filePath,
+		DocumentID: aggregationFile.DocumentID,
+		GTIN:       aggregationFile.GTIN,
+		GTINName:   aggregationFile.GTINName,
+		Level:      aggregationFile.AggregationSettings.Level,
+		Mode:       aggregationFile.AggregationSettings.Mode,
+		L00Count:   aggregationFile.CodeDivision.L00All,
+		L01Count:   aggregationFile.CodeDivision.L01All,
+		L02Count:   aggregationFile.CodeDivision.L02All,
+		ModTime:    fileInfo.ModTime(),
+	}
+
+	return metadata, nil
+}
+
+// ListAggregationFilesWithMetadata возвращает список файлов агрегации с метаданными
+func (m *FileManager) ListAggregationFilesWithMetadata() ([]*models.FileMetadata, error) {
+	// Получаем список файлов
+	files, err := m.ListAggregationFiles()
+	if err != nil {
+		return nil, err
+	}
+
+	// Извлекаем метаданные для каждого файла
+	var metadataList []*models.FileMetadata
+	for _, filePath := range files {
+		metadata, err := m.GetFileMetadata(filePath)
+		if err != nil {
+			m.logger.Errorf("Ошибка получения метаданных файла %s: %v", filePath, err)
+			// Пропускаем файлы с ошибками, но продолжаем обработку остальных
+			continue
+		}
+		metadataList = append(metadataList, metadata)
+	}
+
+	return metadataList, nil
+}
+
 // ParseAggregationFile разбирает файл IN_AGGREGATION_*.xml, валидирует его и создает задание агрегации
 func (m *FileManager) ParseAggregationFile(filePath string) (*models.AggregationTask, []*models.AggregationCode, error) {
 	m.logger.Infof("Начинаю парсинг файла агрегации: %s", filePath)

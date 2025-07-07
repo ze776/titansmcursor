@@ -46,25 +46,25 @@ func (s *Server) handleAggregationTasks(w http.ResponseWriter, r *http.Request) 
 
 // handleFilesPage обрабатывает запрос на страницу файлов
 func (s *Server) handleFilesPage(w http.ResponseWriter, r *http.Request) {
-	files, err := s.fileManager.ListAggregationFiles()
+	filesMetadata, err := s.fileManager.ListAggregationFilesWithMetadata()
 	if err != nil {
 		http.Error(w, "Ошибка при получении списка файлов агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	component := templates.Files(files)
+	component := templates.Files(filesMetadata)
 	component.Render(r.Context(), w)
 }
 
-// handleFilesList обрабатывает запрос на получение списка файлов
+// handleAggregationFilesList обрабатывает запрос на получение списка файлов
 func (s *Server) handleAggregationFilesList(w http.ResponseWriter, r *http.Request) {
-	files, err := s.fileManager.ListAggregationFiles()
+	filesMetadata, err := s.fileManager.ListAggregationFilesWithMetadata()
 	if err != nil {
 		http.Error(w, "Ошибка при получении списка файлов агрегации: "+err.Error(), http.StatusInternalServerError)
 		return
 	}
 
-	component := templates.AggregationFilesList(files)
+	component := templates.AggregationFilesList(filesMetadata)
 	component.Render(r.Context(), w)
 }
 

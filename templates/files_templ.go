@@ -10,7 +10,9 @@ package templates
 import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
-func Files(files []string) templ.Component {
+import "ezline/internal/models"
+
+func Files(filesMetadata []*models.FileMetadata) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -43,11 +45,11 @@ func Files(files []string) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"max-w-4xl mx-auto\"><!-- Заголовок страницы --><div class=\"bg-white shadow-md rounded-lg p-6 mb-6\"><h1 class=\"text-2xl font-bold mb-2\">Файлы агрегации</h1><p class=\"text-gray-600\">Управление входящими файлами агрегации</p></div><!-- Список файлов агрегации --><div class=\"bg-white shadow-md rounded-lg p-6\"><h2 class=\"text-xl font-bold mb-4\">Доступные файлы агрегации</h2><!-- Проверяем есть ли доступные файлы -->")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"max-w-6xl mx-auto\"><!-- Заголовок страницы --><div class=\"bg-white shadow-md rounded-lg p-6 mb-6\"><h1 class=\"text-2xl font-bold mb-2\">Файлы агрегации</h1><p class=\"text-gray-600\">Управление входящими файлами агрегации</p></div><!-- Список файлов агрегации --><div class=\"bg-white shadow-md rounded-lg p-6\"><h2 class=\"text-xl font-bold mb-4\">Доступные файлы агрегации</h2><!-- Проверяем есть ли доступные файлы -->")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			if len(files) > 0 {
+			if len(filesMetadata) > 0 {
 				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"mb-4\" hx-trigger=\"load\" hx-get=\"/files/list\" hx-target=\"this\"><div class=\"animate-pulse bg-gray-200 rounded-md h-48\"></div></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err

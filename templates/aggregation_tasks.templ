@@ -2,7 +2,7 @@
 package templates
 
 import "ezline/internal/models"
-import "path/filepath"
+import "fmt"
 
 templ AggregationTasks(tasks []*models.AggregationTask) {
 	@Base("Задания агрегации") {
@@ -55,14 +55,61 @@ templ AggregationTasks(tasks []*models.AggregationTask) {
 	}
 }
 
-templ AggregationFilesList(files []string) {
-	<div class="space-y-3">
-		for _, file := range files {
-			<div class="border rounded-md p-3 bg-gray-50 hover:bg-gray-100">
-				<div class="flex justify-between items-center">
-					<span class="font-mono text-sm">{filepath.Base(file)}</span>
-					<form method="post" action={templ.SafeURL("/tasks/create?file=" + file)}>
-						<button type="submit" class="bg-green-600 text-white px-3 py-1 rounded text-sm hover:bg-green-700">
+templ AggregationFilesList(filesMetadata []*models.FileMetadata) {
+	<div class="space-y-4">
+		for _, metadata := range filesMetadata {
+			<div class="border rounded-lg p-4 bg-gray-50 hover:bg-gray-100 transition-colors">
+				<!-- Основная информация о товаре -->
+				<div class="mb-3">
+					<h3 class="font-semibold text-lg text-gray-900">{metadata.GTINName}</h3>
+					<p class="text-sm text-gray-600">GTIN: {metadata.GTIN}</p>
+				</div>
+
+				<!-- Информация об агрегации -->
+				<div class="mb-3 flex flex-wrap gap-2">
+					<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+						📊 {fmt.Sprintf("%d", metadata.L00Count)} товаров
+					</span>
+					<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+						📦 {fmt.Sprintf("%d", metadata.L01Count)} коробок
+					</span>
+					if metadata.L02Count > 0 {
+						<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800">
+							🏗️ {fmt.Sprintf("%d", metadata.L02Count)} паллет
+						</span>
+					}
+				</div>
+
+				<!-- Настройки агрегации -->
+				<div class="mb-3 flex flex-wrap gap-2 text-xs">
+					<span class="text-gray-600">
+						🔄 
+						if metadata.Level == "full" {
+							Полная агрегация
+						} else {
+							Только коробки
+						}
+					</span>
+					<span class="text-gray-600">
+						🎯 
+						if metadata.Mode == "predefined" {
+							Предустановленные коды
+						} else {
+							Сканирование на лету
+						}
+					</span>
+				</div>
+
+				<!-- Имя файла и дата -->
+				<div class="mb-3 text-xs text-gray-500">
+					<span>📄 {metadata.FileName}</span>
+					<span class="ml-4">📅 {metadata.ModTime.Format("02.01.2006 15:04")}</span>
+				</div>
+
+				<!-- Кнопка создания задания -->
+				<div class="flex justify-end">
+					<form method="post" action={templ.SafeURL("/tasks/create?file=" + metadata.FilePath)}>
+						<button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition-colors">
 							Создать задание агрегации
 						</button>
 					</form>
