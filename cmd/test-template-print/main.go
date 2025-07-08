@@ -21,9 +21,7 @@ func main() {
 		return
 	}
 
-	// Создаем логгер
-	log := logger.NewLogger()
-
+	log := logger.New("info")
 	// Создаем принтер
 	printer := devices.NewNetworkPrinter(cfg.PrinterAddress)
 

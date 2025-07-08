@@ -1,0 +1,13 @@
+SET RESPONSE ON
+SIZE 100mm,70mm
+GAP 3 mm,0
+CODEPAGE UTF-8
+CLS
+@A
+B$=A
+
+TEXT 100,100,"ROMAN.TTF",0,0,20,"ТЕСТ ШАБЛОНА"
+TEXT 100,200,"ROMAN.TTF",0,0,15,B$
+TEXT 100,300,"ROMAN.TTF",0,0,15,"Это шаблон с переменной"
+
+PRINT 1 
