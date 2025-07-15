@@ -11,14 +11,16 @@ type AggregationBoxLabelData struct {
 	Code           string // Код агрегации L01
 	ProductName    string // Название продукта
 	ProductionDate string // Дата производства (например, "30.05.2025")
+	L00Count       int    // Количество L00 кодов в коробке
 }
 
 // NewAggregationBoxLabelData создает новый экземпляр данных для этикетки коробки L01
-func NewAggregationBoxLabelData(code, productName, productionDate string) *AggregationBoxLabelData {
+func NewAggregationBoxLabelData(code, productName, productionDate string, l00Count int) *AggregationBoxLabelData {
 	return &AggregationBoxLabelData{
 		Code:           code,
 		ProductName:    productName,
 		ProductionDate: productionDate,
+		L00Count:       l00Count,
 	}
 }
 
@@ -83,6 +85,7 @@ func (a *AggregationBoxLabelData) FillTemplate(template string) string {
 	productionDate := a.ProductionDate
 	barcodeData := a.GenerateBarcode()
 	barcodeText := a.GenerateBarcodeText()
+	l00Count := fmt.Sprintf("%d", a.L00Count)
 
 	// Проверяем, используется ли групповой шаблон (l01_template) с DataMatrix
 	// Если да, то преобразуем код в GS1 формат с FNC1 и GS символами
@@ -101,6 +104,7 @@ func (a *AggregationBoxLabelData) FillTemplate(template string) string {
 	result = strings.ReplaceAll(result, "%%PRODUCTION_DATE%%", productionDate)
 	result = strings.ReplaceAll(result, "%%BARCODE_DATA%%", barcodeData)
 	result = strings.ReplaceAll(result, "%%BARCODE_TEXT%%", barcodeText)
+	result = strings.ReplaceAll(result, "%%L00_COUNT%%", l00Count)
 
 	return result
 }
@@ -184,6 +188,7 @@ func NewTestL01LabelData() *AggregationBoxLabelData {
 		Code:           "01234567890123456789012",
 		ProductName:    "Рожок Ванильный",
 		ProductionDate: "02.06.2025",
+		L00Count:       5,
 	}
 }
 

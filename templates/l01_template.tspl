@@ -10,9 +10,11 @@ productName$ = "%%PRODUCT_NAME%%"
 barcodeData$ = "%%BARCODE_DATA%%"
 barcodeText$ = "%%BARCODE_TEXT%%"
 Date$ = "%%PRODUCTION_DATE%%"
+L00Count$ = "%%L00_COUNT%%"
 
 BLOCK 100,50,1000,200,"ROMAN.TTF",0,0,14,productName$
 TEXT 100,250,"ROMAN.TTF",0,0,15,"Дата производства: " + Date$
+TEXT 100,300,"ROMAN.TTF",0,0,15,"Количество: " + L00Count$ + " шт"
 
 
 DMATRIX 500,400,300,300,c126,x10,18,18, barcodeData$

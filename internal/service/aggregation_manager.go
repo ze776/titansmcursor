@@ -407,7 +407,7 @@ func (m *AggregationManager) performL01Aggregation(codes []string) error {
 	}
 
 	// 4. Печатаем этикетку L01 (только если коды прошли проверку!)
-	m.printL01Label(l01Code.Code, m.getProductName())
+	m.printL01Label(l01Code.Code, m.getProductName(), len(codes))
 
 	// 5. Обновляем статус кода L01 на "used"
 	if err := m.db.UpdateAggregationCodeStatus(l01Code.ID, models.AggregationCodeStatusUsed); err != nil {
@@ -470,10 +470,10 @@ func (m *AggregationManager) checkForDuplicates(codes []string) error {
 }
 
 // printL01Label печатает этикетка L01 с данными
-func (m *AggregationManager) printL01Label(l01Code, productName string) error {
+func (m *AggregationManager) printL01Label(l01Code, productName string, l00Count int) error {
 	// Создаем данные для этикетки
 	productionDate := m.getProductionDate()
-	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate)
+	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate, l00Count)
 
 	m.logger.Infof("Подготовка к печати этикетки L01: %s", l01Code)
 	m.logger.Infof("Продукт: %s", productName)
@@ -1093,7 +1093,15 @@ func (m *AggregationManager) ReprintByL00Code(l00Code string) error {
 	// Генерируем этикетку заново используя данные из найденной задачи
 	productionDate := m.getProductionDateFromTask(task)
 	productName := task.GTINName
-	labelData := models.NewAggregationBoxLabelData(l01Code.Code, productName, productionDate)
+
+	// Получаем количество L00 кодов для этого L01 из БД
+	l00Count, err := m.db.CountL00CodesByL01Parent(l01Code.ID)
+	if err != nil {
+		m.logger.Errorf("❌ Ошибка подсчета L00 кодов для L01 %s: %v", l01Code.Code, err)
+		l00Count = 0 // Используем 0 если не удалось получить
+	}
+
+	labelData := models.NewAggregationBoxLabelData(l01Code.Code, productName, productionDate, l00Count)
 
 	m.logger.Infof("📄 Генерация этикетки L01: %s", l01Code.Code)
 	m.logger.Infof("Продукт: %s", productName)
@@ -1365,7 +1373,7 @@ func (m *AggregationManager) performForceL01Aggregation(codes []string) error {
 func (m *AggregationManager) printForceL01Label(l01Code, productName string, actualCount, expectedCount int) error {
 	// Создаем данные для этикетки
 	productionDate := m.getProductionDate()
-	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate)
+	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate, actualCount)
 
 	m.logger.Infof("Подготовка к печати этикетки L01 (неполный короб): %s", l01Code)
 	m.logger.Infof("Продукт: %s", productName)

@@ -678,6 +678,22 @@ func (d *Database) CountL01CodesByL02Parent(taskID string, l02ID int) (int, erro
 	return count, nil
 }
 
+// CountL00CodesByL01Parent подсчитывает количество L00 кодов, привязанных к определенному L01 коду
+func (d *Database) CountL00CodesByL01Parent(l01ID int) (int, error) {
+	var count int
+	query := `
+	SELECT COUNT(*) 
+	FROM aggregation_codes 
+	WHERE level = 'l_00' AND parent_code_id = ?`
+
+	err := d.db.QueryRow(query, l01ID).Scan(&count)
+	if err != nil {
+		return 0, err
+	}
+
+	return count, nil
+}
+
 // GetL01CodeByL00Code находит L01 код по L00 коду во всех задачах
 func (d *Database) GetL01CodeByL00Code(l00Code string) (*models.AggregationCode, *models.AggregationTask, error) {
 	// Сначала находим L00 код во всех задачах
