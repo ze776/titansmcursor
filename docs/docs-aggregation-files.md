@@ -29,6 +29,8 @@
     <!-- Базовая информация о продукте и партии -->
     <division>идентификатор_подразделения</division>
     <destination_N>название_подразделения</destination_N>
+    <manufacturer_name>название_производителя</manufacturer_name>
+    <manufacturer_inn>инн_производителя</manufacturer_inn>
     <data>дата_производства</data>
     <batch>номер_партии</batch>
     <document_id>UUID</document_id>
@@ -81,6 +83,8 @@
 | **Базовая информация** |
 | division | Идентификатор подразделения | UUID | Да |
 | destination_N | Название подразделения | Строка | Да |
+| manufacturer_name | Название производителя | Строка | Нет |
+| manufacturer_inn | ИНН производителя | Строка | Нет |
 | data | Дата производства | Строка (ДД.ММ.ГГГГ) | Да |
 | batch | Номер партии | Строка | Да |
 | document_id | Уникальный идентификатор документа | UUID | Да |
@@ -331,6 +335,8 @@ OUT_AGGREGATION_[UUID].xml          # Результат агрегации
 <root>
     <division>e724ba08-e021-11e9-80c6-005056a70a1f</division>
     <destination_N>Основное производство НН</destination_N>
+    <manufacturer_name>ООО "ТАТНЕФТЬ-НЕФТЕХИМ"</manufacturer_name>
+    <manufacturer_inn>1654003215</manufacturer_inn>
     <data>04.06.2025</data>
     <batch>04062025</batch>
     <document_id>33333333-4444-5555-6666-777777777777</document_id>
@@ -369,6 +375,8 @@ OUT_AGGREGATION_[UUID].xml          # Результат агрегации
 <root>
     <division>e724ba08-e021-11e9-80c6-005056a70a1f</division>
     <destination_N>Основное производство НН</destination_N>
+    <manufacturer_name>ООО "ТАТНЕФТЬ-НЕФТЕХИМ"</manufacturer_name>
+    <manufacturer_inn>1654003215</manufacturer_inn>
     <data>04.06.2025</data>
     <batch>04062025</batch>
     <document_id>11111111-2222-3333-4444-555555555555</document_id>
@@ -415,6 +423,8 @@ OUT_AGGREGATION_[UUID].xml          # Результат агрегации
 <root>
     <division>e724ba08-e021-11e9-80c6-005056a70a1f</division>
     <destination_N>Основное производство НН</destination_N>
+    <manufacturer_name>ООО "ТАТНЕФТЬ-НЕФТЕХИМ"</manufacturer_name>
+    <manufacturer_inn>1654003215</manufacturer_inn>
     <data>04.06.2025</data>
     <batch>04062025</batch>
     <document_id>22222222-3333-4444-5555-666666666666</document_id>
@@ -465,6 +475,9 @@ OUT_AGGREGATION_[UUID].xml          # Результат агрегации
 ### 9.2. При aggregation_level = "full"
 - `OUT_AGGREGATION_LVL1_{UUID}.xml` - результат первого уровня агрегации
 - `OUT_AGGREGATION_LVL2_{UUID}.xml` - результат второго уровня агрегации
+
+### 9.3. Передача информации о производителе
+Если во входящем файле `IN_AGGREGATION_*.xml` указаны поля `manufacturer_name` и `manufacturer_inn`, они будут переданы в исходящих файлах `OUT_AGGREGATION_LVL1_*.xml` и `OUT_AGGREGATION_LVL2_*.xml` без изменений.
 
 ## 10. Обработка ошибок
 

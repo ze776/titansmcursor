@@ -45,12 +45,14 @@ type SerializationFile struct {
 
 // AggregationLvl1File структура для файла OUT_AGGREGATION_LVL1_*.xml
 type AggregationLvl1File struct {
-	XMLName    xml.Name `xml:"Document"`
-	DocumentID string   `xml:"document_id"`
-	LineID     string   `xml:"line_id"`
-	GTIN       string   `xml:"gtin"`
-	Data       string   `xml:"data"`
-	Batch      string   `xml:"batch"`
+	XMLName          xml.Name `xml:"Document"`
+	DocumentID       string   `xml:"document_id"`
+	LineID           string   `xml:"line_id"`
+	GTIN             string   `xml:"gtin"`
+	Data             string   `xml:"data"`
+	Batch            string   `xml:"batch"`
+	ManufacturerName string   `xml:"manufacturer_name"`
+	ManufacturerINN  string   `xml:"manufacturer_inn"`
 
 	PackContents []struct {
 		PackCode struct {
@@ -64,12 +66,14 @@ type AggregationLvl1File struct {
 
 // AggregationLvl2File структура для файла OUT_AGGREGATION_LVL2_*.xml
 type AggregationLvl2File struct {
-	XMLName    xml.Name `xml:"Document"`
-	DocumentID string   `xml:"document_id"`
-	LineID     string   `xml:"line_id"`
-	GTIN       string   `xml:"gtin"`
-	Data       string   `xml:"data"`
-	Batch      string   `xml:"batch"`
+	XMLName          xml.Name `xml:"Document"`
+	DocumentID       string   `xml:"document_id"`
+	LineID           string   `xml:"line_id"`
+	GTIN             string   `xml:"gtin"`
+	Data             string   `xml:"data"`
+	Batch            string   `xml:"batch"`
+	ManufacturerName string   `xml:"manufacturer_name"`
+	ManufacturerINN  string   `xml:"manufacturer_inn"`
 
 	PackContents []struct {
 		PackCode struct {
@@ -458,11 +462,13 @@ func (m *FileManager) GenerateAggregationLvl1File(task *models.AggregationTask, 
 
 	// Создаем структуру файла согласно документации
 	lvl1File := AggregationLvl1File{
-		DocumentID: task.DocumentID,
-		LineID:     task.LineID,
-		GTIN:       task.GTIN,
-		Data:       task.Data,
-		Batch:      task.Batch,
+		DocumentID:       task.DocumentID,
+		LineID:           task.LineID,
+		GTIN:             task.GTIN,
+		Data:             task.Data,
+		Batch:            task.Batch,
+		ManufacturerName: task.ManufacturerName,
+		ManufacturerINN:  task.ManufacturerINN,
 	}
 
 	// Заполняем агрегаты L01 (коробки с товарами)
@@ -520,11 +526,13 @@ func (m *FileManager) GenerateAggregationLvl2File(task *models.AggregationTask, 
 
 	// Создаем структуру файла согласно документации
 	lvl2File := AggregationLvl2File{
-		DocumentID: task.DocumentID,
-		LineID:     task.LineID,
-		GTIN:       task.GTIN,
-		Data:       task.Data,
-		Batch:      task.Batch,
+		DocumentID:       task.DocumentID,
+		LineID:           task.LineID,
+		GTIN:             task.GTIN,
+		Data:             task.Data,
+		Batch:            task.Batch,
+		ManufacturerName: task.ManufacturerName,
+		ManufacturerINN:  task.ManufacturerINN,
 	}
 
 	// Заполняем агрегаты L02 (паллеты с коробками)

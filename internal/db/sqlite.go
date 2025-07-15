@@ -119,6 +119,8 @@ func (d *Database) createTables() error {
 		status TEXT NOT NULL,
 		division TEXT,
 		destination_n TEXT,
+		manufacturer_name TEXT,
+		manufacturer_inn TEXT,
 		data TEXT,
 		batch TEXT,
 		gtin_name TEXT,
@@ -479,13 +481,13 @@ func (d *Database) UpdateSettings(settings *models.Settings) error {
 func (d *Database) SaveAggregationTask(task *models.AggregationTask) error {
 	_, err := d.db.Exec(`
     INSERT INTO aggregation_tasks (
-        id, document_id, status, division, destination_n, data, batch, 
+        id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch, 
         gtin_name, gtin, line_id, level, l01_template, mode,
         l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
         l_00_processed, l_01_created, l_02_created,
         created_at, updated_at, started_at, finished_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-		task.ID, task.DocumentID, task.Status, task.Division, task.DestinationN,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+		task.ID, task.DocumentID, task.Status, task.Division, task.DestinationN, task.ManufacturerName, task.ManufacturerINN,
 		task.Data, task.Batch, task.GTINName, task.GTIN, task.LineID,
 		task.Level, task.L01Template, task.Mode,
 		task.L00All, task.L01All, task.L02All, task.L00Per01, task.L01Per02,
@@ -531,13 +533,13 @@ func (d *Database) SaveAggregationCodes(codes []*models.AggregationCode) error {
 func (d *Database) GetAggregationTaskByID(id string) (*models.AggregationTask, error) {
 	task := &models.AggregationTask{}
 	err := d.db.QueryRow(`
-    SELECT id, document_id, status, division, destination_n, data, batch,
+    SELECT id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch,
            gtin_name, gtin, line_id, level, l01_template, mode,
            l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
            l_00_processed, l_01_created, l_02_created,
            created_at, updated_at, started_at, finished_at
     FROM aggregation_tasks WHERE id = ?`, id).Scan(
-		&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN,
+		&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN, &task.ManufacturerName, &task.ManufacturerINN,
 		&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.LineID,
 		&task.Level, &task.L01Template, &task.Mode,
 		&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,
@@ -830,7 +832,7 @@ func (d *Database) ClearActiveAggregationTask() error {
 // GetAllAggregationTasks получает все задачи агрегации
 func (d *Database) GetAllAggregationTasks() ([]*models.AggregationTask, error) {
 	rows, err := d.db.Query(`
-    SELECT id, document_id, status, division, destination_n, data, batch,
+    SELECT id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch,
            gtin_name, gtin, line_id, level, l01_template, mode,
            l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
            l_00_processed, l_01_created, l_02_created,
@@ -845,7 +847,7 @@ func (d *Database) GetAllAggregationTasks() ([]*models.AggregationTask, error) {
 	for rows.Next() {
 		task := &models.AggregationTask{}
 		err := rows.Scan(
-			&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN,
+			&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN, &task.ManufacturerName, &task.ManufacturerINN,
 			&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.LineID,
 			&task.Level, &task.L01Template, &task.Mode,
 			&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,

@@ -11,14 +11,16 @@ type AggregationFile struct {
 	XMLName xml.Name `xml:"root"`
 
 	// Базовая информация (аналогично OUT_MARK)
-	Division     string `xml:"division"`
-	DestinationN string `xml:"destination_N"`
-	Data         string `xml:"data"`
-	Batch        string `xml:"batch"`
-	DocumentID   string `xml:"document_id"`
-	GTINName     string `xml:"gtin_N"`
-	GTIN         string `xml:"gtin"`
-	LineID       string `xml:"line_id"`
+	Division         string `xml:"division"`
+	DestinationN     string `xml:"destination_N"`
+	ManufacturerName string `xml:"manufacturer_name"`
+	ManufacturerINN  string `xml:"manufacturer_inn"`
+	Data             string `xml:"data"`
+	Batch            string `xml:"batch"`
+	DocumentID       string `xml:"document_id"`
+	GTINName         string `xml:"gtin_N"`
+	GTIN             string `xml:"gtin"`
+	LineID           string `xml:"line_id"`
 
 	// Количественная информация (всегда все поля)
 	CodeDivision struct {

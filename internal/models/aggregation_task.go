@@ -33,13 +33,15 @@ type AggregationTask struct {
 	Status     string `db:"status" json:"status"`
 
 	// Базовая информация из файла
-	Division     string `db:"division" json:"division"`
-	DestinationN string `db:"destination_n" json:"destination_n"`
-	Data         string `db:"data" json:"data"`
-	Batch        string `db:"batch" json:"batch"`
-	GTINName     string `db:"gtin_name" json:"gtin_name"`
-	GTIN         string `db:"gtin" json:"gtin"`
-	LineID       string `db:"line_id" json:"line_id"`
+	Division         string `db:"division" json:"division"`
+	DestinationN     string `db:"destination_n" json:"destination_n"`
+	ManufacturerName string `db:"manufacturer_name" json:"manufacturer_name"`
+	ManufacturerINN  string `db:"manufacturer_inn" json:"manufacturer_inn"`
+	Data             string `db:"data" json:"data"`
+	Batch            string `db:"batch" json:"batch"`
+	GTINName         string `db:"gtin_name" json:"gtin_name"`
+	GTIN             string `db:"gtin" json:"gtin"`
+	LineID           string `db:"line_id" json:"line_id"`
 
 	// Настройки из файла
 	Level       string `db:"level" json:"level"`               // box_only|full
@@ -84,13 +86,15 @@ func NewAggregationTask(af *AggregationFile) *AggregationTask {
 		Status:     AggregationStatusPending,
 
 		// Базовая информация
-		Division:     af.Division,
-		DestinationN: af.DestinationN,
-		Data:         af.Data,
-		Batch:        af.Batch,
-		GTINName:     af.GTINName,
-		GTIN:         af.GTIN,
-		LineID:       af.LineID,
+		Division:         af.Division,
+		DestinationN:     af.DestinationN,
+		ManufacturerName: af.ManufacturerName,
+		ManufacturerINN:  af.ManufacturerINN,
+		Data:             af.Data,
+		Batch:            af.Batch,
+		GTINName:         af.GTINName,
+		GTIN:             af.GTIN,
+		LineID:           af.LineID,
 
 		// Настройки агрегации
 		Level:       af.AggregationSettings.Level,
