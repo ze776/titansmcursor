@@ -1188,6 +1188,11 @@ func (m *AggregationManager) ForceAggregationScan() (*ForceAggregationResult, er
 		return nil, fmt.Errorf("камера не инициализирована")
 	}
 
+	// Переподключаемся к камере (так как при остановке агрегации камера отключается)
+	if err := m.camera.Connect(); err != nil {
+		return nil, fmt.Errorf("ошибка подключения к камере: %v", err)
+	}
+
 	m.logger.Info("🔍 Принудительное сканирование для неполного короба")
 
 	// Выполняем одиночное сканирование
@@ -1371,6 +1376,12 @@ func (m *AggregationManager) printForceL01Label(l01Code, productName string, act
 	if m.printer == nil {
 		m.logger.Error("Принтер не инициализирован")
 		return fmt.Errorf("принтер не инициализирован")
+	}
+
+	// Переподключаемся к принтеру (так как при остановке агрегации принтер отключается)
+	if err := m.ensurePrinterConnection(); err != nil {
+		m.logger.Errorf("Ошибка переподключения к принтеру: %v", err)
+		return fmt.Errorf("ошибка подключения к принтеру: %v", err)
 	}
 
 	// Выбираем шаблон в зависимости от L01Template
