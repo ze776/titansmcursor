@@ -2,6 +2,8 @@
 <root>
 	<division>c4f0fe93-41c6-11f0-a20f-e9dbffb879f4</division>
 	<destination_N>Линия1</destination_N>
+	<manufacturer_name>ООО "Ветлуга"</manufacturer_name>
+	<manufacturer_inn>1234567890</manufacturer_inn>
 	<data>11.06.2025</data>
 	<batch>11062025</batch>
 	<document_id>6c58e3d1-46bc-11f0-a20f-e9dbffb879f4</document_id>
