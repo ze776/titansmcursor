@@ -23,6 +23,7 @@ type AggregationManager struct {
 	cancelFunc  context.CancelFunc
 	noReadValue string
 	logger      logger.Logger
+	codeLength  int // Ожидаемая длина кода для валидации
 
 	// Дополнительные поля для агрегации
 	currentTaskID string
@@ -52,6 +53,7 @@ func NewAggregationManager(
 	cameraScanCommand string,
 	cameraAnswerNoRead string,
 	printerAddress string,
+	codeLength int,
 	log logger.Logger,
 ) *AggregationManager {
 	camera := devices.NewCamera(cameraAddress, cameraScanCommand)
@@ -64,6 +66,7 @@ func NewAggregationManager(
 		running:        false,
 		noReadValue:    cameraAnswerNoRead,
 		logger:         log.WithFields(logger.Field{Key: "component", Value: "aggregation"}),
+		codeLength:     codeLength,
 		processedCodes: make(map[string]bool), // Инициализируем карту обработанных кодов
 	}
 }
@@ -320,9 +323,10 @@ func (m *AggregationManager) processScannedResult(result string) []string {
 		m.logger.Debugf("Код %d: '%s' (длина: %d) -> '%s' (длина: %d)",
 			i+1, code, len(code), cleanCode, len(cleanCode))
 
-		// 3. Проверяем длину кода (должна быть 30 символов для DataMatrix)
-		if len(cleanCode) != 37 {
-			m.logger.Warnf("Пропускаем код с некорректной длиной: '%s' (длина: %d)", cleanCode, len(cleanCode))
+		// 3. Проверяем длину кода (должна соответствовать настройке в конфигурации)
+		if len(cleanCode) != m.codeLength {
+			m.logger.Warnf("Пропускаем код с некорректной длиной: '%s' (длина: %d, ожидается: %d)",
+				cleanCode, len(cleanCode), m.codeLength)
 			continue
 		}
 

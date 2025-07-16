@@ -39,6 +39,7 @@ type Config struct {
 	ScanDelay         int `json:"scan_delay"`
 	RejectorDelay     int `json:"rejector_delay"` // Новое поле
 	RejectionDuration int `json:"rejection_duration"`
+	CodeLength        int `json:"code_length"` // Длина кода для валидации
 }
 
 // LoadConfig загружает конфигурацию из файла
@@ -66,6 +67,7 @@ func LoadConfig(configPath string) (*Config, error) {
 			ScanDelay:          45,
 			RejectorDelay:      10,
 			RejectionDuration:  100,
+			CodeLength:         37, // Длина кода DataMatrix по умолчанию
 		}
 
 		// Сохраняем конфигурацию

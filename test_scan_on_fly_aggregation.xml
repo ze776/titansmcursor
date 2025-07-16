@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <!-- Базовая информация о продукте и партии -->
+    <division>e724ba08-e021-11e9-80c6-005056a70a1f</division>
+    <destination_N>Основное производство НН</destination_N>
+    <manufacturer_name>ООО "ТАТНЕФТЬ-НЕФТЕХИМ"</manufacturer_name>
+    <manufacturer_inn>1654003215</manufacturer_inn>
+    <data>15.01.2025</data>
+    <batch>15012025</batch>
+    <document_id>test-scan-on-fly-123456</document_id>
+    <gtin_N>Тестовый продукт для сканирования</gtin_N>
+    <gtin>04680156410005</gtin>
+    <line_id>698be13a-3ada-11f0-ae19-005056aed1c1</line_id>
+    
+    <!-- Информация о количестве и правилах агрегации -->
+    <code_division>
+        <l_00_all>0</l_00_all>        <!-- 0 - коды неизвестны, будут отсканированы -->
+        <l_01_all>2</l_01_all>        <!-- 2 коробки -->
+        <l_02_all>1</l_02_all>        <!-- 1 паллета -->
+        <l_00_per_01>2</l_00_per_01>  <!-- 2 товара в коробке -->
+        <l_01_per_02>2</l_01_per_02>  <!-- 2 коробки в паллете -->
+        <l_00_per_02>4</l_00_per_02>  <!-- 4 товара в паллете (2*2) -->
+    </code_division>
+    
+    <!-- Настройки агрегации -->
+    <aggregation_settings>
+        <aggregation_level>full</aggregation_level>
+        <l01_template>group</l01_template>
+        <aggregation_mode>scan_on_fly</aggregation_mode>
+    </aggregation_settings>
+    
+    <!-- Секция codes_l00 отсутствует - коды будут отсканированы -->
+    
+    <!-- Коды коробок (уровень 01) -->
+    <codes_l01>
+        <code>046801564102895!TEST_BOX_001</code>
+        <code>046801564102895!TEST_BOX_002</code>
+    </codes_l01>
+    
+    <!-- Коды паллет (уровень 02) -->
+    <codes_l02>
+        <code>00146801564100194534</code>
+    </codes_l02>
+</root> 

@@ -97,6 +97,7 @@ func main() {
 		cfg.CameraScanCommand,
 		cfg.CameraAnswerNoRead,
 		cfg.PrinterAddress,
+		cfg.CodeLength,
 		appLogger,
 	)
 

@@ -17,5 +17,6 @@
   "red_lamp_address": 8194,
   "scan_delay": 45,
   "rejector_delay": 500,
-  "rejection_duration": 1000
+  "rejection_duration": 1000,
+  "code_length": 37
 }
