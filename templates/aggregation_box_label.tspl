@@ -12,8 +12,8 @@ Date$ = "%%PRODUCTION_DATE%%"
 L00Count$ = "%%L00_COUNT%%"
 
 TEXT 100,50,"ROMAN.TTF",0,0,14,productName$
-TEXT 100,250,"ROMAN.TTF",0,0,15,"Дата производства: " + Date$
-TEXT 100,300,"ROMAN.TTF",0,0,15,"Количество: " + L00Count$ + " шт"
+TEXT 100,240,"ROMAN.TTF",0,0,15,"Дата производства: " + Date$
+TEXT 100,310,"ROMAN.TTF",0,0,15,"Количество: " + L00Count$ + " шт"
 BARCODE 300,400,"EAN128",300,2,0,3,3,barcodeData$
 
 
