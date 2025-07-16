@@ -683,3 +683,66 @@ func (s *Server) handleForceAggregationConfirm(w http.ResponseWriter, r *http.Re
 		return
 	}
 }
+
+// handlePartialBoxesToggle переключает режим неполных коробов
+func (s *Server) handlePartialBoxesToggle(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Только POST метод", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Получаем текущее состояние
+	currentState := s.aggregationManager.GetAllowPartialBoxes()
+
+	// Переключаем состояние
+	newState := !currentState
+	s.aggregationManager.SetAllowPartialBoxes(newState)
+
+	// Возвращаем статус
+	w.Header().Set("Content-Type", "application/json")
+	response := map[string]interface{}{
+		"success": true,
+		"enabled": newState,
+		"message": fmt.Sprintf("Режим неполных коробов %s", map[bool]string{true: "включен", false: "выключен"}[newState]),
+	}
+
+	if err := json.NewEncoder(w).Encode(response); err != nil {
+		s.logger.Errorf("Ошибка кодирования JSON: %v", err)
+		http.Error(w, "Ошибка кодирования ответа", http.StatusInternalServerError)
+		return
+	}
+}
+
+// handlePartialBoxesStatus возвращает текущий статус режима неполных коробов
+func (s *Server) handlePartialBoxesStatus(w http.ResponseWriter, r *http.Request) {
+	enabled := s.aggregationManager.GetAllowPartialBoxes()
+
+	// Возвращаем HTML для кнопки
+	statusText := "ВЫКЛЮЧЕН"
+	statusClass := "bg-gray-500"
+	buttonText := "Включить неполные коробы"
+
+	if enabled {
+		statusText = "ВКЛЮЧЕН"
+		statusClass = "bg-green-500"
+		buttonText = "Выключить неполные коробы"
+	}
+
+	html := fmt.Sprintf(`
+		<div class="flex items-center space-x-4">
+			<div class="flex items-center space-x-2">
+				<span class="text-sm font-medium">Режим неполных коробов:</span>
+				<span class="px-2 py-1 text-xs text-white rounded %s">%s</span>
+			</div>
+			<button 
+				onclick="togglePartialBoxes()"
+				class="bg-blue-600 text-white px-3 py-1 text-sm rounded hover:bg-blue-700"
+			>
+				%s
+			</button>
+		</div>
+	`, statusClass, statusText, buttonText)
+
+	w.Header().Set("Content-Type", "text/html")
+	w.Write([]byte(html))
+}

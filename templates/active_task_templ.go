@@ -135,7 +135,7 @@ func ActiveAggregationTask(task *models.AggregationTask, processedCount int) tem
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div><!-- Агрегация --><div class=\"mb-6\"><h2 class=\"text-lg font-bold mb-2\">Агрегация</h2><div id=\"scanner-status\" class=\"p-4 mb-4 bg-green-100 text-green-800 rounded-md\" hx-get=\"/active/status\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">Загрузка статуса агрегации...</div><div id=\"scanner-button\" hx-get=\"/active/scan/button\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">Загрузка кнопки...</div><!-- Кнопка принудительной агрегации (только когда агрегация остановлена) --><div id=\"force-aggregation-section\" class=\"mt-4\"><h3 class=\"text-md font-semibold mb-2\">Принудительная агрегация</h3><p class=\"text-sm text-gray-600 mb-2\">Для агрегации неполного короба остановите сканирование и нажмите кнопку ниже</p><button id=\"force-aggregation-btn\" onclick=\"forceAggregation()\" class=\"bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 disabled:bg-gray-400 disabled:cursor-not-allowed\" disabled>Агрегация неполного короба</button><div id=\"force-aggregation-result\" class=\"mt-2 text-sm\"></div></div></div><!-- Повторная печать последней этикетки --><div class=\"mb-6\"><h2 class=\"text-lg font-bold mb-2\">Повторная печать</h2><!-- Печать последней этикетки --><div class=\"mb-4\"><h3 class=\"text-md font-semibold mb-2\">Последняя этикетка</h3><div id=\"reprint-button\" hx-get=\"/active/reprint-button\" hx-trigger=\"load, every 5s\" hx-swap=\"innerHTML\">Загрузка кнопки повтора...</div></div><!-- Печать по L00 коду --><div class=\"mb-4\"><h3 class=\"text-md font-semibold mb-2\">Печать по L00 коду</h3><div class=\"flex gap-2\"><input type=\"text\" id=\"l00-code-input\" placeholder=\"Введите L00 код (например: 01...)\" class=\"flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500\" maxlength=\"50\"> <button type=\"button\" onclick=\"reprintByL00Code()\" class=\"bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 whitespace-nowrap\">Печать L01</button></div><div id=\"reprint-l00-result\" class=\"mt-2 text-sm\"></div></div></div><!-- Последнее сканирование --><div class=\"mb-6\" id=\"last-scan\" hx-get=\"/active/last-scan\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\"><h2 class=\"text-lg font-bold mb-2\">Последнее сканирование</h2><div class=\"p-4 bg-gray-100 rounded-md\">Ожидание данных...</div></div><!-- Статистика агрегации с автообновлением --><div class=\"mb-6\" id=\"aggregation-stats\" hx-get=\"/active/stats\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</div><!-- Агрегация --><div class=\"mb-6\"><h2 class=\"text-lg font-bold mb-2\">Агрегация</h2><div id=\"scanner-status\" class=\"p-4 mb-4 bg-green-100 text-green-800 rounded-md\" hx-get=\"/active/status\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">Загрузка статуса агрегации...</div><div id=\"scanner-button\" hx-get=\"/active/scan/button\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">Загрузка кнопки...</div><!-- Управление режимом неполных коробов --><div id=\"partial-boxes-section\" class=\"mt-4\"><h3 class=\"text-md font-semibold mb-2\">Режим неполных коробов</h3><p class=\"text-sm text-gray-600 mb-2\">Разрешить агрегацию коробов с неполным количеством товаров</p><div id=\"partial-boxes-status\" hx-get=\"/active/partial-boxes/status\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">Загрузка статуса...</div></div><!-- Кнопка принудительной агрегации (только когда агрегация остановлена) --><div id=\"force-aggregation-section\" class=\"mt-4\"><h3 class=\"text-md font-semibold mb-2\">Принудительная агрегация</h3><p class=\"text-sm text-gray-600 mb-2\">Для агрегации неполного короба остановите сканирование и нажмите кнопку ниже</p><button id=\"force-aggregation-btn\" onclick=\"forceAggregation()\" class=\"bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 disabled:bg-gray-400 disabled:cursor-not-allowed\" disabled>Агрегация неполного короба</button><div id=\"force-aggregation-result\" class=\"mt-2 text-sm\"></div></div></div><!-- Повторная печать последней этикетки --><div class=\"mb-6\"><h2 class=\"text-lg font-bold mb-2\">Повторная печать</h2><!-- Печать последней этикетки --><div class=\"mb-4\"><h3 class=\"text-md font-semibold mb-2\">Последняя этикетка</h3><div id=\"reprint-button\" hx-get=\"/active/reprint-button\" hx-trigger=\"load, every 5s\" hx-swap=\"innerHTML\">Загрузка кнопки повтора...</div></div><!-- Печать по L00 коду --><div class=\"mb-4\"><h3 class=\"text-md font-semibold mb-2\">Печать по L00 коду</h3><div class=\"flex gap-2\"><input type=\"text\" id=\"l00-code-input\" placeholder=\"Введите L00 код (например: 01...)\" class=\"flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500\" maxlength=\"50\"> <button type=\"button\" onclick=\"reprintByL00Code()\" class=\"bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 whitespace-nowrap\">Печать L01</button></div><div id=\"reprint-l00-result\" class=\"mt-2 text-sm\"></div></div></div><!-- Последнее сканирование --><div class=\"mb-6\" id=\"last-scan\" hx-get=\"/active/last-scan\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\"><h2 class=\"text-lg font-bold mb-2\">Последнее сканирование</h2><div class=\"p-4 bg-gray-100 rounded-md\">Ожидание данных...</div></div><!-- Статистика агрегации с автообновлением --><div class=\"mb-6\" id=\"aggregation-stats\" hx-get=\"/active/stats\" hx-trigger=\"load, every 2s\" hx-swap=\"innerHTML\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
@@ -159,7 +159,7 @@ func ActiveAggregationTask(task *models.AggregationTask, processedCount int) tem
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<script>\n\tfunction reprintByL00Code() {\n\t\tconst input = document.getElementById('l00-code-input');\n\t\tconst result = document.getElementById('reprint-l00-result');\n\t\tconst l00Code = input.value.trim();\n\t\t\n\t\tif (!l00Code) {\n\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\tresult.textContent = 'Введите L00 код';\n\t\t\treturn;\n\t\t}\n\t\t\n\t\tresult.className = 'mt-2 text-sm text-blue-600';\n\t\tresult.textContent = 'Печатаем...';\n\t\t\n\t\tfetch('/active/reprint-by-l00', {\n\t\t\tmethod: 'POST',\n\t\t\theaders: {\n\t\t\t\t'Content-Type': 'application/json',\n\t\t\t},\n\t\t\tbody: JSON.stringify({ l00Code: l00Code })\n\t\t})\n\t\t.then(response => response.json())\n\t\t.then(data => {\n\t\t\tif (data.success) {\n\t\t\t\tresult.className = 'mt-2 text-sm text-green-600';\n\t\t\t\tresult.textContent = `✅ Этикетка напечатана: ${data.l01Code}`;\n\t\t\t\tinput.value = '';\n\t\t\t} else {\n\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\tresult.textContent = `❌ Ошибка: ${data.error}`;\n\t\t\t}\n\t\t})\n\t\t.catch(error => {\n\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\tresult.textContent = `❌ Ошибка сети: ${error}`;\n\t\t});\n\t}\n\n\tfunction forceAggregation() {\n\t\tconst result = document.getElementById('force-aggregation-result');\n\t\tconst btn = document.getElementById('force-aggregation-btn');\n\t\t\n\t\t// Блокируем кнопку и показываем процесс\n\t\tbtn.disabled = true;\n\t\tresult.className = 'mt-2 text-sm text-blue-600';\n\t\tresult.textContent = 'Сканирование...';\n\t\t\n\t\t// Выполняем принудительное сканирование\n\t\tfetch('/active/force-scan', {\n\t\t\tmethod: 'POST',\n\t\t\theaders: {\n\t\t\t\t'Content-Type': 'application/json',\n\t\t\t}\n\t\t})\n\t\t.then(response => response.json())\n\t\t.then(data => {\n\t\t\tif (data.Error) {\n\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\tresult.textContent = `❌ ${data.Error}`;\n\t\t\t\tbtn.disabled = false;\n\t\t\t\treturn;\n\t\t\t}\n\t\t\t\n\t\t\t// Показываем результат сканирования\n\t\t\tif (data.CanAggregate) {\n\t\t\t\tconst confirmMessage = `Найдено ${data.CodesCount} кодов из ${data.ExpectedCount} ожидаемых.\\\\n\\\\nПродолжить агрегацию неполного короба?`;\n\t\t\t\t\n\t\t\t\tif (confirm(confirmMessage)) {\n\t\t\t\t\t// Подтверждаем агрегацию\n\t\t\t\t\tresult.textContent = 'Выполняем агрегацию...';\n\t\t\t\t\t\n\t\t\t\t\tfetch('/active/force-confirm', {\n\t\t\t\t\t\tmethod: 'POST',\n\t\t\t\t\t\theaders: {\n\t\t\t\t\t\t\t'Content-Type': 'application/json',\n\t\t\t\t\t\t},\n\t\t\t\t\t\tbody: JSON.stringify({ codes: data.CodesFound })\n\t\t\t\t\t})\n\t\t\t\t\t.then(response => response.json())\n\t\t\t\t\t.then(confirmData => {\n\t\t\t\t\t\tif (confirmData.success) {\n\t\t\t\t\t\t\tresult.className = 'mt-2 text-sm text-green-600';\n\t\t\t\t\t\t\tresult.textContent = `✅ ${confirmData.message}`;\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\t\t\t\tresult.textContent = `❌ Ошибка агрегации`;\n\t\t\t\t\t\t}\n\t\t\t\t\t\tbtn.disabled = false;\n\t\t\t\t\t})\n\t\t\t\t\t.catch(error => {\n\t\t\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\t\t\tresult.textContent = `❌ Ошибка сети: ${error}`;\n\t\t\t\t\t\tbtn.disabled = false;\n\t\t\t\t\t});\n\t\t\t\t} else {\n\t\t\t\t\tresult.className = 'mt-2 text-sm text-gray-600';\n\t\t\t\t\tresult.textContent = 'Агрегация отменена';\n\t\t\t\t\tbtn.disabled = false;\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tresult.className = 'mt-2 text-sm text-orange-600';\n\t\t\t\tresult.textContent = `⚠️ ${data.Error || 'Невозможно выполнить агрегацию'}`;\n\t\t\t\tbtn.disabled = false;\n\t\t\t}\n\t\t})\n\t\t.catch(error => {\n\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\tresult.textContent = `❌ Ошибка сети: ${error}`;\n\t\t\tbtn.disabled = false;\n\t\t});\n\t}\n\t\n\t// Функция для проверки статуса агрегации и включения/выключения кнопки принудительной агрегации\n\tfunction updateForceAggregationButton() {\n\t\tconst statusElement = document.getElementById('scanner-status');\n\t\tconst forceBtn = document.getElementById('force-aggregation-btn');\n\t\t\n\t\tif (statusElement && forceBtn) {\n\t\t\t// Проверяем текст статуса - если агрегация остановлена, включаем кнопку\n\t\t\tconst statusText = statusElement.textContent || '';\n\t\t\tif (statusText.includes('остановлена') || statusText.includes('Остановлена')) {\n\t\t\t\tforceBtn.disabled = false;\n\t\t\t} else {\n\t\t\t\tforceBtn.disabled = true;\n\t\t\t}\n\t\t}\n\t}\n\t\n\t// Инициализация после загрузки страницы\n\tdocument.addEventListener('DOMContentLoaded', function() {\n\t\tconst input = document.getElementById('l00-code-input');\n\t\tif (input) {\n\t\t\tinput.addEventListener('keypress', function(e) {\n\t\t\t\tif (e.key === 'Enter') {\n\t\t\t\t\treprintByL00Code();\n\t\t\t\t}\n\t\t\t});\n\t\t}\n\t\t\n\t\t// Периодически проверяем статус агрегации для обновления кнопки принудительной агрегации\n\t\tsetInterval(updateForceAggregationButton, 3000);\n\t\tupdateForceAggregationButton(); // Первоначальная проверка\n\t});\n\t</script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "<script>\n\tfunction reprintByL00Code() {\n\t\tconst input = document.getElementById('l00-code-input');\n\t\tconst result = document.getElementById('reprint-l00-result');\n\t\tconst l00Code = input.value.trim();\n\t\t\n\t\tif (!l00Code) {\n\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\tresult.textContent = 'Введите L00 код';\n\t\t\treturn;\n\t\t}\n\t\t\n\t\tresult.className = 'mt-2 text-sm text-blue-600';\n\t\tresult.textContent = 'Печатаем...';\n\t\t\n\t\tfetch('/active/reprint-by-l00', {\n\t\t\tmethod: 'POST',\n\t\t\theaders: {\n\t\t\t\t'Content-Type': 'application/json',\n\t\t\t},\n\t\t\tbody: JSON.stringify({ l00Code: l00Code })\n\t\t})\n\t\t.then(response => response.json())\n\t\t.then(data => {\n\t\t\tif (data.success) {\n\t\t\t\tresult.className = 'mt-2 text-sm text-green-600';\n\t\t\t\tresult.textContent = `✅ Этикетка напечатана: ${data.l01Code}`;\n\t\t\t\tinput.value = '';\n\t\t\t} else {\n\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\tresult.textContent = `❌ Ошибка: ${data.error}`;\n\t\t\t}\n\t\t})\n\t\t.catch(error => {\n\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\tresult.textContent = `❌ Ошибка сети: ${error}`;\n\t\t});\n\t}\n\n\tfunction forceAggregation() {\n\t\tconst result = document.getElementById('force-aggregation-result');\n\t\tconst btn = document.getElementById('force-aggregation-btn');\n\t\t\n\t\t// Блокируем кнопку и показываем процесс\n\t\tbtn.disabled = true;\n\t\tresult.className = 'mt-2 text-sm text-blue-600';\n\t\tresult.textContent = 'Сканирование...';\n\t\t\n\t\t// Выполняем принудительное сканирование\n\t\tfetch('/active/force-scan', {\n\t\t\tmethod: 'POST',\n\t\t\theaders: {\n\t\t\t\t'Content-Type': 'application/json',\n\t\t\t}\n\t\t})\n\t\t.then(response => response.json())\n\t\t.then(data => {\n\t\t\tif (data.Error) {\n\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\tresult.textContent = `❌ ${data.Error}`;\n\t\t\t\tbtn.disabled = false;\n\t\t\t\treturn;\n\t\t\t}\n\t\t\t\n\t\t\t// Показываем результат сканирования\n\t\t\tif (data.CanAggregate) {\n\t\t\t\tconst confirmMessage = `Найдено ${data.CodesCount} кодов из ${data.ExpectedCount} ожидаемых.\\\\n\\\\nПродолжить агрегацию неполного короба?`;\n\t\t\t\t\n\t\t\t\tif (confirm(confirmMessage)) {\n\t\t\t\t\t// Подтверждаем агрегацию\n\t\t\t\t\tresult.textContent = 'Выполняем агрегацию...';\n\t\t\t\t\t\n\t\t\t\t\tfetch('/active/force-confirm', {\n\t\t\t\t\t\tmethod: 'POST',\n\t\t\t\t\t\theaders: {\n\t\t\t\t\t\t\t'Content-Type': 'application/json',\n\t\t\t\t\t\t},\n\t\t\t\t\t\tbody: JSON.stringify({ codes: data.CodesFound })\n\t\t\t\t\t})\n\t\t\t\t\t.then(response => response.json())\n\t\t\t\t\t.then(confirmData => {\n\t\t\t\t\t\tif (confirmData.success) {\n\t\t\t\t\t\t\tresult.className = 'mt-2 text-sm text-green-600';\n\t\t\t\t\t\t\tresult.textContent = `✅ ${confirmData.message}`;\n\t\t\t\t\t\t} else {\n\t\t\t\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\t\t\t\tresult.textContent = `❌ Ошибка агрегации`;\n\t\t\t\t\t\t}\n\t\t\t\t\t\tbtn.disabled = false;\n\t\t\t\t\t})\n\t\t\t\t\t.catch(error => {\n\t\t\t\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\t\t\t\tresult.textContent = `❌ Ошибка сети: ${error}`;\n\t\t\t\t\t\tbtn.disabled = false;\n\t\t\t\t\t});\n\t\t\t\t} else {\n\t\t\t\t\tresult.className = 'mt-2 text-sm text-gray-600';\n\t\t\t\t\tresult.textContent = 'Агрегация отменена';\n\t\t\t\t\tbtn.disabled = false;\n\t\t\t\t}\n\t\t\t} else {\n\t\t\t\tresult.className = 'mt-2 text-sm text-orange-600';\n\t\t\t\tresult.textContent = `⚠️ ${data.Error || 'Невозможно выполнить агрегацию'}`;\n\t\t\t\tbtn.disabled = false;\n\t\t\t}\n\t\t})\n\t\t.catch(error => {\n\t\t\tresult.className = 'mt-2 text-sm text-red-600';\n\t\t\tresult.textContent = `❌ Ошибка сети: ${error}`;\n\t\t\tbtn.disabled = false;\n\t\t});\n\t}\n\t\n\t// Функция для проверки статуса агрегации и включения/выключения кнопки принудительной агрегации\n\tfunction updateForceAggregationButton() {\n\t\tconst statusElement = document.getElementById('scanner-status');\n\t\tconst forceBtn = document.getElementById('force-aggregation-btn');\n\t\t\n\t\tif (statusElement && forceBtn) {\n\t\t\t// Проверяем текст статуса - если агрегация остановлена, включаем кнопку\n\t\t\tconst statusText = statusElement.textContent || '';\n\t\t\tif (statusText.includes('остановлена') || statusText.includes('Остановлена')) {\n\t\t\t\tforceBtn.disabled = false;\n\t\t\t} else {\n\t\t\t\tforceBtn.disabled = true;\n\t\t\t}\n\t\t}\n\t}\n\t\n\t// Инициализация после загрузки страницы\n\tdocument.addEventListener('DOMContentLoaded', function() {\n\t\tconst input = document.getElementById('l00-code-input');\n\t\tif (input) {\n\t\t\tinput.addEventListener('keypress', function(e) {\n\t\t\t\tif (e.key === 'Enter') {\n\t\t\t\t\treprintByL00Code();\n\t\t\t\t}\n\t\t\t});\n\t\t}\n\t\t\n\t\t// Периодически проверяем статус агрегации для обновления кнопки принудительной агрегации\n\t\tsetInterval(updateForceAggregationButton, 3000);\n\t\tupdateForceAggregationButton(); // Первоначальная проверка\n\t});\n\t\n\t// Функция для переключения режима неполных коробов\n\tfunction togglePartialBoxes() {\n\t\tfetch('/active/partial-boxes/toggle', {\n\t\t\tmethod: 'POST',\n\t\t\theaders: {\n\t\t\t\t'Content-Type': 'application/json',\n\t\t\t}\n\t\t})\n\t\t.then(response => response.json())\n\t\t.then(data => {\n\t\t\tif (data.success) {\n\t\t\t\t// Обновляем статус немедленно\n\t\t\t\thtmx.trigger('#partial-boxes-status', 'custom:reload');\n\t\t\t} else {\n\t\t\t\talert('Ошибка при переключении режима');\n\t\t\t}\n\t\t})\n\t\t.catch(error => {\n\t\t\tconsole.error('Ошибка:', error);\n\t\t\talert('Ошибка сети при переключении режима');\n\t\t});\n\t}\n\t</script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -201,7 +201,7 @@ func AggregationProgressBar(totalCodes int, processedCount int) templ.Component 
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues(fmt.Sprintf("width: %d%%", processedCount*100/totalCodes))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 316, Col: 72}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 353, Col: 72}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
 			if templ_7745c5c3_Err != nil {
@@ -224,7 +224,7 @@ func AggregationProgressBar(totalCodes int, processedCount int) templ.Component 
 		var templ_7745c5c3_Var11 string
 		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d из %d", processedCount, totalCodes))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 326, Col: 84}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 363, Col: 84}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 		if templ_7745c5c3_Err != nil {
@@ -242,7 +242,7 @@ func AggregationProgressBar(totalCodes int, processedCount int) templ.Component 
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d%%", processedCount*100/totalCodes))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 328, Col: 64}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 365, Col: 64}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
 			if templ_7745c5c3_Err != nil {
@@ -307,7 +307,7 @@ func ActiveTask(task *models.Task, scannedCount int) templ.Component {
 				var templ_7745c5c3_Var15 string
 				templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(task.ID)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 344, Col: 53}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 381, Col: 53}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
 				if templ_7745c5c3_Err != nil {
@@ -320,7 +320,7 @@ func ActiveTask(task *models.Task, scannedCount int) templ.Component {
 				var templ_7745c5c3_Var16 string
 				templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(task.GTIN)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 348, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 385, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
 				if templ_7745c5c3_Err != nil {
@@ -333,7 +333,7 @@ func ActiveTask(task *models.Task, scannedCount int) templ.Component {
 				var templ_7745c5c3_Var17 string
 				templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(task.GTINName)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 352, Col: 41}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 389, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
 				if templ_7745c5c3_Err != nil {
@@ -346,7 +346,7 @@ func ActiveTask(task *models.Task, scannedCount int) templ.Component {
 				var templ_7745c5c3_Var18 string
 				templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(task.Date)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 356, Col: 37}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 393, Col: 37}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 				if templ_7745c5c3_Err != nil {
@@ -359,7 +359,7 @@ func ActiveTask(task *models.Task, scannedCount int) templ.Component {
 				var templ_7745c5c3_Var19 string
 				templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(task.BatchNumber)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 360, Col: 44}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 397, Col: 44}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
 				if templ_7745c5c3_Err != nil {
@@ -427,7 +427,7 @@ func ProgressBar(totalCodes int, scannedCount int) templ.Component {
 			var templ_7745c5c3_Var21 string
 			templ_7745c5c3_Var21, templ_7745c5c3_Err = templruntime.SanitizeStyleAttributeValues(fmt.Sprintf("width: %d%%", scannedCount*100/totalCodes))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 436, Col: 70}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 473, Col: 70}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
 			if templ_7745c5c3_Err != nil {
@@ -450,7 +450,7 @@ func ProgressBar(totalCodes int, scannedCount int) templ.Component {
 		var templ_7745c5c3_Var22 string
 		templ_7745c5c3_Var22, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d из %d", scannedCount, totalCodes))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 446, Col: 88}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 483, Col: 88}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var22))
 		if templ_7745c5c3_Err != nil {
@@ -468,7 +468,7 @@ func ProgressBar(totalCodes int, scannedCount int) templ.Component {
 			var templ_7745c5c3_Var23 string
 			templ_7745c5c3_Var23, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d%%", scannedCount*100/totalCodes))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 448, Col: 62}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 485, Col: 62}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var23))
 			if templ_7745c5c3_Err != nil {
@@ -563,7 +563,7 @@ func LastScan(code string, status string, timestamp string) templ.Component {
 			var templ_7745c5c3_Var26 string
 			templ_7745c5c3_Var26, templ_7745c5c3_Err = templ.JoinStringErrs(code)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 477, Col: 33}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 514, Col: 33}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var26))
 			if templ_7745c5c3_Err != nil {
@@ -581,7 +581,7 @@ func LastScan(code string, status string, timestamp string) templ.Component {
 				var templ_7745c5c3_Var27 string
 				templ_7745c5c3_Var27, templ_7745c5c3_Err = templ.JoinStringErrs(status)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 482, Col: 41}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 519, Col: 41}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var27))
 				if templ_7745c5c3_Err != nil {
@@ -599,7 +599,7 @@ func LastScan(code string, status string, timestamp string) templ.Component {
 				var templ_7745c5c3_Var28 string
 				templ_7745c5c3_Var28, templ_7745c5c3_Err = templ.JoinStringErrs(status)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 484, Col: 39}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 521, Col: 39}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var28))
 				if templ_7745c5c3_Err != nil {
@@ -617,7 +617,7 @@ func LastScan(code string, status string, timestamp string) templ.Component {
 				var templ_7745c5c3_Var29 string
 				templ_7745c5c3_Var29, templ_7745c5c3_Err = templ.JoinStringErrs(status)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 486, Col: 18}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 523, Col: 18}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var29))
 				if templ_7745c5c3_Err != nil {
@@ -635,7 +635,7 @@ func LastScan(code string, status string, timestamp string) templ.Component {
 			var templ_7745c5c3_Var30 string
 			templ_7745c5c3_Var30, templ_7745c5c3_Err = templ.JoinStringErrs(timestamp)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 491, Col: 20}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 528, Col: 20}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var30))
 			if templ_7745c5c3_Err != nil {
@@ -731,7 +731,7 @@ func RejectedCodes(rejectedCodes []types.RejectedCodeData) templ.Component {
 				var templ_7745c5c3_Var33 string
 				templ_7745c5c3_Var33, templ_7745c5c3_Err = templ.JoinStringErrs(rejected.Code)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 526, Col: 52}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 563, Col: 52}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var33))
 				if templ_7745c5c3_Err != nil {
@@ -744,7 +744,7 @@ func RejectedCodes(rejectedCodes []types.RejectedCodeData) templ.Component {
 				var templ_7745c5c3_Var34 string
 				templ_7745c5c3_Var34, templ_7745c5c3_Err = templ.JoinStringErrs(rejected.Timestamp)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 527, Col: 61}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 564, Col: 61}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var34))
 				if templ_7745c5c3_Err != nil {
@@ -757,7 +757,7 @@ func RejectedCodes(rejectedCodes []types.RejectedCodeData) templ.Component {
 				var templ_7745c5c3_Var35 string
 				templ_7745c5c3_Var35, templ_7745c5c3_Err = templ.JoinStringErrs(rejected.Status)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 530, Col: 74}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 567, Col: 74}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var35))
 				if templ_7745c5c3_Err != nil {
@@ -770,7 +770,7 @@ func RejectedCodes(rejectedCodes []types.RejectedCodeData) templ.Component {
 				var templ_7745c5c3_Var36 string
 				templ_7745c5c3_Var36, templ_7745c5c3_Err = templ.JoinStringErrs(rejected.Reason)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 531, Col: 57}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 568, Col: 57}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var36))
 				if templ_7745c5c3_Err != nil {
@@ -903,7 +903,7 @@ func AggregationStats(task *models.AggregationTask) templ.Component {
 			var templ_7745c5c3_Var40 string
 			templ_7745c5c3_Var40, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d / %d", task.L00Processed, task.L00All))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 582, Col: 88}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 619, Col: 88}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var40))
 			if templ_7745c5c3_Err != nil {
@@ -916,7 +916,7 @@ func AggregationStats(task *models.AggregationTask) templ.Component {
 			var templ_7745c5c3_Var41 string
 			templ_7745c5c3_Var41, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d / %d", task.L01Created, task.L01All))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 586, Col: 86}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 623, Col: 86}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var41))
 			if templ_7745c5c3_Err != nil {
@@ -934,7 +934,7 @@ func AggregationStats(task *models.AggregationTask) templ.Component {
 				var templ_7745c5c3_Var42 string
 				templ_7745c5c3_Var42, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%d / %d", task.L02Created, task.L02All))
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 591, Col: 87}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 628, Col: 87}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var42))
 				if templ_7745c5c3_Err != nil {
@@ -952,7 +952,7 @@ func AggregationStats(task *models.AggregationTask) templ.Component {
 			var templ_7745c5c3_Var43 string
 			templ_7745c5c3_Var43, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprintf("%.1f%%", task.GetProgressPercent()))
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 596, Col: 82}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 633, Col: 82}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var43))
 			if templ_7745c5c3_Err != nil {
@@ -1002,7 +1002,7 @@ func ReprintButton(hasLabel bool, labelType, code string) templ.Component {
 			var templ_7745c5c3_Var45 string
 			templ_7745c5c3_Var45, templ_7745c5c3_Err = templ.JoinStringErrs(labelType)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 610, Col: 100}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 647, Col: 100}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var45))
 			if templ_7745c5c3_Err != nil {
@@ -1015,7 +1015,7 @@ func ReprintButton(hasLabel bool, labelType, code string) templ.Component {
 			var templ_7745c5c3_Var46 string
 			templ_7745c5c3_Var46, templ_7745c5c3_Err = templ.JoinStringErrs(code)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 610, Col: 109}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 647, Col: 109}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var46))
 			if templ_7745c5c3_Err != nil {
@@ -1028,7 +1028,7 @@ func ReprintButton(hasLabel bool, labelType, code string) templ.Component {
 			var templ_7745c5c3_Var47 string
 			templ_7745c5c3_Var47, templ_7745c5c3_Err = templ.JoinStringErrs(labelType)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 617, Col: 51}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/active_task.templ`, Line: 654, Col: 51}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var47))
 			if templ_7745c5c3_Err != nil {

@@ -44,6 +44,9 @@ type AggregationManager struct {
 	lastPrintedLabel     string // Содержимое последней этикетки (готовая для принтера)
 	lastPrintedLabelType string // Тип последней этикетки: "L01" или "L02"
 	lastPrintedCode      string // Код последней этикетки
+
+	// Настройки поведения
+	allowPartialBoxes bool // Разрешить агрегацию неполных коробов
 }
 
 // NewAggregationManager создает новый менеджер агрегации
@@ -94,6 +97,21 @@ func (m *AggregationManager) GetCurrentTask() *models.AggregationTask {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.currentTask
+}
+
+// SetAllowPartialBoxes включает/выключает режим агрегации неполных коробов
+func (m *AggregationManager) SetAllowPartialBoxes(allow bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.allowPartialBoxes = allow
+	m.logger.Infof("Режим агрегации неполных коробов: %v", allow)
+}
+
+// GetAllowPartialBoxes возвращает текущее состояние режима неполных коробов
+func (m *AggregationManager) GetAllowPartialBoxes() bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.allowPartialBoxes
 }
 
 // Start запускает процесс агрегации
@@ -370,8 +388,12 @@ func (m *AggregationManager) checkAggregationLogic(codes []string) error {
 
 	// Проверяем количество кодов
 	if actualCount < expectedCount {
-		m.logger.Infof("❌ Недостаточно кодов: %d < %d, этикетка НЕ печатается", actualCount, expectedCount)
-		return nil
+		if m.allowPartialBoxes {
+			m.logger.Infof("⚠️ Недостаточно кодов: %d < %d, но разрешены неполные коробы - продолжаем агрегацию", actualCount, expectedCount)
+		} else {
+			m.logger.Infof("❌ Недостаточно кодов: %d < %d, этикетка НЕ печатается", actualCount, expectedCount)
+			return nil
+		}
 	}
 
 	if actualCount > expectedCount {
@@ -379,8 +401,12 @@ func (m *AggregationManager) checkAggregationLogic(codes []string) error {
 		return nil
 	}
 
-	// Точное количество - выполняем агрегацию L01
-	m.logger.Infof("✅ Правильное количество кодов (%d), проверяем агрегацию L01", actualCount)
+	// Выполняем агрегацию L01
+	if actualCount == expectedCount {
+		m.logger.Infof("✅ Правильное количество кодов (%d), проверяем агрегацию L01", actualCount)
+	} else {
+		m.logger.Infof("🔧 Неполный короб (%d из %d), выполняем агрегацию L01", actualCount, expectedCount)
+	}
 	return m.performL01Aggregation(codes)
 }
 

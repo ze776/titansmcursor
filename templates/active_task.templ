@@ -67,6 +67,20 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 						Загрузка кнопки...
 					</div>
 
+					<!-- Управление режимом неполных коробов -->
+					<div id="partial-boxes-section" class="mt-4">
+						<h3 class="text-md font-semibold mb-2">Режим неполных коробов</h3>
+						<p class="text-sm text-gray-600 mb-2">Разрешить агрегацию коробов с неполным количеством товаров</p>
+						<div 
+							id="partial-boxes-status"
+							hx-get="/active/partial-boxes/status"
+							hx-trigger="load, every 2s"
+							hx-swap="innerHTML"
+						>
+							Загрузка статуса...
+						</div>
+					</div>
+
 					<!-- Кнопка принудительной агрегации (только когда агрегация остановлена) -->
 					<div id="force-aggregation-section" class="mt-4">
 						<h3 class="text-md font-semibold mb-2">Принудительная агрегация</h3>
@@ -303,6 +317,29 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 		setInterval(updateForceAggregationButton, 3000);
 		updateForceAggregationButton(); // Первоначальная проверка
 	});
+	
+	// Функция для переключения режима неполных коробов
+	function togglePartialBoxes() {
+		fetch('/active/partial-boxes/toggle', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			}
+		})
+		.then(response => response.json())
+		.then(data => {
+			if (data.success) {
+				// Обновляем статус немедленно
+				htmx.trigger('#partial-boxes-status', 'custom:reload');
+			} else {
+				alert('Ошибка при переключении режима');
+			}
+		})
+		.catch(error => {
+			console.error('Ошибка:', error);
+			alert('Ошибка сети при переключении режима');
+		});
+	}
 	</script>
 }
 
