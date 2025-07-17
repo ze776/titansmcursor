@@ -80,21 +80,6 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 							Загрузка статуса...
 						</div>
 					</div>
-
-					<!-- Кнопка принудительной агрегации (только когда агрегация остановлена) -->
-					<div id="force-aggregation-section" class="mt-4">
-						<h3 class="text-md font-semibold mb-2">Принудительная агрегация</h3>
-						<p class="text-sm text-gray-600 mb-2">Для агрегации неполного короба остановите сканирование и нажмите кнопку ниже</p>
-						<button 
-							id="force-aggregation-btn"
-							onclick="forceAggregation()"
-							class="bg-orange-600 text-white px-4 py-2 rounded hover:bg-orange-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
-							disabled
-						>
-							Агрегация неполного короба
-						</button>
-						<div id="force-aggregation-result" class="mt-2 text-sm"></div>
-					</div>
 				</div>
 
 				<!-- Повторная печать последней этикетки -->
@@ -212,95 +197,7 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 		});
 	}
 
-	function forceAggregation() {
-		const result = document.getElementById('force-aggregation-result');
-		const btn = document.getElementById('force-aggregation-btn');
-		
-		// Блокируем кнопку и показываем процесс
-		btn.disabled = true;
-		result.className = 'mt-2 text-sm text-blue-600';
-		result.textContent = 'Сканирование...';
-		
-		// Выполняем принудительное сканирование
-		fetch('/active/force-scan', {
-			method: 'POST',
-			headers: {
-				'Content-Type': 'application/json',
-			}
-		})
-		.then(response => response.json())
-		.then(data => {
-			if (data.Error) {
-				result.className = 'mt-2 text-sm text-red-600';
-				result.textContent = `❌ ${data.Error}`;
-				btn.disabled = false;
-				return;
-			}
-			
-			// Показываем результат сканирования
-			if (data.CanAggregate) {
-				const confirmMessage = `Найдено ${data.CodesCount} кодов из ${data.ExpectedCount} ожидаемых.\\n\\nПродолжить агрегацию неполного короба?`;
-				
-				if (confirm(confirmMessage)) {
-					// Подтверждаем агрегацию
-					result.textContent = 'Выполняем агрегацию...';
-					
-					fetch('/active/force-confirm', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json',
-						},
-						body: JSON.stringify({ codes: data.CodesFound })
-					})
-					.then(response => response.json())
-					.then(confirmData => {
-						if (confirmData.success) {
-							result.className = 'mt-2 text-sm text-green-600';
-							result.textContent = `✅ ${confirmData.message}`;
-						} else {
-							result.className = 'mt-2 text-sm text-red-600';
-							result.textContent = `❌ Ошибка агрегации`;
-						}
-						btn.disabled = false;
-					})
-					.catch(error => {
-						result.className = 'mt-2 text-sm text-red-600';
-						result.textContent = `❌ Ошибка сети: ${error}`;
-						btn.disabled = false;
-					});
-				} else {
-					result.className = 'mt-2 text-sm text-gray-600';
-					result.textContent = 'Агрегация отменена';
-					btn.disabled = false;
-				}
-			} else {
-				result.className = 'mt-2 text-sm text-orange-600';
-				result.textContent = `⚠️ ${data.Error || 'Невозможно выполнить агрегацию'}`;
-				btn.disabled = false;
-			}
-		})
-		.catch(error => {
-			result.className = 'mt-2 text-sm text-red-600';
-			result.textContent = `❌ Ошибка сети: ${error}`;
-			btn.disabled = false;
-		});
-	}
-	
-	// Функция для проверки статуса агрегации и включения/выключения кнопки принудительной агрегации
-	function updateForceAggregationButton() {
-		const statusElement = document.getElementById('scanner-status');
-		const forceBtn = document.getElementById('force-aggregation-btn');
-		
-		if (statusElement && forceBtn) {
-			// Проверяем текст статуса - если агрегация остановлена, включаем кнопку
-			const statusText = statusElement.textContent || '';
-			if (statusText.includes('остановлена') || statusText.includes('Остановлена')) {
-				forceBtn.disabled = false;
-			} else {
-				forceBtn.disabled = true;
-			}
-		}
-	}
+
 	
 	// Инициализация после загрузки страницы
 	document.addEventListener('DOMContentLoaded', function() {
@@ -313,9 +210,7 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 			});
 		}
 		
-		// Периодически проверяем статус агрегации для обновления кнопки принудительной агрегации
-		setInterval(updateForceAggregationButton, 3000);
-		updateForceAggregationButton(); // Первоначальная проверка
+
 	});
 	
 	// Функция для переключения режима неполных коробов

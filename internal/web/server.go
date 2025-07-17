@@ -59,26 +59,25 @@ func (s *Server) Start(addr string) error {
 	s.initializeActiveTasks()
 	// Регистрируем обработчики для агрегации
 	http.HandleFunc("/", s.handleHome)
-	http.HandleFunc("/files", s.handleFilesPage)                                // Страница файлов агрегации
-	http.HandleFunc("/files/list", s.handleAggregationFilesList)                // Список файлов агрегации (для HTMX)
-	http.HandleFunc("/tasks", s.handleAggregationTasks)                         // Список задач агрегации
-	http.HandleFunc("/tasks/", s.handleAggregationTasksWithID)                  // Конкретная задача агрегации
-	http.HandleFunc("/tasks/create", s.handleCreateAggregationTask)             // Создание задачи агрегации
-	http.HandleFunc("/active", s.handleActiveAggregationTask)                   // Активная задача агрегации
-	http.HandleFunc("/active/status", s.handleAggregationStatus)                // Статус агрегации
-	http.HandleFunc("/active/progress", s.handleAggregationProgressBar)         // Прогресс агрегации
-	http.HandleFunc("/active/scan/button", s.handleAggregationButton)           // Кнопка старт/стоп агрегации
-	http.HandleFunc("/active/last-scan", s.handleLastAggregationScan)           // Последнее сканирование
-	http.HandleFunc("/active/rejected-codes", s.handleRejectedCodes)            // Проблемные коды (оставляем как есть)
-	http.HandleFunc("/active/stats", s.handleAggregationStats)                  // Статистика агрегации
-	http.HandleFunc("/active/reprint-label", s.handleReprintLastLabel)          // Повторная печать последней этикетки
-	http.HandleFunc("/active/reprint-button", s.handleReprintButton)            // Кнопка повторной печати
-	http.HandleFunc("/active/reprint-by-l00", s.handleReprintByL00Code)         // Печать по L00 коду
-	http.HandleFunc("/active/scan/start", s.handleStartAggregation)             // Запуск агрегации
-	http.HandleFunc("/active/scan/stop", s.handleStopAggregation)               // Остановка агрегации
-	http.HandleFunc("/active/complete", s.handleCompleteAggregationTask)        // Завершение задачи агрегации
-	http.HandleFunc("/active/force-scan", s.handleForceAggregationScan)         // Принудительное сканирование для неполного короба
-	http.HandleFunc("/active/force-confirm", s.handleForceAggregationConfirm)   // Подтверждение принудительной агрегации
+	http.HandleFunc("/files", s.handleFilesPage)                         // Страница файлов агрегации
+	http.HandleFunc("/files/list", s.handleAggregationFilesList)         // Список файлов агрегации (для HTMX)
+	http.HandleFunc("/tasks", s.handleAggregationTasks)                  // Список задач агрегации
+	http.HandleFunc("/tasks/", s.handleAggregationTasksWithID)           // Конкретная задача агрегации
+	http.HandleFunc("/tasks/create", s.handleCreateAggregationTask)      // Создание задачи агрегации
+	http.HandleFunc("/active", s.handleActiveAggregationTask)            // Активная задача агрегации
+	http.HandleFunc("/active/status", s.handleAggregationStatus)         // Статус агрегации
+	http.HandleFunc("/active/progress", s.handleAggregationProgressBar)  // Прогресс агрегации
+	http.HandleFunc("/active/scan/button", s.handleAggregationButton)    // Кнопка старт/стоп агрегации
+	http.HandleFunc("/active/last-scan", s.handleLastAggregationScan)    // Последнее сканирование
+	http.HandleFunc("/active/rejected-codes", s.handleRejectedCodes)     // Проблемные коды (оставляем как есть)
+	http.HandleFunc("/active/stats", s.handleAggregationStats)           // Статистика агрегации
+	http.HandleFunc("/active/reprint-label", s.handleReprintLastLabel)   // Повторная печать последней этикетки
+	http.HandleFunc("/active/reprint-button", s.handleReprintButton)     // Кнопка повторной печати
+	http.HandleFunc("/active/reprint-by-l00", s.handleReprintByL00Code)  // Печать по L00 коду
+	http.HandleFunc("/active/scan/start", s.handleStartAggregation)      // Запуск агрегации
+	http.HandleFunc("/active/scan/stop", s.handleStopAggregation)        // Остановка агрегации
+	http.HandleFunc("/active/complete", s.handleCompleteAggregationTask) // Завершение задачи агрегации
+
 	http.HandleFunc("/active/partial-boxes/toggle", s.handlePartialBoxesToggle) // Переключение режима неполных коробов
 	http.HandleFunc("/active/partial-boxes/status", s.handlePartialBoxesStatus) // Статус режима неполных коробов
 

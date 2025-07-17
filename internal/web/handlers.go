@@ -621,69 +621,6 @@ func (s *Server) handleSettingsUpdate(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
-// handleForceAggregationScan обрабатывает запрос на принудительное сканирование для неполного короба
-func (s *Server) handleForceAggregationScan(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
-		return
-	}
-
-	// Выполняем принудительное сканирование
-	result, err := s.aggregationManager.ForceAggregationScan()
-	if err != nil {
-		s.logger.Errorf("Ошибка принудительного сканирования: %v", err)
-		http.Error(w, "Ошибка принудительного сканирования: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	// Возвращаем результат в формате JSON
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(result); err != nil {
-		s.logger.Errorf("Ошибка кодирования JSON: %v", err)
-		http.Error(w, "Ошибка кодирования ответа", http.StatusInternalServerError)
-		return
-	}
-}
-
-// handleForceAggregationConfirm обрабатывает запрос на подтверждение принудительной агрегации
-func (s *Server) handleForceAggregationConfirm(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodPost {
-		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
-		return
-	}
-
-	// Получаем коды из тела запроса
-	var request struct {
-		Codes []string `json:"codes"`
-	}
-
-	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		s.logger.Errorf("Ошибка декодирования JSON: %v", err)
-		http.Error(w, "Некорректные данные запроса", http.StatusBadRequest)
-		return
-	}
-
-	// Выполняем принудительную агрегацию
-	if err := s.aggregationManager.ForceAggregationConfirm(request.Codes); err != nil {
-		s.logger.Errorf("Ошибка принудительной агрегации: %v", err)
-		http.Error(w, "Ошибка принудительной агрегации: "+err.Error(), http.StatusInternalServerError)
-		return
-	}
-
-	// Возвращаем успешный результат
-	response := map[string]interface{}{
-		"success": true,
-		"message": "Принудительная агрегация выполнена успешно",
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	if err := json.NewEncoder(w).Encode(response); err != nil {
-		s.logger.Errorf("Ошибка кодирования JSON: %v", err)
-		http.Error(w, "Ошибка кодирования ответа", http.StatusInternalServerError)
-		return
-	}
-}
-
 // handlePartialBoxesToggle переключает режим неполных коробов
 func (s *Server) handlePartialBoxesToggle(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
