@@ -865,3 +865,32 @@ func (d *Database) GetAllAggregationTasks() ([]*models.AggregationTask, error) {
 
 	return tasks, nil
 }
+
+// GetLegacyAggregationTaskByID получает задачу агрегации по ID из старой версии БД (без manufacturer полей)
+func (d *Database) GetLegacyAggregationTaskByID(id string) (*models.AggregationTask, error) {
+	query := `
+    SELECT id, document_id, status, division, destination_n, data, batch,
+           gtin_name, gtin, line_id, level, l01_template, mode,
+           l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
+           l_00_processed, l_01_created, l_02_created,
+           created_at, updated_at, started_at, finished_at
+    FROM aggregation_tasks WHERE id = ?`
+
+	task := &models.AggregationTask{}
+	err := d.db.QueryRow(query, id).Scan(
+		&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN, &task.Data, &task.Batch,
+		&task.GTINName, &task.GTIN, &task.LineID, &task.Level, &task.L01Template, &task.Mode,
+		&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,
+		&task.L00Processed, &task.L01Created, &task.L02Created,
+		&task.CreatedAt, &task.UpdatedAt, &task.StartedAt, &task.FinishedAt)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// Устанавливаем пустые значения для manufacturer полей
+	task.ManufacturerName = ""
+	task.ManufacturerINN = ""
+
+	return task, nil
+}
