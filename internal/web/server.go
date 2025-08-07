@@ -74,6 +74,7 @@ func (s *Server) Start(addr string) error {
 	http.HandleFunc("/active/reprint-label", s.handleReprintLastLabel)   // Повторная печать последней этикетки
 	http.HandleFunc("/active/reprint-button", s.handleReprintButton)     // Кнопка повторной печати
 	http.HandleFunc("/active/reprint-by-l00", s.handleReprintByL00Code)  // Печать по L00 коду
+	http.HandleFunc("/active/check-code", s.handleAggregationCheckCode)  // Проверка кода (сканирован/нет)
 	http.HandleFunc("/active/scan/start", s.handleStartAggregation)      // Запуск агрегации
 	http.HandleFunc("/active/scan/stop", s.handleStopAggregation)        // Остановка агрегации
 	http.HandleFunc("/active/complete", s.handleCompleteAggregationTask) // Завершение задачи агрегации

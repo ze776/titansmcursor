@@ -117,6 +117,30 @@ templ ActiveAggregationTask(task *models.AggregationTask, processedCount int) {
 					</div>
 				</div>
 
+				<!-- Проверка кода (сканирован или нет) -->
+				<div class="mb-6">
+					<h2 class="text-lg font-bold mb-2">Проверка кода</h2>
+					<form id="code-check-form" method="post" action="/active/check-code" hx-post="/active/check-code" hx-target="#code-check-result" hx-swap="innerHTML">
+						<div class="flex gap-2">
+							<input 
+								type="text" 
+								name="code"
+								id="code-check-input" 
+								placeholder="Вставьте код для проверки" 
+								class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+								maxlength="120"
+							/>
+							<button 
+								type="submit" 
+								class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 whitespace-nowrap"
+							>
+								Проверить
+							</button>
+						</div>
+					</form>
+					<div id="code-check-result" class="mt-2 text-sm"></div>
+				</div>
+
 				<!-- Последнее сканирование -->
 				<div class="mb-6" id="last-scan" hx-get="/active/last-scan" hx-trigger="load, every 2s" hx-swap="innerHTML">
 					<h2 class="text-lg font-bold mb-2">Последнее сканирование</h2>

@@ -268,6 +268,75 @@ func (s *Server) handleAggregationStats(w http.ResponseWriter, r *http.Request) 
 	component.Render(r.Context(), w)
 }
 
+// handleAggregationCheckCode обрабатывает проверку кода в рамках активной задачи агрегации
+func (s *Server) handleAggregationCheckCode(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Метод не поддерживается", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// Получаем ID активной задачи агрегации
+	activeTaskID, err := s.db.GetActiveAggregationTask()
+	if err != nil {
+		http.Error(w, "Ошибка при получении активной задачи агрегации: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if activeTaskID == "" {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("<div class=\"text-red-600\">Нет активной задачи агрегации</div>"))
+		return
+	}
+
+	// Парсим форму
+	if err := r.ParseForm(); err != nil {
+		w.WriteHeader(http.StatusBadRequest)
+		w.Write([]byte("<div class=\"text-red-600\">Неверный формат запроса</div>"))
+		return
+	}
+	raw := strings.TrimSpace(r.FormValue("code"))
+	// Нормализация: вырезаем GS (ASCII 29) и пробелы
+	normalized := strings.ReplaceAll(raw, "\x1d", "")
+	normalized = strings.ReplaceAll(normalized, " ", "")
+
+	if normalized == "" {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("<div class=\"text-red-600\">Введите код</div>"))
+		return
+	}
+
+	// Ищем код среди L00 текущей задачи
+	codes, err := s.db.GetAggregationCodesByValue(activeTaskID, []string{normalized})
+	if err != nil {
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte("<div class=\"text-red-600\">Ошибка БД при проверке кода</div>"))
+		return
+	}
+
+	if len(codes) == 0 {
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte("<div class=\"text-gray-700\">Код не принадлежит текущему заданию</div>"))
+		return
+	}
+
+	// Если нашли несколько, берем первый (в норме уникально)
+	c := codes[0]
+	// Подсветка по статусу
+	switch c.Status {
+	case models.AggregationCodeStatusUsed:
+		w.Write([]byte("<div class=\"text-green-600\">Код найден: уже использован (сканирован)</div>"))
+		return
+	case models.AggregationCodeStatusPending:
+		w.Write([]byte("<div class=\"text-orange-600\">Код найден: еще не сканирован</div>"))
+		return
+	case models.AggregationCodeStatusDestroyed:
+		w.Write([]byte("<div class=\"text-red-600\">Код найден: агрегат разрушен</div>"))
+		return
+	default:
+		w.Write([]byte("<div class=\"text-gray-700\">Код найден: статус " + c.Status + "</div>"))
+		return
+	}
+}
+
 // handleReprintLastLabel обрабатывает запрос на повторную печать последней этикетки
 func (s *Server) handleReprintLastLabel(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
