@@ -20,6 +20,7 @@ type AggregationFile struct {
 	DocumentID       string `xml:"document_id"`
 	GTINName         string `xml:"gtin_N"`
 	GTIN             string `xml:"gtin"`
+	GTINGroup        string `xml:"gtin_group"`
 	LineID           string `xml:"line_id"`
 
 	// Количественная информация (всегда все поля)

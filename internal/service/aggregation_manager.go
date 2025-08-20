@@ -437,7 +437,7 @@ func (m *AggregationManager) performL01Aggregation(codes []string) error {
 	}
 
 	// 4. Печатаем этикетку L01 (только если коды прошли проверку!)
-	m.printL01Label(l01Code.Code, m.getProductName(), len(codes))
+	m.printL01Label(l01Code.Code, m.getProductName(), m.getGTINGroup(), len(codes))
 
 	// 5. Обновляем статус кода L01 на "used"
 	if err := m.db.UpdateAggregationCodeStatus(l01Code.ID, models.AggregationCodeStatusUsed); err != nil {
@@ -500,10 +500,10 @@ func (m *AggregationManager) checkForDuplicates(codes []string) error {
 }
 
 // printL01Label печатает этикетка L01 с данными
-func (m *AggregationManager) printL01Label(l01Code, productName string, l00Count int) error {
+func (m *AggregationManager) printL01Label(l01Code, productName, gtinGroup string, l00Count int) error {
 	// Создаем данные для этикетки
 	productionDate := m.getProductionDate()
-	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate, l00Count)
+	labelData := models.NewAggregationBoxLabelData(l01Code, productName, productionDate, gtinGroup, l00Count)
 
 	m.logger.Infof("Подготовка к печати этикетки L01: %s", l01Code)
 	m.logger.Infof("Продукт: %s", productName)
@@ -554,6 +554,14 @@ func (m *AggregationManager) getProductName() string {
 		return m.currentTask.GTINName
 	}
 	return "Продукт не указан"
+}
+
+// getGTINGroup получает GTIN групповой упаковки из текущей задачи
+func (m *AggregationManager) getGTINGroup() string {
+	if m.currentTask != nil {
+		return m.currentTask.GTINGroup
+	}
+	return ""
 }
 
 // getL01TemplatePath возвращает путь к шаблону в зависимости от L01Template
@@ -1131,7 +1139,7 @@ func (m *AggregationManager) ReprintByL00Code(l00Code string) error {
 		l00Count = 0 // Используем 0 если не удалось получить
 	}
 
-	labelData := models.NewAggregationBoxLabelData(l01Code.Code, productName, productionDate, l00Count)
+	labelData := models.NewAggregationBoxLabelData(l01Code.Code, productName, productionDate, task.GTINGroup, l00Count)
 
 	m.logger.Infof("📄 Генерация этикетки L01: %s", l01Code.Code)
 	m.logger.Infof("Продукт: %s", productName)

@@ -11,8 +11,10 @@ barcodeData$ = "%%BARCODE_DATA%%"
 barcodeText$ = "%%BARCODE_TEXT%%"
 Date$ = "%%PRODUCTION_DATE%%"
 L00Count$ = "%%L00_COUNT%%"
+gtinGroup$ = "%%GTIN_GROUP%%"
 
 BLOCK 100,50,1000,200,"ROMAN.TTF",0,0,14,productName$
+TEXT 100,170,"ROMAN.TTF",0,0,15,"GTIN группы: " + gtinGroup$
 TEXT 100,240,"ROMAN.TTF",0,0,15,"Дата производства: " + Date$
 TEXT 100,310,"ROMAN.TTF",0,0,15,"Количество: " + L00Count$ + " шт"
 

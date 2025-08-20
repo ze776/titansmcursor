@@ -10,15 +10,17 @@ import (
 type AggregationBoxLabelData struct {
 	Code           string // Код агрегации L01
 	ProductName    string // Название продукта
+	GTINGroup      string // GTIN групповой упаковки
 	ProductionDate string // Дата производства (например, "30.05.2025")
 	L00Count       int    // Количество L00 кодов в коробке
 }
 
 // NewAggregationBoxLabelData создает новый экземпляр данных для этикетки коробки L01
-func NewAggregationBoxLabelData(code, productName, productionDate string, l00Count int) *AggregationBoxLabelData {
+func NewAggregationBoxLabelData(code, productName, productionDate, gtinGroup string, l00Count int) *AggregationBoxLabelData {
 	return &AggregationBoxLabelData{
 		Code:           code,
 		ProductName:    productName,
+		GTINGroup:      gtinGroup,
 		ProductionDate: productionDate,
 		L00Count:       l00Count,
 	}
@@ -83,6 +85,7 @@ func (a *AggregationBoxLabelData) FillTemplate(template string) string {
 	// Получаем данные
 	productName := a.ProductName
 	productionDate := a.ProductionDate
+	gtinGroup := a.GTINGroup
 	barcodeData := a.GenerateBarcode()
 	barcodeText := a.GenerateBarcodeText()
 	l00Count := fmt.Sprintf("%d", a.L00Count)
@@ -96,12 +99,14 @@ func (a *AggregationBoxLabelData) FillTemplate(template string) string {
 	// Экранируем кавычки для TSPL: " становится \["]
 	productName = strings.ReplaceAll(productName, `"`, `\["]`)
 	productionDate = strings.ReplaceAll(productionDate, `"`, `\["]`)
+	gtinGroup = strings.ReplaceAll(gtinGroup, `"`, `\["]`)
 	barcodeData = strings.ReplaceAll(barcodeData, `"`, `\["]`)
 	barcodeText = strings.ReplaceAll(barcodeText, `"`, `\["]`)
 
 	// Заменяем плейсхолдеры на экранированные значения
 	result = strings.ReplaceAll(result, "%%PRODUCT_NAME%%", productName)
 	result = strings.ReplaceAll(result, "%%PRODUCTION_DATE%%", productionDate)
+	result = strings.ReplaceAll(result, "%%GTIN_GROUP%%", gtinGroup)
 	result = strings.ReplaceAll(result, "%%BARCODE_DATA%%", barcodeData)
 	result = strings.ReplaceAll(result, "%%BARCODE_TEXT%%", barcodeText)
 	result = strings.ReplaceAll(result, "%%L00_COUNT%%", l00Count)
@@ -187,6 +192,7 @@ func NewTestL01LabelData() *AggregationBoxLabelData {
 	return &AggregationBoxLabelData{
 		Code:           "01234567890123456789012",
 		ProductName:    "Рожок Ванильный",
+		GTINGroup:      "04600000000000",
 		ProductionDate: "02.06.2025",
 		L00Count:       5,
 	}

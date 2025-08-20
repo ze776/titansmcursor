@@ -123,9 +123,10 @@ func (d *Database) createTables() error {
 		manufacturer_inn TEXT,
 		data TEXT,
 		batch TEXT,
-		gtin_name TEXT,
-		gtin TEXT,
-		line_id TEXT,
+                gtin_name TEXT,
+                gtin TEXT,
+                gtin_group TEXT,
+                line_id TEXT,
 		level TEXT,
 		l01_template TEXT,
 		mode TEXT,
@@ -481,14 +482,14 @@ func (d *Database) UpdateSettings(settings *models.Settings) error {
 func (d *Database) SaveAggregationTask(task *models.AggregationTask) error {
 	_, err := d.db.Exec(`
     INSERT INTO aggregation_tasks (
-        id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch, 
-        gtin_name, gtin, line_id, level, l01_template, mode,
+        id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch,
+        gtin_name, gtin, gtin_group, line_id, level, l01_template, mode,
         l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
         l_00_processed, l_01_created, l_02_created,
         created_at, updated_at, started_at, finished_at
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		task.ID, task.DocumentID, task.Status, task.Division, task.DestinationN, task.ManufacturerName, task.ManufacturerINN,
-		task.Data, task.Batch, task.GTINName, task.GTIN, task.LineID,
+		task.Data, task.Batch, task.GTINName, task.GTIN, task.GTINGroup, task.LineID,
 		task.Level, task.L01Template, task.Mode,
 		task.L00All, task.L01All, task.L02All, task.L00Per01, task.L01Per02,
 		task.L00Processed, task.L01Created, task.L02Created,
@@ -534,13 +535,13 @@ func (d *Database) GetAggregationTaskByID(id string) (*models.AggregationTask, e
 	task := &models.AggregationTask{}
 	err := d.db.QueryRow(`
     SELECT id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch,
-           gtin_name, gtin, line_id, level, l01_template, mode,
+           gtin_name, gtin, gtin_group, line_id, level, l01_template, mode,
            l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
            l_00_processed, l_01_created, l_02_created,
            created_at, updated_at, started_at, finished_at
     FROM aggregation_tasks WHERE id = ?`, id).Scan(
 		&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN, &task.ManufacturerName, &task.ManufacturerINN,
-		&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.LineID,
+		&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.GTINGroup, &task.LineID,
 		&task.Level, &task.L01Template, &task.Mode,
 		&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,
 		&task.L00Processed, &task.L01Created, &task.L02Created,
@@ -833,7 +834,7 @@ func (d *Database) ClearActiveAggregationTask() error {
 func (d *Database) GetAllAggregationTasks() ([]*models.AggregationTask, error) {
 	rows, err := d.db.Query(`
     SELECT id, document_id, status, division, destination_n, manufacturer_name, manufacturer_inn, data, batch,
-           gtin_name, gtin, line_id, level, l01_template, mode,
+           gtin_name, gtin, gtin_group, line_id, level, l01_template, mode,
            l_00_all, l_01_all, l_02_all, l_00_per_01, l_01_per_02,
            l_00_processed, l_01_created, l_02_created,
            created_at, updated_at, started_at, finished_at
@@ -848,7 +849,7 @@ func (d *Database) GetAllAggregationTasks() ([]*models.AggregationTask, error) {
 		task := &models.AggregationTask{}
 		err := rows.Scan(
 			&task.ID, &task.DocumentID, &task.Status, &task.Division, &task.DestinationN, &task.ManufacturerName, &task.ManufacturerINN,
-			&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.LineID,
+			&task.Data, &task.Batch, &task.GTINName, &task.GTIN, &task.GTINGroup, &task.LineID,
 			&task.Level, &task.L01Template, &task.Mode,
 			&task.L00All, &task.L01All, &task.L02All, &task.L00Per01, &task.L01Per02,
 			&task.L00Processed, &task.L01Created, &task.L02Created,
@@ -891,6 +892,7 @@ func (d *Database) GetLegacyAggregationTaskByID(id string) (*models.AggregationT
 	// Устанавливаем пустые значения для manufacturer полей
 	task.ManufacturerName = ""
 	task.ManufacturerINN = ""
+	task.GTINGroup = ""
 
 	return task, nil
 }

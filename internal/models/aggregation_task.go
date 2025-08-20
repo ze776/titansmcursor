@@ -41,6 +41,7 @@ type AggregationTask struct {
 	Batch            string `db:"batch" json:"batch"`
 	GTINName         string `db:"gtin_name" json:"gtin_name"`
 	GTIN             string `db:"gtin" json:"gtin"`
+	GTINGroup        string `db:"gtin_group" json:"gtin_group"`
 	LineID           string `db:"line_id" json:"line_id"`
 
 	// Настройки из файла
@@ -94,6 +95,7 @@ func NewAggregationTask(af *AggregationFile) *AggregationTask {
 		Batch:            af.Batch,
 		GTINName:         af.GTINName,
 		GTIN:             af.GTIN,
+		GTINGroup:        af.GTINGroup,
 		LineID:           af.LineID,
 
 		// Настройки агрегации
